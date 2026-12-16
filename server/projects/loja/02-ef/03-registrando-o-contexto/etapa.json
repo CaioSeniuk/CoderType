@@ -1,0 +1,31 @@
+{
+  "title": "Registrando o contexto",
+  "why": "Registrar o contexto no app diz onde o banco fica (loja.db) e permite que qualquer parte da API o receba pronto para usar.",
+  "explain": "No Program.cs, AddDbContext registra o contexto na injeção de dependência, para que ele chegue pelo construtor de quem precisar. UseSqlite escolhe o provedor e o arquivo do banco; trocar de banco é trocar essa linha. Este é um Program.cs provisório: a etapa 10 de .NET o substitui pela versão completa.",
+  "checkpoint": "O app sobe sabendo onde fica o banco (loja.db, um arquivo SQLite).",
+  "syntax": [
+    {
+      "term": "AddDbContext<LojaContext>(...)",
+      "text": "Registra o contexto na injeção de dependência, para chegar pelo construtor de quem precisar."
+    },
+    {
+      "term": "options => options.UseSqlite(\"...\")",
+      "text": "Lambda que escolhe o provedor SQLite. Trocar de banco é trocar essa linha."
+    },
+    {
+      "term": "\"Data Source=loja.db\"",
+      "text": "String de conexão do SQLite: o banco é o arquivo loja.db."
+    },
+    {
+      "term": "var app = builder.Build();",
+      "text": "Fecha o registro de serviços e cria o app."
+    },
+    {
+      "term": "app.Run();",
+      "text": "Inicia o servidor."
+    }
+  ],
+  "files": [
+    "api/Program.cs"
+  ]
+}

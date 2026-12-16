@@ -1,0 +1,31 @@
+{
+  "title": "Type aliases e uniões",
+  "why": "Estoque disponível, últimas unidades ou esgotado: uniões garantem que a tela só aceite estes estados e que nenhum seja esquecido.",
+  "explain": "Com \"type\" você dá nome a um tipo. A união (|) diz \"um ou outro\": Situacao só aceita três textos exatos (tipos literais). Uma união discriminada usa uma propriedade em comum (ok) para o compilador saber qual formato você tem em cada ramo do if: dentro de if (r.ok), r tem quantidade; fora, tem mensagem.",
+  "checkpoint": "Tipos da vitrine: situação do estoque, ordenação e resultado de busca.",
+  "syntax": [
+    {
+      "term": "type Situacao = \"a\" | \"b\" | \"c\"",
+      "text": "Tipo literal: só aceita um desses textos exatos. O | significa \"ou\"."
+    },
+    {
+      "term": "number | string",
+      "text": "União: o valor pode ser de um tipo ou de outro."
+    },
+    {
+      "term": "{ ok: true; ... } | { ok: false; ... }",
+      "text": "União discriminada: a propriedade ok diz qual dos dois formatos é."
+    },
+    {
+      "term": "if (r.ok)",
+      "text": "Narrowing: dentro do if o compilador sabe que r tem quantidade; fora dele, tem mensagem."
+    },
+    {
+      "term": "| no começo da linha",
+      "text": "Permitido para alinhar uniões em várias linhas. Não muda o significado."
+    }
+  ],
+  "files": [
+    "web/src/app/core/situacao.ts"
+  ]
+}

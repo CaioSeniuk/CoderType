@@ -1,0 +1,31 @@
+{
+  "title": "Tipos básicos",
+  "why": "Começa o front-end. Os tipos guardam as configurações da loja em um lugar só, e o compilador avisa se alguém usar um valor errado.",
+  "explain": "TypeScript é JavaScript com tipos. Você anota o tipo depois do nome: nome: string. Os tipos básicos são string, number e boolean. \"const\" cria um valor que não muda, e \"export\" o torna disponível para outros arquivos. \"unknown\" é o tipo seguro para valores desconhecidos: você precisa verificar antes de usar.",
+  "checkpoint": "A pasta core/ do front-end nasce com as configurações da loja: nome, URL da API e frete grátis.",
+  "syntax": [
+    {
+      "term": "export const NOME_LOJA: string",
+      "text": "export torna o valor disponível para outros arquivos. const não permite reatribuir. O tipo vem depois dos dois-pontos."
+    },
+    {
+      "term": "number / boolean",
+      "text": "Números (inteiros e decimais juntos) e verdadeiro/falso."
+    },
+    {
+      "term": "unknown",
+      "text": "Valor de tipo desconhecido: você precisa verificar o tipo antes de usá-lo. É a alternativa segura ao any."
+    },
+    {
+      "term": "function comoTexto(valor: unknown): string",
+      "text": "Parâmetro tipado e tipo de retorno depois dos parênteses."
+    },
+    {
+      "term": "String(valor)",
+      "text": "Converte qualquer valor em texto."
+    }
+  ],
+  "files": [
+    "web/src/app/core/config.ts"
+  ]
+}

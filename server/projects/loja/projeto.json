@@ -1,0 +1,6 @@
+{
+  "id": "loja",
+  "name": "Loja Tecla",
+  "resumo": "Loja de periféricos completa: API, banco de dados e site.",
+  "description": "Uma loja de periféricos completa (requer .NET SDK 10 e Angular CLI 22): API em .NET com Entity Framework e SQLite, e um site em Angular com TypeScript. Cada etapa de cada stack acrescenta uma peça ao mesmo projeto. Para tudo se encaixar, faça a etapa N de todas as stacks antes de passar para a N+1, na ordem: .NET, Entity Framework, TypeScript, Angular."
+}

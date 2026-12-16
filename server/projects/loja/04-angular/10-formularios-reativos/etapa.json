@@ -1,0 +1,45 @@
+{
+  "title": "Formulários reativos",
+  "why": "O formulário de cadastro fecha o projeto: o usuário cria um produto, a API grava no banco e ele aparece na vitrine. Tudo o que você digitou trabalha junto.",
+  "explain": "Nos formulários reativos você define a estrutura e as validações na classe. O FormBuilder monta o grupo de campos: cada campo tem um valor inicial e uma lista de validadores (required, min, maxLength). \"nonNullable\" evita valores null, e getRawValue() devolve o objeto no formato NovoProduto, o tipo que você criou no TypeScript. Ao salvar, o Router leva de volta à vitrine.",
+  "checkpoint": "Projeto completo: a página \"Novo produto\" cadastra um produto pela API .NET, e ele aparece na vitrine, vindo do banco.",
+  "syntax": [
+    {
+      "term": "inject(FormBuilder)",
+      "text": "Ajudante que monta formulários com pouco código."
+    },
+    {
+      "term": "this.fb.nonNullable.group({ ... })",
+      "text": "Cria o grupo de campos. nonNullable evita valores null."
+    },
+    {
+      "term": "nome: [\"\", [Validators.required, ...]]",
+      "text": "Cada campo: valor inicial e lista de validadores."
+    },
+    {
+      "term": "[formGroup]=\"form\" formControlName=\"nome\"",
+      "text": "Liga o formulário e cada input à definição da classe."
+    },
+    {
+      "term": "(ngSubmit)=\"salvar()\"",
+      "text": "Chama o método quando o formulário é enviado."
+    },
+    {
+      "term": "[disabled]=\"form.invalid\"",
+      "text": "Desabilita o botão enquanto houver validação falhando."
+    },
+    {
+      "term": "getRawValue()",
+      "text": "Devolve os valores, no formato de NovoProduto."
+    },
+    {
+      "term": "this.router.navigate([\"/\"])",
+      "text": "Muda de página por código, depois de salvar."
+    }
+  ],
+  "files": [
+    "web/src/app/produto.service.ts",
+    "web/src/app/cadastro-produto.ts",
+    "web/src/app/app.routes.ts"
+  ]
+}

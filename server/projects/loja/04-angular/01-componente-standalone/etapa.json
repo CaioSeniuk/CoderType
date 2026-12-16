@@ -1,0 +1,36 @@
+{
+  "title": "Componente standalone",
+  "why": "O Angular entra em cena: o componente é a unidade básica de qualquer tela. Esta etapa põe a primeira página da loja no ar.",
+  "explain": "O componente é o bloco básico do Angular: uma classe TypeScript decorada com @Component. O \"selector\" é a tag HTML que o representa (app-root é a raiz, já usada no index.html) e \"template\" é o HTML. O projeto gerado traz um componente de boas-vindas enorme: este arquivo o substitui por um bem simples. Rode o comando antes para apagar os arquivos de template que não serão mais usados.",
+  "run": "rm -f web/src/app/app.html web/src/app/app.css",
+  "checkpoint": "Com \"ng serve\" em web/, a página mostra o título da loja.",
+  "syntax": [
+    {
+      "term": "import { Component } from \"@angular/core\";",
+      "text": "Importa o decorator Component, o bloco básico do Angular."
+    },
+    {
+      "term": "@Component({ ... })",
+      "text": "Decorator: anexa metadados à classe logo abaixo, dizendo que ela é um componente."
+    },
+    {
+      "term": "selector: \"app-root\"",
+      "text": "Nome da tag HTML do componente. app-root já está no index.html."
+    },
+    {
+      "term": "template: \"...\"",
+      "text": "HTML do componente, escrito em uma string."
+    },
+    {
+      "term": "export class App {}",
+      "text": "A classe guarda os dados e a lógica do componente. Aqui está vazia."
+    },
+    {
+      "term": "rm -f ...",
+      "text": "Apaga os arquivos de template do projeto gerado, que não são mais usados."
+    }
+  ],
+  "files": [
+    "web/src/app/app.ts"
+  ]
+}

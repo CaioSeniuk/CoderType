@@ -1,0 +1,18 @@
+<h2>Vitrine ({{ carrinho().length }} no carrinho)</h2>
+
+@if (produtos().length > 0) {
+  <ul>
+    @for (p of produtos(); track p.id) {
+      <li>
+        {{ p.nome }} - R$ {{ p.preco }}
+        @if (p.estoque === 0) {
+          <strong>Esgotado</strong>
+        } @else {
+          <button (click)="adicionar(p)">Adicionar</button>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p>Nenhum produto encontrado</p>
+}

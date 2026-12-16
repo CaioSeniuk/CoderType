@@ -1,0 +1,31 @@
+{
+  "title": "Arrays e tuplas",
+  "why": "A vitrine terá filtros por faixa de preço e por categoria. Estas listas tipadas dão a base para esses filtros.",
+  "explain": "Um array tipado usa tipo[] ou Array<tipo>. Uma tupla é um array de tamanho fixo em que cada posição tem seu próprio tipo: [number, number] é um par mínimo/máximo. \"readonly\" impede alterar o array depois de criado. A desestruturação [minimo, maximo] extrai os itens para variáveis.",
+  "checkpoint": "Existem as faixas de preço da loja (tuplas) e a lista de categorias.",
+  "syntax": [
+    {
+      "term": "[number, number][]",
+      "text": "Array de tuplas. Tupla é um array de tamanho fixo em que cada posição tem seu tipo."
+    },
+    {
+      "term": "readonly string[]",
+      "text": "Array que não pode ser alterado depois de criado."
+    },
+    {
+      "term": "Math.max(...precos)",
+      "text": "O spread (...) espalha os itens do array como argumentos separados."
+    },
+    {
+      "term": "const [minimo, maximo] = faixa;",
+      "text": "Desestruturação: extrai cada posição da tupla para uma variável."
+    },
+    {
+      "term": "minimo + \" a \" + maximo",
+      "text": "O + também junta textos; números são convertidos."
+    }
+  ],
+  "files": [
+    "web/src/app/core/faixas.ts"
+  ]
+}

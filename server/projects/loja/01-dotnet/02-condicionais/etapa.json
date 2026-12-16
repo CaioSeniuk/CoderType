@@ -1,0 +1,35 @@
+{
+  "title": "Condicionais",
+  "why": "A loja precisa tomar decisões: avisar que um produto esgotou ou classificá-lo por faixa de preço. Estas regras de negócio vão alimentar a vitrine e o carrinho.",
+  "explain": "O if / else if / else executa um bloco conforme uma condição booleana. A switch expression (C# 8+) devolve um valor: cada linha é padrão => resultado, e o _ é o caso padrão. O operador => em um método cria um método de expressão, uma forma curta para métodos de uma linha.",
+  "checkpoint": "Regras de negócio da loja: a situação do estoque e a faixa de preço de um produto.",
+  "syntax": [
+    {
+      "term": "if / else if / else",
+      "text": "Executa o primeiro bloco cuja condição for verdadeira; o else cobre todos os outros casos."
+    },
+    {
+      "term": "== e <=",
+      "text": "Comparam valores e resultam em bool. == é igualdade; um único = é atribuição."
+    },
+    {
+      "term": "preco switch { ... }",
+      "text": "Switch expression: escolhe um resultado conforme o valor testado e devolve esse resultado."
+    },
+    {
+      "term": ">= 500 => \"Premium\"",
+      "text": "Padrão relacional: se o valor for maior ou igual a 500, o resultado é o texto depois de =>."
+    },
+    {
+      "term": "_ => \"Basico\"",
+      "text": "O descarte _ é o caso padrão: vale quando nenhum padrão anterior combinou."
+    },
+    {
+      "term": "Faixa(decimal preco) => ...",
+      "text": "Método de expressão: o => no lugar das chaves devolve o valor da expressão à direita."
+    }
+  ],
+  "files": [
+    "api/Services/Regras.cs"
+  ]
+}

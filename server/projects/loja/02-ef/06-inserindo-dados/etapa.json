@@ -1,0 +1,45 @@
+{
+  "title": "Inserindo dados",
+  "why": "Cadastrar produtos é a primeira operação de escrita. O endpoint do formulário \"Novo produto\" do site vai chamar o ProdutoService.",
+  "explain": "Esta etapa cria as três peças do padrão Repository + Service. A interface IProdutoRepository é o contrato; o ProdutoRepository o cumpre usando o EF e é a única classe que conhece o LojaContext; o ProdutoService concentra a regra do cadastro e só conhece a interface, então pode ser testado com um repositório falso. No Repository, Add marca o objeto como \"novo\" na memória do contexto, mas nada vai ao banco ainda: o SaveChangesAsync gera o INSERT e envia tudo em uma transação, e depois dele o Id gerado já está preenchido. Tudo chega pelos construtores (injeção de dependência).",
+  "checkpoint": "O ProdutoService cria um produto pelo IProdutoRepository, e o ProdutoRepository grava no banco.",
+  "syntax": [
+    {
+      "term": "public interface IProdutoRepository",
+      "text": "Contrato do repositório: só as assinaturas. O Service depende desta interface, nunca da classe que usa o EF."
+    },
+    {
+      "term": "class ProdutoRepository : IProdutoRepository",
+      "text": "Cumpre o contrato usando o EF. É a única camada que conhece o LojaContext."
+    },
+    {
+      "term": "private readonly LojaContext _context;",
+      "text": "Campo que guarda o contexto. O _ no início é uma convenção para campos privados."
+    },
+    {
+      "term": "public ProdutoRepository(LojaContext context)",
+      "text": "O construtor pede o contexto, e a injeção de dependência entrega pronto."
+    },
+    {
+      "term": "async Task<Produto> ... await",
+      "text": "O salvamento é assíncrono: o método espera o banco sem bloquear."
+    },
+    {
+      "term": "_context.Produtos.Add(produto);",
+      "text": "Marca o objeto como novo na memória. Nada vai ao banco ainda."
+    },
+    {
+      "term": "await _context.SaveChangesAsync();",
+      "text": "Gera o INSERT e envia tudo em uma transação. Depois disso o Id já está preenchido."
+    },
+    {
+      "term": "public ProdutoService(IProdutoRepository repositorio)",
+      "text": "O Service pede o repositório pela interface; a injeção de dependência entrega a implementação."
+    }
+  ],
+  "files": [
+    "api/Repositories/IProdutoRepository.cs",
+    "api/Repositories/ProdutoRepository.cs",
+    "api/Services/ProdutoService.cs"
+  ]
+}

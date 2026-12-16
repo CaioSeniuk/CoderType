@@ -1,0 +1,37 @@
+{
+  "title": "Atualizando e removendo",
+  "why": "Uma loja real muda preços e retira produtos. Esta etapa fecha o ciclo completo de dados (criar, ler, alterar e apagar).",
+  "explain": "Para atualizar, carregue a entidade, altere as propriedades e chame SaveChangesAsync: o EF detecta o que mudou e gera só o UPDATE necessário. Remove marca para exclusão. FindAsync busca pela chave primária. ExecuteDeleteAsync apaga direto no banco, em lote, sem carregar as entidades na memória. A alteração e a remoção ficam no ProdutoRepository; o ProdutoService as expõe, fechando o CRUD completo.",
+  "checkpoint": "O ProdutoRepository altera preço, remove um produto e remove em lote os mais caros que um limite, e o ProdutoService expõe essas operações.",
+  "syntax": [
+    {
+      "term": "FindAsync(id)",
+      "text": "Busca pela chave primária. Devolve null se não achar."
+    },
+    {
+      "term": "if (produto is null) return false;",
+      "text": "Sai cedo quando o produto não existe, e o chamador entende pelo false."
+    },
+    {
+      "term": "produto.Preco = preco; SaveChangesAsync()",
+      "text": "O EF detecta o que mudou e gera só o UPDATE necessário."
+    },
+    {
+      "term": "_context.Produtos.Remove(produto)",
+      "text": "Marca para exclusão. O DELETE só acontece no SaveChangesAsync."
+    },
+    {
+      "term": "ExecuteDeleteAsync()",
+      "text": "Apaga direto no banco, em lote, sem carregar os objetos na memória."
+    },
+    {
+      "term": "Task<bool>",
+      "text": "Tarefa que resulta em true ou false: indica se a operação aconteceu."
+    }
+  ],
+  "files": [
+    "api/Repositories/IProdutoRepository.cs",
+    "api/Repositories/ProdutoRepository.cs",
+    "api/Services/ProdutoService.cs"
+  ]
+}

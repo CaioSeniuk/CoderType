@@ -1,0 +1,36 @@
+{
+  "title": "Interpolação e property binding",
+  "why": "Interpolação e binding ligam os dados do código ao HTML, e é isso que faz a página mostrar o nome da loja e um produto de verdade.",
+  "explain": "A interpolação {{ }} mostra no HTML o valor de uma propriedade da classe. O property binding [title] liga um atributo do elemento a uma expressão, em vez de texto fixo. Cada componente é usado por outro pela sua tag, e precisa estar em \"imports\". Aqui nasce o componente Vitrine, e o App passa a usar a constante NOME_LOJA do TypeScript.",
+  "checkpoint": "A página mostra o nome da loja (vindo de config.ts) e um produto em destaque, dentro do componente Vitrine.",
+  "syntax": [
+    {
+      "term": "{{ nome }}",
+      "text": "Interpolação: mostra no HTML o valor da propriedade nome da classe."
+    },
+    {
+      "term": "[title]=\"produto.nome\"",
+      "text": "Property binding: liga o atributo do elemento a uma expressão, em vez de texto fixo."
+    },
+    {
+      "term": "imports: [Vitrine]",
+      "text": "Lista os componentes que este template usa. Sem isso o Angular não reconhece a tag."
+    },
+    {
+      "term": "<app-vitrine />",
+      "text": "Usa outro componente pela tag do selector dele."
+    },
+    {
+      "term": "nome = NOME_LOJA;",
+      "text": "Propriedade da classe, visível no template."
+    },
+    {
+      "term": "import { NOME_LOJA } from \"./core/config\";",
+      "text": "Reaproveita a constante criada na stack de TypeScript."
+    }
+  ],
+  "files": [
+    "web/src/app/vitrine.ts",
+    "web/src/app/app.ts"
+  ]
+}

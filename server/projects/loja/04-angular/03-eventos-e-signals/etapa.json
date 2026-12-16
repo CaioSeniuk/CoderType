@@ -1,0 +1,31 @@
+{
+  "title": "Eventos e signals",
+  "why": "Uma loja precisa reagir ao cliente. Eventos capturam o clique em \"Adicionar\", e signals atualizam o contador do carrinho na tela na hora.",
+  "explain": "O event binding (click) chama um método da classe quando o evento acontece. Um signal é um valor reativo: você lê chamando como função, noCarrinho(), e altera com set() ou update(). O Angular atualiza só os pontos da tela que dependem dele.",
+  "checkpoint": "Um botão \"Adicionar\" incrementa o contador do carrinho na tela.",
+  "syntax": [
+    {
+      "term": "signal(0)",
+      "text": "Cria um valor reativo com valor inicial 0."
+    },
+    {
+      "term": "noCarrinho()",
+      "text": "Lê o signal chamando como função. No template ele também precisa dos parênteses."
+    },
+    {
+      "term": "this.noCarrinho.update(valor => valor + 1)",
+      "text": "Altera o signal a partir do valor atual. set(x) troca direto."
+    },
+    {
+      "term": "(click)=\"adicionar()\"",
+      "text": "Event binding: chama o método da classe quando o evento acontece."
+    },
+    {
+      "term": "import { Component, signal }",
+      "text": "Os signals vêm de @angular/core, junto com Component."
+    }
+  ],
+  "files": [
+    "web/src/app/vitrine.ts"
+  ]
+}

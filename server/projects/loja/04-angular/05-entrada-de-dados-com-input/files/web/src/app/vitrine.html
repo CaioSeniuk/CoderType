@@ -1,0 +1,9 @@
+<h2>Vitrine ({{ carrinho().length }} no carrinho)</h2>
+
+@if (produtos().length > 0) {
+  @for (p of produtos(); track p.id) {
+    <app-cartao-produto [produto]="p" />
+  }
+} @else {
+  <p>Nenhum produto encontrado</p>
+}

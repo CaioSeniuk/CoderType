@@ -1,0 +1,42 @@
+{
+  "title": "Rotas",
+  "why": "Uma loja tem várias páginas. Rotas permitem navegar entre Vitrine e Carrinho sem recarregar o site, e carregar cada página só quando necessário.",
+  "explain": "As rotas ligam uma URL a um componente. loadComponent com import() faz lazy loading: o código da página só é baixado quando ela é visitada. A rota \"**\" captura qualquer URL desconhecida e redireciona para a raiz. RouterOutlet é onde a página da rota aparece, e routerLink troca de página sem recarregar. O link \"Novo produto\" já aponta para a rota que nasce na próxima etapa.",
+  "checkpoint": "A loja tem menu e duas páginas: Vitrine e Carrinho (com total). O link \"Novo produto\" ainda volta para a Vitrine.",
+  "syntax": [
+    {
+      "term": "Routes",
+      "text": "Lista que liga cada URL a um componente."
+    },
+    {
+      "term": "{ path: \"\", component: Vitrine }",
+      "text": "A URL vazia (raiz) mostra a Vitrine."
+    },
+    {
+      "term": "loadComponent: () => import(\"./x\").then(m => m.X)",
+      "text": "Lazy loading: o código da página só é baixado quando ela é visitada."
+    },
+    {
+      "term": "{ path: \"**\", redirectTo: \"\" }",
+      "text": "Captura qualquer URL desconhecida e manda para a raiz."
+    },
+    {
+      "term": "provideRouter(routes)",
+      "text": "Ativa o roteador com essa lista de rotas."
+    },
+    {
+      "term": "<router-outlet />",
+      "text": "Lugar onde o componente da rota atual aparece."
+    },
+    {
+      "term": "routerLink=\"/carrinho\"",
+      "text": "Troca de página sem recarregar o site."
+    }
+  ],
+  "files": [
+    "web/src/app/pagina-carrinho.ts",
+    "web/src/app/app.routes.ts",
+    "web/src/app/app.config.ts",
+    "web/src/app/app.ts"
+  ]
+}

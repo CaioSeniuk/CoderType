@@ -1,0 +1,35 @@
+{
+  "title": "LINQ",
+  "why": "Responder perguntas sobre os produtos (o que está em falta, o que vale mais) é o que dá ao dono da loja visão do negócio, em poucas linhas de código.",
+  "explain": "LINQ são métodos para consultar coleções de forma declarativa: Where filtra, Select transforma, OrderBy ordena, Any verifica se algum elemento atende e Sum soma. As lambdas (p => ...) descrevem o critério. As consultas são lazy: só executam quando você itera ou chama ToList(). Os mesmos métodos funcionam depois sobre o banco, com o Entity Framework.",
+  "checkpoint": "O Relatorio responde perguntas sobre os produtos: quais estão em falta, nomes ordenados, valor em estoque.",
+  "syntax": [
+    {
+      "term": "IEnumerable<Produto>",
+      "text": "Qualquer sequência de produtos que se possa percorrer: lista, array, resultado de consulta."
+    },
+    {
+      "term": "Where(p => p.Estoque == 0)",
+      "text": "Filtra: mantém só os elementos para os quais a condição é verdadeira."
+    },
+    {
+      "term": "p => p.Nome",
+      "text": "Lambda: \"dado p, devolva p.Nome\". É assim que você descreve o critério em LINQ."
+    },
+    {
+      "term": "OrderBy(...).Select(...)",
+      "text": "Métodos LINQ se encadeiam: ordena e depois transforma cada produto em seu nome."
+    },
+    {
+      "term": "Sum(p => p.Preco * p.Estoque)",
+      "text": "Soma o valor calculado para cada elemento."
+    },
+    {
+      "term": "Any(p => p.Preco > 500)",
+      "text": "Devolve true se pelo menos um elemento atender à condição."
+    }
+  ],
+  "files": [
+    "api/Services/Relatorio.cs"
+  ]
+}

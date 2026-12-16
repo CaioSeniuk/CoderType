@@ -108,6 +108,18 @@ app-arvore { display: flex; }
 .arvore a:hover, .arvore summary:hover, .arvore a.ativo { background: var(--hover); }
 .arvore a.ativo { color: var(--amarelo); }
 
+/* Arquivos do projeto na etapa aberta: cada um leva à etapa em que é digitado */
+.arvore .secao { margin: 10px 0 4px; padding: 6px 12px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); background: var(--titulo); border-top: 1px solid var(--borda); }
+.arvore .arq { display: flex; align-items: center; gap: 6px; width: 100%; padding-top: 3px; padding-bottom: 3px; padding-right: 10px; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; color: var(--texto); cursor: pointer; }
+.arvore .arq:hover { background: var(--hover); }
+.arvore .arq.feito { color: var(--mudo); }
+.arvore .arq.futuro { color: var(--linha); font-style: italic; }
+.arvore .arq.atual { color: var(--amarelo); background: var(--sel); box-shadow: inset 2px 0 var(--amarelo); }
+.arvore .ext { flex: none; min-width: 18px; padding: 0 3px; border-radius: 2px; font: 700 8px/13px var(--mono, monospace); text-align: center; background: var(--linha); color: var(--bg); }
+.arvore .ext[data-ext=cs] { background: var(--verde); } .arvore .ext[data-ext=ts] { background: var(--acento); }
+.arvore .ext[data-ext=html], .arvore .ext[data-ext=css] { background: var(--roxo); } .arvore .ext[data-ext=json] { background: var(--amarelo); }
+.arvore .feito .ext, .arvore .futuro .ext { opacity: .55; }
+
 /* Página inicial */
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .cartao { display: block; padding: 16px 20px; background: var(--barra); border: 1px solid var(--borda); border-radius: 4px; }

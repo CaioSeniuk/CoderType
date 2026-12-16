@@ -1,0 +1,31 @@
+{
+  "title": "Interfaces",
+  "why": "O site precisa saber exatamente como a API descreve um produto. Esta interface espelha o formato do backend e evita erros de digitação nos campos.",
+  "explain": "Uma interface descreve o formato de um objeto. O \"?\" torna uma propriedade opcional. O TypeScript tem tipagem estrutural: qualquer objeto com esse formato serve, sem declarar que \"implementa\" a interface. Estas interfaces espelham o JSON que a API em C# devolve: os nomes saem em camelCase (preco, criadoEm).",
+  "checkpoint": "O front-end conhece o formato de Produto e Categoria, igual ao da API.",
+  "syntax": [
+    {
+      "term": "export interface Produto { ... }",
+      "text": "Descreve o formato de um objeto. Não existe em tempo de execução, só ajuda o compilador."
+    },
+    {
+      "term": "nome: string;",
+      "text": "Cada linha é nome: tipo. Os nomes aqui seguem o JSON da API (camelCase)."
+    },
+    {
+      "term": "categoria?: Categoria",
+      "text": "O ? marca a propriedade como opcional (pode faltar ou ser undefined)."
+    },
+    {
+      "term": "Uma interface usando outra",
+      "text": "categoria?: Categoria reaproveita a interface declarada acima."
+    },
+    {
+      "term": "Tipagem estrutural",
+      "text": "Qualquer objeto com esse formato é aceito como Produto, sem declarar que implementa."
+    }
+  ],
+  "files": [
+    "web/src/app/core/produto.ts"
+  ]
+}

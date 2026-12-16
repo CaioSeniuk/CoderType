@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LicoesService } from './licoes.service';
 import { ProgressoService } from './progresso.service';
 import { Projeto, Stack } from './modelos';
+import { Linha, montarArquivos } from './arquivos';
 
 @Component({
   selector: 'app-arvore',
@@ -12,6 +13,23 @@ import { Projeto, Stack } from './modelos';
   template: `
     <nav class="arvore" aria-label="Projetos e etapas">
       <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">⌂ Início</a>
+      @if (visiveis().length) {
+        <p class="secao">Projeto · {{ atual()?.name }}</p>
+        @for (l of visiveis(); track l.caminho) {
+          @if (l.dir) {
+            <button type="button" class="arq" [style.padding-left.px]="12 + l.nivel * 14" [attr.aria-expanded]="aberta(l)" (click)="alternar(l)">
+              {{ aberta(l) ? '▾' : '▸' }} {{ l.nome }}
+            </button>
+          } @else {
+            <a class="arq" [class.atual]="l.estado === 'atual'" [class.futuro]="l.estado === 'futuro'" [class.feito]="l.estado === 'feito'"
+               [style.padding-left.px]="26 + l.nivel * 14" [routerLink]="l.link"
+               [title]="l.estado === 'futuro' ? 'Ainda não chegou nesta etapa: abrir' : 'Abrir a etapa deste arquivo'">
+              <span class="ext" [attr.data-ext]="extensao(l.nome)">{{ rotulo[extensao(l.nome)] ?? '·' }}</span>{{ l.nome }}
+            </a>
+          }
+        }
+        <p class="secao">Etapas</p>
+      }
       @for (p of licoes.projetos(); track p.id) {
         <details [open]="url().startsWith('/projeto/' + p.id)">
           <summary class="proj"><a [routerLink]="progresso.retomar(p)">{{ p.name }}</a></summary>
@@ -42,6 +60,40 @@ export class Arvore {
   progresso = inject(ProgressoService);
   private router = inject(Router);
   url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
+
+  // Arquivos do projeto na etapa aberta (/projeto/:id/:stack/:etapa)
+  private rota = computed(() => this.url().match(/^\/projeto\/([^/?#]+)\/([^/?#]+)\/(\d+)/));
+  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.rota()?.[1]));
+  private arquivos = computed(() => {
+    const m = this.rota(), p = this.atual();
+    return m && p ? montarArquivos(p, m[2], +m[3]) : [];
+  });
+
+  // Pastas abrem sozinhas se têm o arquivo da etapa; clicar inverte isso só até trocar de etapa
+  private invertidas = signal({ url: '', set: new Set<string>() });
+  aberta(l: Linha): boolean {
+    const i = this.invertidas();
+    return l.temAtual !== (i.url === this.url() && i.set.has(l.caminho));
+  }
+  alternar(l: Linha): void {
+    const i = this.invertidas(), set = new Set(i.url === this.url() ? i.set : []);
+    if (!set.delete(l.caminho)) set.add(l.caminho);
+    this.invertidas.set({ url: this.url(), set });
+  }
+  visiveis = computed(() => {
+    const out: Linha[] = [];
+    let corte = -1; // nível da pasta fechada que esconde as linhas seguintes
+    for (const l of this.arquivos()) {
+      if (corte >= 0 && l.nivel > corte) continue;
+      corte = -1;
+      out.push(l);
+      if (l.dir && !this.aberta(l)) corte = l.nivel;
+    }
+    return out;
+  });
+
+  rotulo: Record<string, string> = { cs: 'C#', ts: 'TS', html: '<>', css: '#', json: '{}', csproj: '▣' };
+  extensao = (nome: string) => nome.split('.').pop() ?? '';
 
   // Agrupa stacks vizinhas da mesma área (Back-end, Banco de dados, Front-end)
   areas(p: Projeto) {

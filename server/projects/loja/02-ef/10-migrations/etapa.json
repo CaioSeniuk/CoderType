@@ -1,0 +1,31 @@
+{
+  "title": "Migrations",
+  "why": "As migrations criam o banco de verdade a partir do código. É o último passo do backend: depois dele a API responde com dados reais.",
+  "explain": "Migrations versionam o esquema do banco junto com o código. Estes são comandos de terminal, rodados na pasta do projeto (acima de api/ e web/): instalam a ferramenta dotnet-ef na mesma versão do .NET 10 (se ainda não tiver), criam uma migration a partir das entidades, aplicam no banco com \"database update\" e sobem a API na porta 5080. Com isso o banco loja.db nasce com as tabelas e os dados iniciais.",
+  "checkpoint": "O banco existe e a API completa responde em http://localhost:5080/api/produtos.",
+  "syntax": [
+    {
+      "term": "dotnet tool install --global dotnet-ef",
+      "text": "Instala a ferramenta de linha de comando do EF no computador, uma vez só."
+    },
+    {
+      "term": "dotnet ef migrations add Inicial",
+      "text": "Compara as entidades com o último estado e gera uma migration com as mudanças."
+    },
+    {
+      "term": "--project api",
+      "text": "Diz em qual projeto rodar, já que o comando está sendo executado na pasta acima."
+    },
+    {
+      "term": "dotnet ef database update",
+      "text": "Aplica as migrations pendentes e cria ou atualiza o banco loja.db."
+    },
+    {
+      "term": "dotnet run --urls http://localhost:5080",
+      "text": "Sobe a API na porta 5080, a mesma que o front-end usa."
+    }
+  ],
+  "files": [
+    "terminal.sh"
+  ]
+}

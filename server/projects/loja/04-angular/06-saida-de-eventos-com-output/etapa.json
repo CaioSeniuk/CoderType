@@ -1,0 +1,32 @@
+{
+  "title": "Saída de eventos com output()",
+  "why": "O cartão não deve mexer no carrinho sozinho. Com output() ele avisa a Vitrine que o cliente clicou, e a Vitrine decide o que fazer.",
+  "explain": "O filho avisa o pai de que algo aconteceu com outputs. output<Produto>() cria um emissor que carrega um produto, e emit() dispara o evento. O pai escuta com (adicionar)=\"adicionar($event)\" no template, como um evento nativo do HTML: $event é o produto emitido. O botão fica desabilitado quando o produto está esgotado.",
+  "checkpoint": "O botão \"Adicionar\" volta, agora dentro do cartão. Ele avisa a Vitrine, que atualiza o contador do carrinho.",
+  "syntax": [
+    {
+      "term": "output<Produto>()",
+      "text": "Cria um emissor de eventos que carrega um Produto."
+    },
+    {
+      "term": "adicionar.emit(produto())",
+      "text": "Dispara o evento para o componente pai, enviando o produto."
+    },
+    {
+      "term": "(adicionar)=\"adicionar($event)\"",
+      "text": "O pai escuta o evento do filho como se fosse um evento HTML. $event é o valor emitido."
+    },
+    {
+      "term": "[disabled]=\"situacao() === 'esgotado'\"",
+      "text": "Property binding em um atributo booleano: desabilita o botão quando a condição é verdadeira."
+    },
+    {
+      "term": "(click)=\"adicionar.emit(produto())\"",
+      "text": "O clique do botão apenas repassa o aviso ao pai."
+    }
+  ],
+  "files": [
+    "web/src/app/cartao-produto.ts",
+    "web/src/app/vitrine.html"
+  ]
+}
