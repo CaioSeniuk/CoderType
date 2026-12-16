@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
 import { projects } from './projetos';
+import { arquivosDoProjeto, criarZip } from './download';
 
 const pasta = join(__dirname, '..', 'public');
 const porta = Number(process.env.PORT) || 3000;
@@ -15,7 +16,8 @@ const tipos: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff'
 };
-const licoes = JSON.stringify(projects); // as lições não mudam enquanto o servidor roda
+const licoes = JSON.stringify(projects);
+const zips = new Map<string, Buffer>();
 
 function ehArquivo(caminho: string): boolean {
   return existsSync(caminho) && statSync(caminho).isFile();
@@ -29,11 +31,22 @@ createServer((req, res) => {
     return res.end(licoes);
   }
 
+  const baixar = url.match(/^\/api\/projects\/([^/]+)\/download$/);
+  if (baixar) {
+    const p = projects.find(x => encodeURIComponent(x.id) === baixar[1]);
+    if (!p) {
+      res.statusCode = 404;
+      return res.end('Not found');
+    }
+    if (!zips.has(p.id)) zips.set(p.id, criarZip(arquivosDoProjeto(p)));
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + p.id.replace(/[^\w.-]+/g, '-') + '.zip"');
+    return res.end(zips.get(p.id));
+  }
+
   let arquivo = join(pasta, url);
-  // startsWith impede sair da pasta public (ex.: /../server.js)
   const dentro = arquivo === pasta || arquivo.startsWith(pasta + sep);
 
-  // Rotas do Angular (ex.: /projeto/loja) caem no index.html
   if (!dentro || !ehArquivo(arquivo)) {
     if (url.startsWith('/api/') || extname(url)) {
       res.statusCode = 404;
@@ -43,7 +56,6 @@ createServer((req, res) => {
   }
 
   res.setHeader('Content-Type', tipos[extname(arquivo)] ?? 'application/octet-stream');
-  // Sem este tratamento, um arquivo ilegível derruba o servidor inteiro
   createReadStream(arquivo)
     .on('error', () => (res.headersSent ? res.destroy() : res.writeHead(500).end()))
     .pipe(res);

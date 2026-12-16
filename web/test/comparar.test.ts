@@ -1,4 +1,3 @@
-// Rodar: npm test (o Node executa o .ts direto, sem dependências)
 import test from 'node:test';
 import assert from 'node:assert';
 import { comparar } from '../src/app/comparar.ts';

@@ -1,0 +1,24 @@
+title: Generics
+why: Uma coleção genérica serve para produtos, categorias ou qualquer coisa com id, sem reescrever
+  código. Ela mantém o front-end enxuto quando a loja crescer.
+explain: 'Generics permitem escrever código reutilizável que funciona com vários tipos sem perder a
+  segurança. O <T> é um "tipo variável": Colecao<Produto> guarda produtos, Colecao<Categoria>
+  guardaria categorias. "extends { id: number }" restringe T, exigindo que ele tenha ao menos um id.
+  Resposta<T> descreve um envelope genérico de dados.'
+checkpoint: Existe uma Colecao genérica, reaproveitável para qualquer entidade com id.
+syntax:
+  - term: interface Resposta<T>
+    text: "Interface genérica: T é um tipo que quem usa escolhe. Resposta<Produto[]> usa um array de
+      produtos como dados."
+  - term: "class Colecao<T extends { id: number }>"
+    text: "extends restringe T: só serve quem tiver ao menos um id numérico."
+  - term: T | undefined
+    text: Devolve um T ou nada, quando o item não é encontrado.
+  - term: "[...this.itens]"
+    text: "Spread: cria uma cópia do array, para não expor o original."
+  - term: filter(i => i.id !== id)
+    text: Cria um novo array só com os itens que passam na condição.
+  - term: "function primeiro<T>(itens: T[])"
+    text: "Função genérica: o tipo de T é deduzido do argumento."
+files:
+  - web/src/app/core/colecao.ts

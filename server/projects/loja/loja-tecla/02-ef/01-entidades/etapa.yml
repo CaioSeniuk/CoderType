@@ -1,0 +1,24 @@
+title: Entidades
+why: Produto e Categoria deixam de ser só código e viram o modelo do banco de dados. Tudo que a loja
+  guarda parte destas duas classes.
+explain: "No Entity Framework Core, uma entidade é uma classe C# comum que representa uma tabela:
+  cada propriedade vira uma coluna. Por convenção, uma propriedade chamada Id (ou ClasseId) vira a
+  chave primária. O valor inicial em string.Empty evita avisos de null. Aqui nascem as duas tabelas
+  da loja: Produto e Categoria. Cada classe fica no seu próprio arquivo, dentro de Models, a pasta
+  das entidades."
+checkpoint: O projeto tem as entidades Produto e Categoria (ainda sem ligação entre elas).
+syntax:
+  - term: public int Id { get; set; }
+    text: Por convenção, Id (ou ClasseId) vira a chave primária da tabela.
+  - term: string Nome { get; set; } = string.Empty;
+    text: Cada propriedade vira uma coluna. O valor inicial evita nulos.
+  - term: decimal Preco
+    text: decimal é o tipo certo para dinheiro e vira uma coluna numérica.
+  - term: DateTime.UtcNow
+    text: Data e hora atuais em UTC, usadas como valor inicial de CriadoEm.
+  - term: public class Produto / Categoria
+    text: Cada classe que o contexto conhece vira uma tabela do banco. Uma classe por arquivo, com o
+      nome da classe no nome do arquivo.
+files:
+  - api/Models/Produto.cs
+  - api/Models/Categoria.cs

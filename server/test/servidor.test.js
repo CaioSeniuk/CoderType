@@ -1,15 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { spawn } = require('node:child_process');
-const { cpSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync } = require('node:fs');
+const { cpSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync, chmodSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
-// Monta uma cópia mínima do servidor (dist + projects + public) numa pasta temporária e sobe na porta dada
 function subir(porta) {
   const raiz = mkdtempSync(join(tmpdir(), 'coder-srv-'));
   cpSync(join(__dirname, '..', 'dist'), join(raiz, 'dist'), { recursive: true });
   cpSync(join(__dirname, '..', 'projects'), join(raiz, 'projects'), { recursive: true });
+  symlinkSync(join(__dirname, '..', 'node_modules'), join(raiz, 'node_modules'));
   mkdirSync(join(raiz, 'public'));
   writeFileSync(join(raiz, 'public', 'index.html'), '<h1>ok</h1>');
   writeFileSync(join(raiz, 'public', 'fonte.woff2'), 'x');
@@ -44,5 +44,23 @@ test('rotas: API em JSON, fonte com tipo certo, caminho fora da pasta bloqueado'
     assert.equal((await fetch(`http://127.0.0.1:${porta}/api/outra`)).status, 404);
     const r = await fetch(`http://127.0.0.1:${porta}/%2e%2e/dist/server.js`);
     assert.notEqual(r.headers.get('content-type'), 'text/javascript; charset=utf-8');
+  } finally { proc.kill(); }
+});
+
+test('download do projeto: ZIP com o nome certo, e 404 para projeto que não existe', async () => {
+  const porta = 5300 + Math.floor(Math.random() * 500);
+  const proc = subir(porta);
+  try {
+    await esperar(porta);
+    const { id } = (await (await fetch(`http://127.0.0.1:${porta}/api/projects`)).json())[0];
+    const ok = await fetch(`http://127.0.0.1:${porta}/api/projects/${id}/download`);
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'application/zip');
+    assert.match(ok.headers.get('content-disposition'), new RegExp(`^attachment; filename="${id}\\.zip"$`));
+    const corpo = Buffer.from(await ok.arrayBuffer());
+    assert.equal(corpo.readUInt32LE(0), 0x04034b50);
+    assert.ok(corpo.includes(Buffer.from('api/api.csproj')) && corpo.includes(Buffer.from('web/package.json')));
+    assert.equal((await fetch(`http://127.0.0.1:${porta}/api/projects/nao-existe/download`)).status, 404);
+    assert.equal((await fetch(`http://127.0.0.1:${porta}/api/projects/%E0%A4%A/download`)).status, 404);
   } finally { proc.kill(); }
 });

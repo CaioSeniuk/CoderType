@@ -5,18 +5,14 @@ export interface Linha {
   nome: string;
   nivel: number;
   dir: boolean;
-  temAtual: boolean; // pasta com algum arquivo da etapa aberta (abre sozinha)
+  temAtual: boolean;
   estado?: 'atual' | 'feito' | 'futuro';
-  link?: (string | number)[]; // etapa em que o arquivo é digitado
+  link?: (string | number)[];
 }
 
-// Caminho de arquivo de verdade (api/Services/X.cs); ignora textos como "Terminal (na pasta loja/)"
 const ehArquivo = (c: string) => /^[\w.-]+(\/[\w.-]+)+$/.test(c);
 
-// Árvore de pastas do projeto, montada só com os caminhos das lições.
-// Cada arquivo aponta para a etapa em que é digitado: a mais recente até aqui, ou a primeira se ainda não chegou.
 export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linha[] {
-  // Ordem do curso: a etapa N de todas as stacks vem antes da N+1
   const pos = (e: number, t: number) => e * p.stacks.length + t;
   const atual = pos(etapa - 1, p.stacks.findIndex(s => s.id === stackId));
   const donos = new Map<string, { pos: number; link: (string | number)[] }[]>();
@@ -42,7 +38,6 @@ export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linh
 
   const linhas: Linha[] = [];
   const andar = (no: No, caminho: string, nivel: number): boolean => {
-    // pastas primeiro, depois arquivos, cada grupo em ordem alfabética (como numa IDE)
     const nomes = [...no.filhos.keys()].sort((a, b) =>
       Number(no.filhos.get(b)!.filhos.size > 0) - Number(no.filhos.get(a)!.filhos.size > 0) || a.localeCompare(b));
     let algum = false;

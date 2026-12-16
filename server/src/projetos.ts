@@ -1,78 +1,98 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
+import { parse } from 'yaml';
+
+export const nomeDaPasta = (nome: string) =>
+  nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function exigir(ok: unknown, onde: string, regra: string): asserts ok {
   if (!ok) throw new Error(onde + ': ' + regra);
 }
 
 const subpastas = (pasta: string) =>
-  readdirSync(pasta, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
+  readdirSync(pasta, { withFileTypes: true })
+    .filter(d => d.isDirectory() && !/^[_.]/.test(d.name))
+    .map(d => d.name)
+    .sort();
 
-function lerJson(arquivo: string, onde: string): any {
+function lerYaml(arquivo: string, onde: string): any {
   exigir(existsSync(arquivo), onde, 'arquivo não encontrado');
   try {
-    return JSON.parse(readFileSync(arquivo, 'utf8'));
+    return parse(readFileSync(arquivo, 'utf8'));
   } catch (e) {
-    throw new Error(onde + ': JSON inválido (' + (e as Error).message + ')');
+    throw new Error(onde + ': YAML inválido (' + (e as Error).message.split('\n')[0] + ')');
   }
 }
 
-// Todos os arquivos de uma pasta, com caminho relativo e barras "/" (como o caminho dentro do projeto)
+const texto = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+
+const SUFIXO = '.txt';
+
 function listar(pasta: string, base = pasta): string[] {
   return readdirSync(pasta, { withFileTypes: true }).flatMap(d =>
     d.isDirectory() ? listar(join(pasta, d.name), base) : [relative(base, join(pasta, d.name)).split(sep).join('/')]);
 }
 
-// Estrutura: projects/<projeto>/projeto.json, <NN-stack>/stack.json, <NN-etapa>/etapa.json e <etapa>/files/<caminho real>.
-// A ordem vem do prefixo numérico das pastas; a ordem dos arquivos da etapa, da lista "files" do etapa.json.
-// Lição mal formada derruba o servidor na partida, dizendo a pasta, a stack e a etapa.
 export function carregar(pasta: string) {
   const ids = new Set<string>();
   return subpastas(pasta).map(dirProjeto => {
     const base = join(pasta, dirProjeto);
-    const p = lerJson(join(base, 'projeto.json'), dirProjeto + '/projeto.json');
-    exigir(p.id && p.name, dirProjeto, 'projeto.json precisa de id e name');
+    const p = lerYaml(join(base, 'desafio.yml'), dirProjeto + '/desafio.yml');
+    exigir(texto(p?.id) && texto(p?.name), dirProjeto, 'desafio.yml precisa de id e name (texto)');
     exigir(!ids.has(p.id), dirProjeto, 'o id "' + p.id + '" já é usado por outro projeto');
     ids.add(p.id);
 
-    const dirStacks = subpastas(base);
-    exigir(dirStacks.length, dirProjeto, 'o projeto precisa de ao menos uma stack (pasta com stack.json)');
+    const desafio = nomeDaPasta(p.name);
+    exigir(subpastas(base).includes(desafio), dirProjeto, 'falta a pasta do desafio "' + desafio + '" (nome do projeto) com as trilhas dentro');
+    exigir(desafio !== 'base', dirProjeto, 'o nome do projeto não pode virar a pasta "base", reservada para os arquivos-base');
+    const outra = subpastas(base).find(d => d !== desafio && d !== 'base');
+    exigir(!outra, dirProjeto, 'a pasta "' + outra + '" está fora da pasta do desafio "' + desafio + '"; coloque as trilhas dentro dela');
+    const baseStacks = join(base, desafio);
+    const dirStacks = subpastas(baseStacks);
+    exigir(dirStacks.length, dirProjeto + '/' + desafio, 'o desafio precisa de ao menos uma trilha (pasta com trilha.yml)');
     const stackIds = new Set<string>();
     const stacks = dirStacks.map(dirStack => {
-      const onde = dirProjeto + '/' + dirStack;
-      const stack = lerJson(join(base, dirStack, 'stack.json'), onde + '/stack.json');
-      exigir(stack.id && stack.name && stack.area, onde, 'stack.json precisa de id, name e area');
-      exigir(!stackIds.has(stack.id), onde, 'o id de stack "' + stack.id + '" está repetido');
+      const onde = dirProjeto + '/' + desafio + '/' + dirStack;
+      const stack = lerYaml(join(baseStacks, dirStack, 'trilha.yml'), onde + '/trilha.yml');
+      exigir(texto(stack?.id) && texto(stack?.name) && texto(stack?.area), onde, 'trilha.yml precisa de id, name e area (texto)');
+      exigir(!stackIds.has(stack.id), onde, 'o id de trilha "' + stack.id + '" está repetido');
       stackIds.add(stack.id);
 
-      const dirEtapas = subpastas(join(base, dirStack));
-      exigir(dirEtapas.length, onde, 'cada stack precisa de ao menos 1 etapa');
+      const dirEtapas = subpastas(join(baseStacks, dirStack));
+      exigir(dirEtapas.length, onde, 'cada trilha precisa de ao menos 1 etapa');
       const steps = dirEtapas.map(dirEtapa => {
         const ondeEtapa = onde + '/' + dirEtapa;
-        const pastaEtapa = join(base, dirStack, dirEtapa);
-        const e = lerJson(join(pastaEtapa, 'etapa.json'), ondeEtapa + '/etapa.json');
-        exigir(e.title && e.why && e.explain && e.checkpoint, ondeEtapa, 'a etapa precisa de title, why, explain e checkpoint');
+        const pastaEtapa = join(baseStacks, dirStack, dirEtapa);
+        const e = lerYaml(join(pastaEtapa, 'etapa.yml'), ondeEtapa + '/etapa.yml');
+        exigir(texto(e?.title) && texto(e?.why) && texto(e?.explain) && texto(e?.checkpoint), ondeEtapa, 'a etapa precisa de title, why, explain e checkpoint (texto)');
+        exigir(e.run === undefined || texto(e.run), ondeEtapa, 'run, se existir, é texto');
         exigir(Array.isArray(e.syntax) && e.syntax.length >= 3, ondeEtapa, 'a etapa precisa de ao menos 3 itens em syntax');
+        exigir(e.syntax.every((x: any) => texto(x?.term) && texto(x?.text)), ondeEtapa, 'cada item de syntax precisa de term e text (texto; use aspas se começar com { [ * & ! | > % @ ou for true/null/número)');
         exigir(Array.isArray(e.files) && e.files.length, ondeEtapa, 'a etapa precisa de ao menos 1 arquivo em files');
 
         const files = e.files.map((caminho: unknown) => {
           exigir(typeof caminho === 'string' && caminho && !isAbsolute(caminho) && !caminho.split('/').includes('..'), ondeEtapa,
             'caminho de arquivo inválido: ' + JSON.stringify(caminho));
-          const arquivo = join(pastaEtapa, 'files', caminho);
-          exigir(existsSync(arquivo), ondeEtapa, 'falta o arquivo files/' + caminho);
-          // CRLF vira LF e some a quebra de linha final que os editores acrescentam
+          const arquivo = join(pastaEtapa, 'files', caminho + SUFIXO);
+          exigir(existsSync(arquivo), ondeEtapa, 'falta o arquivo files/' + caminho + SUFIXO);
           return { path: caminho, code: readFileSync(arquivo, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '') };
         });
         exigir(new Set(e.files).size === e.files.length, ondeEtapa, 'há arquivos repetidos em files');
-        const solto = listar(join(pastaEtapa, 'files')).find(c => !e.files.includes(c));
-        exigir(!solto, ondeEtapa, 'files/' + solto + ' existe mas não está na lista "files" do etapa.json');
+        const solto = listar(join(pastaEtapa, 'files')).find(c => !c.endsWith(SUFIXO) || !e.files.includes(c.slice(0, -SUFIXO.length)));
+        exigir(!solto, ondeEtapa, 'files/' + solto + ' não está na lista "files" do etapa.yml (ou falta o "' + SUFIXO + '" no fim do nome)');
         return { ...e, files };
       });
-      // O ✓ e o rascunho de cada etapa são guardados pelo título
       exigir(new Set(steps.map(s => s.title)).size === steps.length, onde, 'há títulos de etapa repetidos');
       return { ...stack, steps };
     });
-    return { ...p, stacks };
+    const pastaBase = join(base, 'base');
+    const arquivosBase = existsSync(pastaBase)
+      ? listar(pastaBase).map(c => {
+          exigir(c.endsWith(SUFIXO), dirProjeto + '/base', 'base/' + c + ' precisa terminar com "' + SUFIXO + '"');
+          return { path: c.slice(0, -SUFIXO.length), code: readFileSync(join(pastaBase, c), 'utf8') };
+        })
+      : [];
+    return Object.defineProperty({ ...p, stacks }, 'base', { value: arquivosBase });
   });
 }
 

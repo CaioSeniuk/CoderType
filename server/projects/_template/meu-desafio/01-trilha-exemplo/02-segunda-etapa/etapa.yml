@@ -1,0 +1,14 @@
+title: Segunda etapa
+why: Quase todo programa muda um mesmo arquivo várias vezes ao longo do projeto.
+explain: Esta etapa refaz o arquivo da anterior, acrescentando uma chamada. Na árvore da barra lateral,
+  clicar em src/ola.py abre a etapa mais recente em que ele foi digitado.
+checkpoint: O arquivo agora mostra a mensagem e já a executa.
+syntax:
+  - term: ola()
+    text: Chama a função, o que faz o código dela rodar.
+  - term: def ola
+    text: O nome da função. A mesma que você criou antes.
+  - term: print("Olá")
+    text: O mesmo trecho da etapa anterior, agora com uma chamada embaixo.
+files:
+  - src/ola.py

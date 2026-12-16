@@ -26,7 +26,6 @@ test('arquivo da etapa aberta é "atual" e aponta para ela', () => {
 
 test('arquivo refeito em várias etapas aponta para a mais recente até aqui', () => {
   assert.deepEqual(achar(montarArquivos(proj, 'a', 3), 'api/Program.cs').link, ['/projeto', 'p', 'a', 3]);
-  // b/2 vem depois de a/2 e antes de a/3 na ordem do curso
   assert.deepEqual(achar(montarArquivos(proj, 'b', 2), 'api/Program.cs').link, ['/projeto', 'p', 'a', 2]);
 });
 

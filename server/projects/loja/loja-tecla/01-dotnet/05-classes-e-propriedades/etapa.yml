@@ -1,0 +1,26 @@
+title: Classes e propriedades
+why: "O ItemCarrinho é o primeiro objeto real do domínio: transforma dados soltos em uma peça com
+  comportamento. O carrinho inteiro será construído em cima dele."
+explain: Uma classe modela um conceito com dados e comportamento. Propriedades ({ get; }) expõem
+  dados; sem set, só o construtor consegue atribuir, e "private set" permite alterar de dentro da
+  classe. Uma propriedade com => (Subtotal) é calculada a cada leitura. Aqui o ItemCarrinho usa o
+  Produto criado na etapa 1 do Entity Framework.
+checkpoint: "Existe o ItemCarrinho: um produto, uma quantidade e o subtotal."
+syntax:
+  - term: public class ItemCarrinho
+    text: "Uma classe modela um conceito: guarda dados (propriedades) e comportamento (métodos)."
+  - term: "{ get; }"
+    text: "Propriedade somente leitura: só pode receber valor dentro do construtor."
+  - term: "{ get; private set; }"
+    text: Qualquer um lê, mas só a própria classe altera o valor.
+  - term: public ItemCarrinho(Produto produto, int quantidade)
+    text: "Construtor: tem o nome da classe, não tem tipo de retorno e inicializa o objeto."
+  - term: public decimal Subtotal => ...
+    text: "Propriedade calculada: o valor é recalculado a cada leitura, sem guardar nada."
+  - term: Quantidade += quantidade;
+    text: Soma ao valor atual. Dentro do método, quantidade (minúscula) é o parâmetro e Quantidade
+      (maiúscula) é a propriedade.
+  - term: void
+    text: Indica que o método não devolve nenhum valor.
+files:
+  - api/Models/ItemCarrinho.cs

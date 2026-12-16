@@ -11,7 +11,8 @@ import { Linha, montarArquivos } from './arquivos';
   selector: 'app-arvore',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="arvore" aria-label="Projetos e etapas">
+    <nav class="arvore" aria-label="Projeto e etapas">
+      <div class="lista">
       <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">⌂ Início</a>
       @if (visiveis().length) {
         <p class="secao">Projeto · {{ atual()?.name }}</p>
@@ -28,29 +29,28 @@ import { Linha, montarArquivos } from './arquivos';
             </a>
           }
         }
-        <p class="secao">Etapas</p>
       }
-      @for (p of licoes.projetos(); track p.id) {
-        <details [open]="url().startsWith('/projeto/' + p.id)">
-          <summary class="proj"><a [routerLink]="progresso.retomar(p)">{{ p.name }}</a></summary>
-          <div class="filhos">
-            @for (a of areas(p); track a.nome) {
-              <p class="area">{{ a.nome }}</p>
-              @for (st of a.stacks; track st.id) {
-                <details [open]="url().startsWith('/projeto/' + p.id + '/' + st.id + '/')">
-                  <summary>{{ st.name }} <small>{{ progresso.feitasDa(p.id, st) }}/{{ st.steps.length }}</small></summary>
-                  <div class="filhos">
-                    @for (e of st.steps; track $index; let i = $index) {
-                      <a routerLinkActive="ativo" [routerLink]="['/projeto', p.id, st.id, i + 1]">
-                        {{ progresso.concluida(p.id, st.id, e.title) ? '✓' : progresso.temRascunho(p.id, st.id, e.title) ? '✎' : '·' }} {{ i + 1 }}. {{ e.title }}
-                      </a>
-                    }
-                  </div>
-                </details>
-              }
-            }
-          </div>
-        </details>
+      @if (atual(); as p) {
+        <p class="secao">Etapas · {{ p.name }}</p>
+        @for (a of areas(p); track a.nome) {
+          <p class="area">{{ a.nome }}</p>
+          @for (st of a.stacks; track st.id) {
+            <details [open]="url().startsWith('/projeto/' + p.id + '/' + st.id + '/')">
+              <summary>{{ st.name }} <small>{{ progresso.feitasDa(p.id, st) }}/{{ st.steps.length }}</small></summary>
+              <div class="filhos">
+                @for (e of st.steps; track $index; let i = $index) {
+                  <a routerLinkActive="ativo" [routerLink]="['/projeto', p.id, st.id, i + 1]">
+                    {{ progresso.concluida(p.id, st.id, e.title) ? '✓' : progresso.temRascunho(p.id, st.id, e.title) ? '✎' : '·' }} {{ i + 1 }}. {{ e.title }}
+                  </a>
+                }
+              </div>
+            </details>
+          }
+        }
+      }
+      </div>
+      @if (atual(); as p) {
+        <a class="baixar" [href]="download(p.id)" download>⬇ Baixar projeto completo (.zip)</a>
       }
     </nav>
   `
@@ -61,15 +61,15 @@ export class Arvore {
   private router = inject(Router);
   url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
 
-  // Arquivos do projeto na etapa aberta (/projeto/:id/:stack/:etapa)
+  private id = computed(() => this.url().match(/^\/projeto\/([^/?#]+)/)?.[1]);
   private rota = computed(() => this.url().match(/^\/projeto\/([^/?#]+)\/([^/?#]+)\/(\d+)/));
-  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.rota()?.[1]));
+  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.id()));
+  download = (id: string) => '/api/projects/' + encodeURIComponent(id) + '/download';
   private arquivos = computed(() => {
     const m = this.rota(), p = this.atual();
     return m && p ? montarArquivos(p, m[2], +m[3]) : [];
   });
 
-  // Pastas abrem sozinhas se têm o arquivo da etapa; clicar inverte isso só até trocar de etapa
   private invertidas = signal({ url: '', set: new Set<string>() });
   aberta(l: Linha): boolean {
     const i = this.invertidas();
@@ -82,7 +82,7 @@ export class Arvore {
   }
   visiveis = computed(() => {
     const out: Linha[] = [];
-    let corte = -1; // nível da pasta fechada que esconde as linhas seguintes
+    let corte = -1;
     for (const l of this.arquivos()) {
       if (corte >= 0 && l.nivel > corte) continue;
       corte = -1;
@@ -95,7 +95,6 @@ export class Arvore {
   rotulo: Record<string, string> = { cs: 'C#', ts: 'TS', html: '<>', css: '#', json: '{}', csproj: '▣' };
   extensao = (nome: string) => nome.split('.').pop() ?? '';
 
-  // Agrupa stacks vizinhas da mesma área (Back-end, Banco de dados, Front-end)
   areas(p: Projeto) {
     const grupos: { nome: string; stacks: Stack[] }[] = [];
     for (const s of p.stacks) {

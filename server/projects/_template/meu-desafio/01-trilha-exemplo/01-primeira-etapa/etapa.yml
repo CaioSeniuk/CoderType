@@ -1,0 +1,22 @@
+title: Primeira etapa
+
+why: Todo programa começa mostrando algo na tela, e é daqui que o resto do projeto vai crescer.
+
+explain: O programa chama uma função que escreve um texto. As aspas marcam o que é texto, e os
+  parênteses recebem o que a função vai usar.
+
+checkpoint: O projeto já tem um arquivo que mostra uma mensagem de boas-vindas.
+
+syntax:
+  - term: print(
+    text: Função que escreve um texto na tela.
+  - term: '"Olá"'
+    text: Aspas marcam um texto. Sem elas o programa tentaria ler Olá como um nome de variável.
+  - term: def
+    text: Começa a definição de uma função com um nome que você escolhe.
+
+run: |
+  python src/ola.py
+
+files:
+  - src/ola.py

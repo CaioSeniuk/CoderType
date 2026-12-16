@@ -24,10 +24,8 @@ import { Arvore } from './arvore';
   `
 })
 export class App {
-  // Em telas estreitas a árvore começa fechada (abre sobre o conteúdo)
   arvore = signal(matchMedia('(min-width: 900px)').matches);
 
-  // shortcut: o navegador só fecha abas abertas por script; nas outras, esvazia a aba (about:blank), a única saída permitida
   fechar(): void {
     window.close();
     location.replace('about:blank');

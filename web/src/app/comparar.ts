@@ -1,7 +1,7 @@
 export interface Erro {
   linha: number;
-  esperado?: string; // undefined: a linha não deveria existir
-  digitou?: string; // undefined: a linha ainda não foi escrita
+  esperado?: string;
+  digitou?: string;
   dica: string;
 }
 
@@ -23,8 +23,6 @@ function dica(x: string | undefined, y: string | undefined): string {
   return `Diferente a partir da coluna ${c + 1}: esperado "${y[c]}", você digitou "${x[c]}".`;
 }
 
-// Compara linha a linha (ignorando linhas em branco no fim). Lista vazia = código correto.
-// shortcut: sem alinhamento inteligente; uma linha a mais no meio desalinha as seguintes, aceitar até haver queixa.
 export function comparar(digitado: string, alvo: string): Erro[] {
   const a = digitado.trimEnd().split('\n'), b = alvo.trimEnd().split('\n');
   const erros: Erro[] = [];

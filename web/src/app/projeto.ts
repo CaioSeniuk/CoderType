@@ -17,7 +17,6 @@ export class PaginaProjeto {
   private progresso = inject(ProgressoService);
   private router = inject(Router);
 
-  // Vêm da rota /projeto/:id/:stack/:etapa (withComponentInputBinding); sem stack/etapa abre a primeira
   id = input.required<string>();
   stackId = input('', { alias: 'stack' });
   numero = input('', { alias: 'etapa' });
@@ -27,29 +26,27 @@ export class PaginaProjeto {
   protected stack = computed(() => this.projeto()?.stacks[this.t()]);
   protected s = computed(() => Math.min(Math.max(0, (+this.numero() || 1) - 1), (this.stack()?.steps.length ?? 1) - 1));
   protected etapa = computed(() => this.stack()?.steps[this.s()]);
-  protected f = signal(0); // arquivo da etapa
+  protected f = signal(0);
   protected arquivo = computed(() => this.etapa()?.files[this.f()]);
   private chaveDe = (a: Arquivo) => this.progresso.chaveRascunho(this.id(), this.stack()?.id ?? '', this.etapa()?.title ?? '', a.path);
   protected chave = computed(() => { const a = this.arquivo(); return a ? this.chaveDe(a) : ''; });
 
   protected mensagem = signal('');
-  protected pos = signal('1:1'); // linha:coluna do cursor, como na barra de status do Zed
+  protected pos = signal('1:1');
   protected aba = signal<'etapa' | 'sintaxe' | 'erros'>('etapa');
-  protected aberto = signal(true); // painel inferior: Ctrl+` recolhe/expande (recolhido, sobra a barra com os botões)
-  protected altura = signal(Math.round(innerHeight * 0.36)); // altura do painel inferior, ajustável arrastando o divisor
+  protected aberto = signal(true);
+  protected altura = signal(Math.round(innerHeight * 0.36));
   private arrasto: { y: number; altura: number } | null = null;
 
   private digitacao = viewChild(Digitacao);
 
-  // Conferência do código: só vira "erro" depois de clicar em Próxima etapa, mas se atualiza enquanto o usuário corrige
-  private feitos = signal<number[]>([]); // arquivos da etapa já digitados corretamente
+  private feitos = signal<number[]>([]);
   private verificar = signal(false);
   private diferencas = computed(() => {
     const d = this.digitacao(), a = this.arquivo();
     return d && a ? comparar(d.digitado(), a.code) : [{ linha: 0, dica: '' }];
   });
   protected erros = computed(() => (this.verificar() ? this.diferencas().filter(x => x.linha) : []));
-  // Outros arquivos da etapa (o atual tem os erros listados) que ainda não foram concluídos
   protected faltam = computed(() => {
     if (!this.verificar()) return [];
     const arquivos = this.etapa()?.files ?? [];
@@ -58,7 +55,6 @@ export class PaginaProjeto {
   protected mostrarErros = computed(() => this.erros().length > 0 || this.faltam().length > 0);
   protected abaAtiva = computed(() => (this.aba() === 'erros' && !this.mostrarErros() ? 'etapa' : this.aba()));
 
-  // Link da próxima etapa; na última de uma stack segue para a primeira da seguinte
   protected proximo = computed(() => {
     const p = this.projeto(), st = this.stack();
     if (!p || !st) return null;
@@ -79,14 +75,11 @@ export class PaginaProjeto {
   protected feitas = computed(() => this.projeto()?.stacks.reduce((n, st) => n + this.progresso.feitasDa(this.id(), st), 0) ?? 0);
 
   constructor() {
-    // Zoom (Shift+Esc) é uma classe no body para esconder também o título e a árvore, que ficam fora deste componente
     inject(DestroyRef).onDestroy(() => document.body.classList.remove('zoom'));
-    // Guarda onde o usuário está, para reabrir o projeto de onde parou
     effect(() => {
       const st = this.stack();
       if (st) untracked(() => this.progresso.lembrar(this.id(), st.id, this.s() + 1));
     });
-    // Outra etapa na URL, outro projeto ou lições recém-carregadas: recomeça o estado da tela
     effect(() => {
       const e = this.etapa();
       untracked(() => this.recomecar(e));
@@ -102,7 +95,6 @@ export class PaginaProjeto {
     this.aberto.set(true);
   }
 
-  // code === 'Backquote' vale para teclados em que a crase não é tecla morta
   protected tecla(e: KeyboardEvent): void {
     if (e.shiftKey && e.key === 'Escape') {
       e.preventDefault();
@@ -150,12 +142,10 @@ export class PaginaProjeto {
       return;
     }
     this.progresso.concluir(this.id(), this.stack()!.id, this.etapa()!.title);
-    // Etapa concluída: o ✓ basta, os rascunhos dela não são mais necessários
     this.etapa()!.files.forEach(f => this.progresso.guardar(this.chaveDe(f), ''));
     this.mensagem.set('Etapa concluída!');
   }
 
-  // Só avança se o código estiver correto; senão mostra a aba Erros. A árvore e as setas seguem livres.
   protected proxima(link: unknown[]): void {
     this.verificar.set(true);
     if (this.mostrarErros()) {
@@ -168,7 +158,6 @@ export class PaginaProjeto {
 
   private recomecar(e?: Etapa): void {
     this.f.set(0);
-    // Arquivos cujo rascunho já está completo contam como concluídos (esta lista só existia na memória)
     this.feitos.set(e?.files.flatMap((a, i) => (this.progresso.rascunho(this.chaveDe(a)).trimEnd() === a.code.trimEnd() ? [i] : [])) ?? []);
     this.verificar.set(false);
     this.mensagem.set('');

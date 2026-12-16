@@ -1,0 +1,24 @@
+title: async / await
+why: Calcular frete depende de serviços externos, que demoram. Com código assíncrono a API continua
+  respondendo a outros clientes enquanto espera.
+explain: Métodos async devolvem Task e usam "await" para esperar uma operação demorada (rede, disco,
+  banco) sem bloquear a thread. Task<decimal> é uma tarefa que, ao terminar, produz um decimal.
+  Task.WhenAll espera várias tarefas rodando ao mesmo tempo. Aqui o Task.Delay simula uma consulta a
+  uma transportadora.
+checkpoint: O cálculo de frete é assíncrono e consegue calcular vários CEPs em paralelo.
+syntax:
+  - term: async Task<decimal>
+    text: async permite usar await dentro do método. Task<decimal> promete um decimal quando a operação
+      terminar.
+  - term: await Task.Delay(300);
+    text: Espera 300 ms sem bloquear a thread. Aqui simula uma chamada à transportadora.
+  - term: 'cep.StartsWith("5") ? 15m : 25m'
+    text: "Operador ternário: condição ? valor se verdadeiro : valor se falso."
+  - term: ceps.Select(CalcularAsync)
+    text: Passa o método direto, sem lambda. Gera uma tarefa para cada CEP, todas já iniciadas.
+  - term: await Task.WhenAll(tarefas)
+    text: Espera todas as tarefas juntas e devolve um array com os resultados.
+  - term: Async no nome
+    text: "Convenção: métodos que devolvem Task terminam em Async."
+files:
+  - api/Services/Frete.cs

@@ -1,0 +1,26 @@
+title: Funções tipadas
+why: Formatar preço em reais e calcular desconto são tarefas de toda tela da loja. Funções tipadas
+  evitam que um texto entre onde se espera número.
+explain: Anote o tipo de cada parâmetro e o tipo de retorno depois dos parênteses. O "?" marca um
+  parâmetro opcional (seu tipo passa a incluir undefined), "= 0" define um valor padrão e "??" usa o
+  lado direito quando o esquerdo é undefined ou null. A arrow function (=>) é a sintaxe curta. As
+  mesmas regras da etapa 2 de C#, agora no front-end.
+checkpoint: O front-end formata preço em reais, calcula desconto e descobre a situação de estoque de
+  um produto.
+syntax:
+  - term: moeda = "BRL"
+    text: 'Valor padrão: se o argumento for omitido, vale "BRL". O tipo é deduzido.'
+  - term: "limite?: number"
+    text: "Parâmetro opcional: dentro da função seu tipo é number | undefined."
+  - term: "): Situacao"
+    text: Tipo de retorno anotado depois dos parênteses.
+  - term: "export const comDesconto = (...) : number => ..."
+    text: "Arrow function: sintaxe curta com =>. Sem chaves, devolve a expressão."
+  - term: limite ?? 5
+    text: Usa 5 quando limite é undefined ou null.
+  - term: import { Produto } from "./produto";
+    text: Importa um tipo de outro arquivo do projeto.
+  - term: "condicao ? a : b"
+    text: "Operador ternário: escolhe entre dois valores."
+files:
+  - web/src/app/core/precos.ts

@@ -1,0 +1,39 @@
+title: Minimal API (ASP.NET Core)
+why: "Até aqui o código só existia dentro do projeto. Agora ele vira rotas HTTP que o site Angular
+  vai consumir: é a porta de entrada do backend."
+explain: "Uma Minimal API sobe um servidor HTTP em poucas linhas. As rotas ficam em
+  Endpoints/LojaEndpoints.cs, um método de extensão (MapLoja) com MapGet/MapPost/MapPut/MapDelete, e
+  o Program.cs só configura e liga tudo: o builder registra os serviços (banco, repositórios,
+  services, JSON, CORS), Build() cria o app, MapLoja() ativa as rotas e Run() inicia o servidor.
+  Cada rota pede o Service por parâmetro (injeção de dependência), e o caminho de uma requisição é
+  Endpoint → Service → Repository → banco. NovoProduto (em Models) é o formato do corpo do POST.
+  Este Program.cs substitui o da etapa 3 do Entity Framework e junta tudo que você criou até aqui."
+checkpoint: "A API completa está de pé: produtos, catálogo, cadastro, preço, remoção e frete. Para a
+  parte de banco funcionar, falta a migration da etapa 10 do Entity Framework."
+syntax:
+  - term: WebApplication.CreateBuilder(args)
+    text: Cria o construtor do app web. Nele você registra serviços antes de chamar Build().
+  - term: AddScoped<IProdutoRepository, ProdutoRepository>()
+    text: Quando alguém pedir a interface, a injeção entrega a classe, com uma instância por requisição.
+      É assim que o Service recebe o Repository.
+  - term: public static void MapLoja(this IEndpointRouteBuilder app)
+    text: "Método de extensão: o this faz MapLoja() aparecer no app, como se fosse do ASP.NET. Mantém as
+      rotas fora do Program.cs."
+  - term: app.MapGet("/rota", ...)
+    text: Liga um método HTTP e um caminho a uma função. MapPost, MapPut e MapDelete funcionam igual.
+  - term: (ProdutoService produtos, decimal? precoMax)
+    text: Tipos de serviço chegam por injeção; tipos simples, como decimal?, vêm da query string
+      (?precoMax=100).
+  - term: '"/api/produtos/{id}"'
+    text: Parte variável da rota; o valor chega no parâmetro de mesmo nome (int id).
+  - term: Results.Created / NoContent / NotFound
+    text: "Montam a resposta HTTP: 201, 204 e 404."
+  - term: public record NovoProduto(...)
+    text: "Record: classe imutável de dados com construtor e propriedades gerados. O JSON do corpo vira
+      esse objeto."
+  - term: app.Run();
+    text: Inicia o servidor e fica escutando requisições.
+files:
+  - api/Models/NovoProduto.cs
+  - api/Endpoints/LojaEndpoints.cs
+  - api/Program.cs

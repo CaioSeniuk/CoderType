@@ -1,0 +1,28 @@
+title: Include e AsNoTracking
+why: O catálogo agrupa produtos por categoria em uma única consulta. AsNoTracking deixa leituras
+  mais leves, o que importa na página mais acessada da loja.
+explain: "Por padrão o EF não carrega os dados relacionados. Include faz um JOIN e traz os Produtos
+  de cada Categoria (eager loading). AsNoTracking diz ao EF que você só vai ler, sem alterar: a
+  consulta fica mais rápida e usa menos memória. Categoria é outra entidade, então nasce um par
+  novo: CategoriaRepository (a consulta) e CatalogoService (o que o endpoint usa). ExisteAsync usa
+  AnyAsync, que só pergunta se existe, sem trazer dados."
+checkpoint: O CatalogoService devolve cada categoria com seus produtos dentro, e o
+  CategoriaRepository sabe dizer se uma categoria existe.
+syntax:
+  - term: Include(c => c.Produtos)
+    text: Faz um JOIN e traz também os produtos de cada categoria (eager loading).
+  - term: AsNoTracking()
+    text: Avisa que você só vai ler. A consulta fica mais rápida e usa menos memória.
+  - term: ToListAsync()
+    text: Executa a consulta e devolve a lista.
+  - term: Encadeamento em linhas
+    text: Cada método devolve a consulta, então você pode quebrar a linha antes de cada ponto.
+  - term: => _context.Categorias ...
+    text: "Método de expressão: devolve direto o resultado da consulta."
+  - term: AnyAsync(c => c.Id == id)
+    text: Pergunta ao banco se existe ao menos um registro assim e devolve true ou false, sem trazer a
+      lista.
+files:
+  - api/Repositories/ICategoriaRepository.cs
+  - api/Repositories/CategoriaRepository.cs
+  - api/Services/CatalogoService.cs

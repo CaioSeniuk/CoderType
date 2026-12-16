@@ -1,0 +1,26 @@
+title: Promises e async/await
+why: Aqui o front-end conversa de fato com o backend .NET. Esta é a ligação entre as duas metades da
+  loja.
+explain: "Uma função async sempre devolve uma Promise, e Promise<Produto[]> indica que ela resolve
+  com um array de produtos. O await pausa a função até a Promise terminar. fetch não lança erro em
+  respostas 4xx/5xx, então verificamos resposta.ok. Aqui você junta tudo: tipos, validação e a API
+  em C#. Rodar o backend na porta 5080 é necessário para chamar de verdade."
+checkpoint: "Há um cliente da API em TypeScript puro: buscarProdutos e criarProduto, falando com o
+  backend .NET."
+syntax:
+  - term: "async function ...: Promise<Produto[]>"
+    text: Função async sempre devolve uma Promise. Promise<Produto[]> resolve com um array de produtos.
+  - term: await fetch(...)
+    text: Pausa a função até a requisição terminar e devolve a resposta.
+  - term: if (!resposta.ok)
+    text: fetch não falha em 404 ou 500, então verifica-se ok (status 200 a 299).
+  - term: RequestInit
+    text: "Tipo das opções do fetch: method, headers, body."
+  - term: JSON.stringify(dados)
+    text: Converte o objeto em texto JSON para enviar no corpo da requisição.
+  - term: "resposta.status === 204 ? null : resposta.json()"
+    text: Em 204 não há corpo. Senão lê o JSON, que é outra Promise.
+  - term: criado as Produto
+    text: "Afirmação de tipo: confia que o que veio da API tem o formato de Produto."
+files:
+  - web/src/app/core/api-loja.ts

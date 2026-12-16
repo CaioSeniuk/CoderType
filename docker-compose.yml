@@ -4,7 +4,6 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
-    # "docker compose watch": reconstrói a imagem ao editar o código (com cache por estágio)
     develop:
       watch:
         - action: rebuild
