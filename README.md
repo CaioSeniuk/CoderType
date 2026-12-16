@@ -2,6 +2,8 @@
 
 Treine digitação de código montando um projeto de verdade, etapa por etapa. Front em Angular (`web/`), backend em Node + TypeScript (`server/`), sem banco de dados e sem limite de tempo.
 
+![CoderType: editor de digitação, árvore do projeto e etapas](docs/screenshot.png)
+
 ## Rodar
 
 ```
