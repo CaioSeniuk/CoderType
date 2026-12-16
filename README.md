@@ -1,6 +1,13 @@
 # CoderType
 
-Treine digitação de código montando um projeto de verdade, etapa por etapa. Front em Angular (`web/`), backend em Node + TypeScript (`server/`), sem banco de dados e sem limite de tempo.
+> Treine digitação de código montando um projeto de verdade, etapa por etapa, sem banco de dados e sem limite de tempo.
+
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+Front em Angular (`web/`) e backend em Node + TypeScript (`server/`).
 
 ![CoderType: editor de digitação, árvore do projeto e etapas](docs/screenshot.png)
 
