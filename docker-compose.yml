@@ -1,0 +1,15 @@
+services:
+  codertype:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    # "docker compose watch": reconstrói a imagem ao editar o código (com cache por estágio)
+    develop:
+      watch:
+        - action: rebuild
+          path: ./web/src
+        - action: rebuild
+          path: ./server/src
+        - action: rebuild
+          path: ./server/projects

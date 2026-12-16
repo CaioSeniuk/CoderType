@@ -1,0 +1,123 @@
+/* Só woff2 (todo navegador atual); a Lilex só tem o peso normal, porque nenhum texto de código usa negrito */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lilex'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/lilex/files/lilex-latin-400-normal.woff2') format('woff2'); }
+
+/* Tema Gruvbox escuro, igual ao Zed da referência */
+:root {
+  --bg: #1d2021; --barra: #393634; --titulo: #4c4642; --borda: #5b544d; --sel: #32302f; --hover: #4c4642;
+  --texto: #ebdbb2; --mudo: #a89984; --linha: #7c6f64;
+  --acento: #83a598; --erro: #fb4934; --amarelo: #fabd2f; --verde: #b8bb26; --roxo: #d3869b;
+  --ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'Lilex', ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+* { scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
+body { margin: 0; background: var(--bg); color: var(--texto); font: 14px/1.5 var(--ui); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+pre { font-family: var(--mono); }
+
+/* Janela: barra de título, corpo (editor + árvore) */
+.zed { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 38px minmax(0, 1fr); } /* minmax(0,…): linhas longas de código não alargam a página nem empurram a árvore */
+.titulo { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--titulo); border-bottom: 1px solid var(--borda); }
+.semaforo { display: flex; gap: 8px; }
+.semaforo > * { width: 14px; height: 14px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: rgba(0, 0, 0, .6); }
+.semaforo svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.semaforo .fechar { background: var(--erro); } .semaforo .inicio { background: var(--amarelo); } .semaforo .tela { background: var(--verde); }
+.semaforo > *:hover { filter: brightness(1.2); } .semaforo > *:active { transform: scale(.9); }
+.marca { font-weight: 600; } .marca b { color: var(--acento); }
+.icone { margin-left: auto; background: none; border: 1px solid var(--borda); border-radius: 4px; padding: 2px 8px; }
+.icone:hover { border-color: var(--acento); color: var(--acento); }
+.corpo { display: flex; min-height: 0; min-width: 0; }
+main, app-home, app-pagina-projeto { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+
+/* Abas e breadcrumb */
+.abas, .crumbs, .status { flex: none; }
+.abas { display: flex; background: var(--barra); border-bottom: 1px solid var(--borda); }
+.nav { display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--mudo); border-right: 1px solid var(--borda); }
+.nav a:hover { color: var(--acento); } .nav .off { opacity: .35; }
+.aba { padding: 8px 18px; color: var(--mudo); border-right: 1px solid var(--borda); }
+.aba:hover { color: var(--texto); }
+.aba.on { background: var(--bg); color: var(--texto); }
+.icones { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-left: 1px solid var(--borda); color: var(--mudo); }
+.icones a, .icones button { background: none; border: 0; padding: 2px 8px; border-radius: 4px; font-size: 16px; line-height: 1; }
+.icones a:hover, .icones button:hover { background: var(--hover); color: var(--texto); }
+.crumbs { display: flex; justify-content: space-between; gap: 16px; padding: 8px 16px; background: var(--bg); color: var(--mudo); font-size: 13px; }
+.crumbs .caminho { font: 13px var(--mono); color: var(--texto); } .crumbs .contexto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Editor */
+.editor { flex: 1; min-height: 0; overflow: auto; background: var(--bg); scroll-padding-left: 100px; } /* shortcut: 100px ≈ largura do gutter fixo, para o cursor não ficar sob ele; ajustar se o gutter mudar */
+.editor.pagina { padding: 20px 24px; } /* páginas de texto (início); o editor de código ocupa a área inteira */
+.editor h1, .painel-corpo h2 { margin: 0 0 12px; font-weight: 600; color: var(--acento); }
+.bloco { margin: 0 0 12px; max-width: 110ch; }
+.bloco > span, .bloco > summary { display: block; font: 13px var(--mono); color: var(--roxo); cursor: default; }
+details.bloco > summary { cursor: pointer; }
+.dica { color: var(--mudo); font-size: 13px; margin: 8px 0 0; }
+.status .dir { display: flex; gap: 16px; } .status .msg { font-weight: 600; color: var(--verde); }
+.btn { background: var(--barra); border: 1px solid var(--borda); border-radius: 4px; padding: 2px 12px; }
+.btn:hover { border-color: var(--acento); color: var(--acento); }
+.btn.primario { border-color: var(--acento); color: var(--acento); }
+.btn.primario:hover { background: var(--acento); color: var(--bg); }
+
+/* Área de digitação: ocupa todo o editor, como numa IDE (números de linha, linha atual destacada, guias de indentação) */
+app-digitacao { position: relative; display: block; min-height: 100%; }
+app-digitacao textarea { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.editor-codigo { --lh: 21px; --pad: 16px; position: relative; display: flex; min-height: 100%; min-width: 100%; width: max-content; font: 15px/var(--lh) var(--mono); cursor: text; }
+.linha-atual { position: absolute; left: 0; right: 0; height: var(--lh); top: calc(var(--pad) + var(--l, 0) * var(--lh)); background: var(--sel); pointer-events: none; }
+.gutter, .codigo { position: relative; margin: 0; padding: var(--pad) 0; font: inherit; tab-size: 4; white-space: pre; }
+.gutter { position: sticky; left: 0; z-index: 1; padding-left: 0; background: var(--bg); text-align: right; color: var(--linha); user-select: none; }
+.gutter span { display: block; padding: 0 28px 0 20px; } .gutter .atual { color: var(--texto); background: var(--sel); }
+.codigo { flex: 1; padding-right: 24px; }
+.codigo span { color: var(--linha); }
+.codigo span.g { box-shadow: inset 1px 0 var(--borda); }
+.codigo span.t { color: var(--texto); }
+.codigo span.cur { color: var(--bg); background: var(--acento); }
+
+/* Painel inferior (como o terminal do Zed) */
+.divisor { flex: none; height: 5px; margin: -3px 0; cursor: row-resize; position: relative; z-index: 1; touch-action: none; }
+.painel { flex: none; min-height: 80px; display: flex; flex-direction: column; border-top: 1px solid var(--borda); }
+.painel.fechado { min-height: 0; }
+.painel-abas { display: flex; background: var(--barra); border-bottom: 1px solid var(--borda); }
+.painel-abas > button { background: none; border: 0; border-right: 1px solid var(--borda); padding: 6px 16px; color: var(--mudo); }
+.painel-abas > button.on { background: var(--bg); color: var(--texto); }
+.painel-abas .acoes { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.painel-corpo { flex: 1; overflow: auto; padding: 10px 16px; font: 14px/1.5 var(--ui); }
+.painel-corpo .bloco { color: var(--texto); margin: 0 0 10px; }
+.painel-corpo p.dica { margin-top: 6px; }
+.painel-abas > button.com-erros { color: var(--erro); }
+.painel-corpo code { font: 13px var(--mono); white-space: pre; color: var(--texto); }
+.painel-corpo dl { margin: 0 0 10px; } .painel-corpo dt { font: 13px var(--mono); color: var(--amarelo); } .painel-corpo dd { margin: 2px 0 0; color: var(--texto); }
+.painel-corpo pre { margin: 4px 0 0; color: var(--verde); } .painel-corpo p { margin: 0; color: var(--mudo); }
+
+/* Barra de status */
+.status { display: flex; justify-content: space-between; gap: 16px; padding: 3px 12px; background: var(--titulo); border-top: 1px solid var(--borda); color: var(--mudo); font-size: 12px; }
+
+/* Árvore de projetos (painel à direita, como o painel de projeto do Zed) */
+app-arvore { display: flex; }
+.arvore { width: 270px; flex-shrink: 0; overflow: auto; background: var(--barra); border-left: 1px solid var(--borda); padding: 8px 0; }
+.arvore summary { padding: 3px 12px; cursor: pointer; color: var(--texto); list-style: none; }
+.arvore summary::before { content: '▸ '; color: var(--mudo); } .arvore details[open] > summary::before { content: '▾ '; }
+.arvore summary.proj { display: flex; padding: 0; }
+.arvore summary.proj::before { padding: 3px 0 3px 12px; margin-right: 4px; }
+.arvore summary.proj a { flex: 1; padding: 3px 12px 3px 0; color: var(--texto); font-weight: 600; }
+.arvore summary small { color: var(--mudo); }
+.arvore .area { margin: 8px 0 2px; padding: 0 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); }
+.arvore .filhos { margin-left: 18px; border-left: 1px solid var(--borda); } /* recuo + linha guia: mostra o que está dentro de quê */
+.arvore a { display: block; padding: 3px 12px; color: var(--texto); }
+.arvore a:hover, .arvore summary:hover, .arvore a.ativo { background: var(--hover); }
+.arvore a.ativo { color: var(--amarelo); }
+
+/* Página inicial */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.cartao { display: block; padding: 16px 20px; background: var(--barra); border: 1px solid var(--borda); border-radius: 4px; }
+.cartao:hover { border-color: var(--acento); }
+.cartao .continuar { color: var(--amarelo); font-size: 13px; }
+.cartao h3 { margin: 0 0 6px; color: var(--acento); font-weight: 600; } .cartao p { margin: 0 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { padding: 1px 10px; border: 1px solid var(--roxo); color: var(--roxo); border-radius: 10px; font-size: 12px; }
+
+@media (max-width: 899px) { .arvore { position: fixed; top: 38px; right: 0; bottom: 0; z-index: 2; } }
+
+/* Zoom do código (Shift+Esc), como no Zed: sobram abas, breadcrumb e editor */
+.zoom .zed { grid-template-rows: minmax(0, 1fr); }
+.zoom .titulo, .zoom app-arvore, .zoom .painel, .zoom .divisor, .zoom .status { display: none; }

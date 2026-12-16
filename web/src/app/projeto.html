@@ -1,0 +1,94 @@
+@if (etapa(); as e) {
+  @let p = projeto()!;
+  @let st = stack()!;
+
+  <div class="abas">
+    <span class="nav">
+      @if (anterior(); as l) { <a [routerLink]="l" aria-label="Etapa anterior">←</a> } @else { <span class="off">←</span> }
+      @if (proximo(); as l) { <a [routerLink]="l" aria-label="Etapa seguinte">→</a> } @else { <span class="off">→</span> }
+    </span>
+    @if (arquivo(); as a) { <span class="aba on">{{ nome(a.path) }}</span> }
+    <span class="icones">
+      <a routerLink="/" title="Escolher outro projeto" aria-label="Escolher outro projeto">+</a>
+      <button (click)="zoom()" title="Só o código (Shift+Esc)" aria-label="Alternar o modo só código">⤢</button>
+    </span>
+  </div>
+  <div class="crumbs">
+    <span class="caminho">{{ arquivo()?.path }}</span>
+    <span class="contexto">{{ p.name }} › {{ st.name }} › etapa {{ s() + 1 }} · {{ e.title }}</span>
+  </div>
+
+  <div class="editor">
+    @if (arquivo(); as a) {
+      <app-digitacao [codigo]="a.code" [chave]="chave()" (concluido)="aoConcluirArquivo()" (cursor)="pos.set($event)" />
+    }
+  </div>
+
+  @if (aberto()) {
+    <div class="divisor" (pointerdown)="comecarRedimensionar($event)" (pointermove)="redimensionar($event)" role="separator" aria-orientation="horizontal" aria-label="Redimensionar painel"></div>
+  }
+  <div class="painel" [class.fechado]="!aberto()" [style.height.px]="aberto() ? altura() : null">
+    <div class="painel-abas">
+      <button [class.on]="aberto() && abaAtiva() === 'etapa'" (click)="abrir('etapa')">Etapa</button>
+      <button [class.on]="aberto() && abaAtiva() === 'sintaxe'" (click)="abrir('sintaxe')">Sintaxe</button>
+      @if (mostrarErros()) {
+        <button class="com-erros" [class.on]="aberto() && abaAtiva() === 'erros'" (click)="abrir('erros')">Erros ({{ erros().length + faltam().length }})</button>
+      }
+      <span class="acoes">
+        @if (anterior(); as voltar) {
+          <a class="btn" [routerLink]="voltar">← Etapa anterior</a>
+        }
+        <button class="btn" (click)="repetir()">Repetir arquivo</button>
+        @if (e.files.length > 1) {
+          <button class="btn primario" (click)="proximoArquivo()">Próximo arquivo →</button>
+        }
+        @if (proximo(); as link) {
+          <button class="btn primario" (click)="proxima(link)">Próxima etapa →</button>
+        }
+      </span>
+    </div>
+    @if (aberto()) {
+      <div class="painel-corpo">
+        @if (abaAtiva() === 'etapa') {
+          <h2>{{ e.title }}</h2>
+          <p class="bloco"><span>// o que vamos construir</span>{{ e.checkpoint }}</p>
+          <p class="bloco"><span>// por que importa para o projeto</span>{{ e.why }}</p>
+          <p class="bloco"><span>// conceito</span>{{ e.explain }}</p>
+          <details class="bloco"><summary>// sobre o projeto</summary>{{ p.description }}</details>
+          @if (e.run) {
+            <p class="bloco"><span>// antes de digitar, rode no terminal</span></p>
+            <pre class="run">{{ e.run }}</pre>
+          }
+          <p class="dica">Clique no código e digite: o texto cinza é o que falta escrever. Edite à vontade, sem limite de tempo; o que você digita fica salvo neste navegador. Esc tira o foco do campo; clique no código para voltar.</p>
+        } @else if (abaAtiva() === 'sintaxe') {
+          @for (item of e.syntax; track item.term) {
+            <dl><dt>{{ item.term }}</dt><dd>{{ item.text }}</dd></dl>
+          }
+        } @else {
+          @if (faltam().length) {
+            <p class="bloco">Ainda não concluído: {{ faltam().join(', ') }}. Use "Próximo arquivo →" para ir até lá.</p>
+          }
+          @for (x of erros().slice(0, 8); track x.linha) {
+            <dl>
+              <dt>Linha {{ x.linha }}: {{ x.dica }}</dt>
+              <dd>
+                @if (x.esperado !== undefined) { <div>esperado: <code>{{ x.esperado }}</code></div> }
+                @if (x.digitou !== undefined) { <div>você digitou: <code>{{ x.digitou }}</code></div> }
+              </dd>
+            </dl>
+          }
+          @if (erros().length > 8) { <p class="dica">… e mais {{ erros().length - 8 }} linhas com diferenças.</p> }
+        }
+      </div>
+    }
+  </div>
+
+  <footer class="status">
+    <span>etapa {{ s() + 1 }}/{{ st.steps.length }} · arquivo {{ f() + 1 }}/{{ e.files.length }}</span>
+    <span class="msg">{{ mensagem() }}</span>
+    <span class="dir"><span>{{ pos() }}</span><span>{{ st.name }}</span><span>✓ {{ feitas() }}/{{ total() }} etapas</span></span>
+  </footer>
+} @else {
+  <div class="abas"><a class="aba" routerLink="/">Início</a></div>
+  <div class="editor pagina"><p>{{ licoes.erro() ? 'Não foi possível carregar as lições. Tente recarregar a página.' : licoes.projetos() ? 'Projeto não encontrado.' : 'Carregando...' }}</p></div>
+}
