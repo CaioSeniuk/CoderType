@@ -37,6 +37,8 @@ Um desafio é uma pasta em `server/projects/<id>/` com **arquivos YAML** para o 
 
 **Para criar um desafio, copie `server/projects/_template/`** (um desafio de exemplo, todo comentado) e troque o conteúdo. Pastas que começam com `_` ou `.` são ignoradas.
 
+Sem mexer em pastas: na tela inicial, **Baixar template** entrega o `_template` em `.zip`; depois de preencher, **Adicionar projeto** importa o `.zip` (a raiz do zip é o `desafio.yml`; zip da pasta inteira também serve). O servidor valida com as mesmas regras do carregamento e grava em `server/projects/<id>/`. No Docker isso fica dentro do contêiner: um `docker compose up --build` novo apaga os projetos importados.
+
 ```
 server/projects/<id>/
   desafio.yml                          id, name, resumo, description

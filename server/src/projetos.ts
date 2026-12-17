@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse } from 'yaml';
+import { criarZip, lerZip } from './download';
 
 export const nomeDaPasta = (nome: string) =>
   nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -28,7 +29,7 @@ const texto = (v: unknown): v is string => typeof v === 'string' && v.trim() !==
 
 const SUFIXO = '.txt';
 
-function listar(pasta: string, base = pasta): string[] {
+export function listar(pasta: string, base = pasta): string[] {
   return readdirSync(pasta, { withFileTypes: true }).flatMap(d =>
     d.isDirectory() ? listar(join(pasta, d.name), base) : [relative(base, join(pasta, d.name)).split(sep).join('/')]);
 }
@@ -96,4 +97,36 @@ export function carregar(pasta: string) {
   });
 }
 
-export const projects = carregar(join(__dirname, '..', 'projects'));
+const PASTA = join(__dirname, '..', 'projects');
+export const projects = carregar(PASTA);
+
+export const templateZip = () =>
+  criarZip(listar(join(PASTA, '_template')).map(path => ({ path, conteudo: readFileSync(join(PASTA, '_template', path), 'utf8') })));
+
+// Valida o zip numa pasta temporária (mesmas regras do carregar) e só então move para projects/<id>.
+export function importar(zip: Buffer, pasta = PASTA, lista: any[] = projects) {
+  let entradas = lerZip(zip);
+  // zip feito no Finder/Explorer traz a pasta do projeto como raiz
+  if (!entradas.some(e => e.path === 'desafio.yml') && entradas.length) {
+    const raiz = entradas[0].path.split('/')[0] + '/';
+    if (entradas.every(e => e.path.startsWith(raiz))) entradas = entradas.map(e => ({ ...e, path: e.path.slice(raiz.length) }));
+  }
+  const tmp = mkdtempSync(join(pasta, '.importando-'));
+  try {
+    for (const e of entradas) {
+      const destino = join(tmp, 'zip', e.path);
+      mkdirSync(dirname(destino), { recursive: true });
+      writeFileSync(destino, e.conteudo);
+    }
+    const [p] = carregar(tmp);
+    exigir(p, 'zip', 'não tem a pasta do projeto (desafio.yml na raiz)');
+    const dir = join(pasta, nomeDaPasta(p.id));
+    exigir(nomeDaPasta(p.id), p.id, 'o id precisa ter letras ou números');
+    exigir(!lista.some(x => x.id === p.id) && !existsSync(dir), p.id, 'já existe um projeto com esse id');
+    renameSync(join(tmp, 'zip'), dir);
+    lista.push(p);
+    return p;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}

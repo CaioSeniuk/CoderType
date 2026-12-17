@@ -110,6 +110,11 @@ app-arvore { display: flex; }
 .arvore .ext[data-ext=html], .arvore .ext[data-ext=css] { background: var(--roxo); } .arvore .ext[data-ext=json] { background: var(--amarelo); }
 .arvore .feito .ext, .arvore .futuro .ext { opacity: .55; }
 
+.cabecalho { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px; }
+.cabecalho h1 { margin: 0 8px 0 0; }
+.botao { padding: 4px 12px; background: none; border: 1px solid var(--borda); border-radius: 4px; color: var(--texto); }
+.botao:hover { border-color: var(--acento); color: var(--acento); }
+.aviso { margin: 0 0 12px; color: var(--erro); }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .cartao { display: block; padding: 16px 20px; background: var(--barra); border: 1px solid var(--borda); border-radius: 4px; }
 .cartao:hover { border-color: var(--acento); }

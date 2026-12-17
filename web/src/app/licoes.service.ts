@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of, tap } from 'rxjs';
+import { tap } from 'rxjs';
 import { Projeto } from './modelos';
 import { ProgressoService } from './progresso.service';
 
@@ -11,14 +10,21 @@ export class LicoesService {
   private progresso = inject(ProgressoService);
 
   erro = signal(false);
+  projetos = signal<Projeto[] | undefined>(undefined);
 
-  projetos = toSignal(
-    this.http.get<Projeto[]>('/api/projects').pipe(
-      tap(ps => ps.forEach(p => this.progresso.migrar(p))),
-      catchError(() => {
-        this.erro.set(true);
-        return of(undefined);
-      })
-    )
-  );
+  constructor() {
+    this.http.get<Projeto[]>('/api/projects').pipe(tap(ps => this.receber(ps))).subscribe({ error: () => this.erro.set(true) });
+  }
+
+  // o servidor valida o .zip e responde com a lista atualizada, ou 400 com o motivo em texto
+  importar(zip: File) {
+    return this.http
+      .post<Projeto[]>('/api/projects', zip, { headers: { 'Content-Type': 'application/zip' } })
+      .pipe(tap(ps => this.receber(ps)));
+  }
+
+  private receber(ps: Projeto[]) {
+    ps.forEach(p => this.progresso.migrar(p));
+    this.projetos.set(ps);
+  }
 }

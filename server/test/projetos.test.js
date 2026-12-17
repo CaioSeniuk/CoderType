@@ -4,7 +4,8 @@ const { mkdirSync, mkdtempSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
 const { stringify } = require('yaml');
-const { carregar, nomeDaPasta } = require('../dist/projetos');
+const { carregar, nomeDaPasta, importar, templateZip } = require('../dist/projetos');
+const { criarZip, lerZip } = require('../dist/download');
 
 const etapa = n => ({ title: 'Etapa ' + n, why: 'w', explain: 'e', checkpoint: 'c', syntax: [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' })), files: { 'api/A.cs': 'linha 1\nlinha 2\n' } });
 const projeto = (extra = {}) => ({ id: 'p', name: 'P', stacks: [{ id: 's', area: 'A', name: 'S', steps: Array.from({ length: 3 }, (_, i) => etapa(i + 1)) }], ...extra });
@@ -166,4 +167,19 @@ test('títulos de etapa repetidos: erro (o ✓ e o rascunho usam o título)', ()
 
 test('id de stack repetido dentro do projeto: erro', () => {
   assert.throws(() => carregar(um(p => p.stacks.push(JSON.parse(JSON.stringify(p.stacks[0]))))), /id de trilha "s" está repetido/);
+});
+
+test('importar: aceita o template, também com pasta raiz, e recusa id repetido ou zip sem desafio', () => {
+  const zip = templateZip();
+  const lista = [];
+  const pasta1 = mkdtempSync(join(tmpdir(), 'coder-imp-'));
+  assert.equal(importar(zip, pasta1, lista).id, 'meu-desafio');
+  assert.equal(lista.length, 1);
+  assert.throws(() => importar(zip, pasta1, lista), /já existe/);
+
+  const comRaiz = criarZip(lerZip(zip).map(e => ({ ...e, path: 'meu-projeto/' + e.path })));
+  assert.equal(importar(comRaiz, mkdtempSync(join(tmpdir(), 'coder-imp-')), []).id, 'meu-desafio');
+
+  assert.throws(() => importar(criarZip([{ path: 'oi.txt', conteudo: 'x' }]), pasta1, lista), /desafio\.yml/);
+  assert.equal(carregar(pasta1).length, 1); // sem sobras da pasta temporária (a de nome .importando- é ignorada)
 });

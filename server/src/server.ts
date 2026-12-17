@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
-import { projects } from './projetos';
+import { importar, projects, templateZip } from './projetos';
 import { arquivosDoProjeto, criarZip } from './download';
 
 const pasta = join(__dirname, '..', 'public');
@@ -16,7 +16,8 @@ const tipos: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff'
 };
-const licoes = JSON.stringify(projects);
+let licoes = JSON.stringify(projects);
+const MAX_ZIP = 5_000_000;
 const zips = new Map<string, Buffer>();
 
 function ehArquivo(caminho: string): boolean {
@@ -25,6 +26,32 @@ function ehArquivo(caminho: string): boolean {
 
 createServer((req, res) => {
   const url = (req.url ?? '/').split('?')[0];
+
+  if (req.method === 'POST' && url === '/api/projects') {
+    const partes: Buffer[] = [];
+    let tam = 0;
+    req.on('data', c => { tam += c.length; if (tam <= MAX_ZIP) partes.push(c); });
+    req.on('end', () => {
+      try {
+        if (tam > MAX_ZIP) throw new Error('o arquivo passa de ' + MAX_ZIP / 1_000_000 + ' MB');
+        importar(Buffer.concat(partes));
+        licoes = JSON.stringify(projects);
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(licoes);
+      } catch (e) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end((e as Error).message);
+      }
+    });
+    return;
+  }
+
+  if (url === '/api/template') {
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="template-desafio.zip"');
+    return res.end(templateZip());
+  }
 
   if (url === '/api/projects') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

@@ -1,8 +1,43 @@
-import { crc32, deflateRawSync } from 'node:zlib';
+import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 export interface Entrada {
   path: string;
   conteudo: string;
+}
+
+const MAX_ENTRADAS = 500;
+const MAX_ARQUIVO = 2_000_000;
+
+// shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8; basta para o que o CoderType gera e para zips do Finder/Explorer
+export function lerZip(zip: Buffer): Entrada[] {
+  try {
+    const fim = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    if (fim < 0) throw new Error('zip: o arquivo não é um .zip válido');
+    const total = zip.readUInt16LE(fim + 10);
+    if (total > MAX_ENTRADAS) throw new Error('zip: arquivos demais (máximo ' + MAX_ENTRADAS + ')');
+    let c = zip.readUInt32LE(fim + 16);
+    const saida: Entrada[] = [];
+    for (let i = 0; i < total; i++) {
+      if (zip.readUInt32LE(c) !== 0x02014b50) throw new Error('zip: diretório corrompido');
+      const metodo = zip.readUInt16LE(c + 10);
+      const tam = zip.readUInt32LE(c + 20);
+      const nomeLen = zip.readUInt16LE(c + 28);
+      const local = zip.readUInt32LE(c + 42);
+      const nome = zip.toString('utf8', c + 46, c + 46 + nomeLen);
+      c += 46 + nomeLen + zip.readUInt16LE(c + 30) + zip.readUInt16LE(c + 32);
+      if (nome.endsWith('/') || nome.startsWith('__MACOSX/') || nome.endsWith('.DS_Store')) continue;
+      if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new Error('zip: caminho inválido "' + nome + '"');
+      const ini = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const dados = zip.subarray(ini, ini + tam);
+      if (metodo !== 0 && metodo !== 8) throw new Error('zip: compressão não suportada em "' + nome + '"');
+      const bruto = metodo === 0 ? dados : inflateRawSync(dados, { maxOutputLength: MAX_ARQUIVO });
+      if (bruto.length > MAX_ARQUIVO) throw new Error('zip: "' + nome + '" é grande demais');
+      saida.push({ path: nome, conteudo: bruto.toString('utf8') });
+    }
+    return saida;
+  } catch (e) {
+    throw new Error(e instanceof Error && e.message.startsWith('zip:') ? e.message : 'zip: arquivo corrompido');
+  }
 }
 
 export function arquivosDoProjeto(p: any): Entrada[] {

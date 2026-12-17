@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LicoesService } from './licoes.service';
 import { ProgressoService } from './progresso.service';
@@ -9,7 +9,13 @@ import { ProgressoService } from './progresso.service';
   template: `
     <div class="abas"><span class="aba on">Início</span></div>
     <div class="editor pagina">
-      <h1>Escolha um projeto</h1>
+      <div class="cabecalho">
+        <h1>Escolha um projeto</h1>
+        <button class="botao" (click)="zip.click()">Adicionar projeto</button>
+        <input #zip type="file" accept=".zip" hidden (change)="importar(zip)">
+        <a class="botao" href="/api/template" download>Baixar template</a>
+      </div>
+      @if (mensagem()) { <p class="aviso" role="alert">{{ mensagem() }}</p> }
       @if (licoes.projetos(); as projetos) {
         <div class="cartoes">
           @for (p of projetos; track p.id) {
@@ -36,4 +42,15 @@ import { ProgressoService } from './progresso.service';
 export class Home {
   licoes = inject(LicoesService);
   progresso = inject(ProgressoService);
+  mensagem = signal('');
+
+  importar(campo: HTMLInputElement) {
+    const zip = campo.files?.[0];
+    campo.value = ''; // deixa escolher o mesmo arquivo de novo
+    if (!zip) return;
+    this.mensagem.set('');
+    this.licoes.importar(zip).subscribe({
+      error: e => this.mensagem.set(typeof e.error === 'string' ? e.error : 'Não foi possível importar o projeto.')
+    });
+  }
 }
