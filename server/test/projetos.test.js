@@ -180,6 +180,9 @@ test('importar: aceita o template, também com pasta raiz, e recusa id repetido 
   const comRaiz = criarZip(lerZip(zip).map(e => ({ ...e, path: 'meu-projeto/' + e.path })));
   assert.equal(importar(comRaiz, mkdtempSync(join(tmpdir(), 'coder-imp-')), []).id, 'meu-desafio');
 
-  assert.throws(() => importar(criarZip([{ path: 'oi.txt', conteudo: 'x' }]), pasta1, lista), /desafio\.yml/);
+  const doFinder = criarZip([...lerZip(comRaiz), { path: '__MACOSX/meu-projeto/._desafio.yml', conteudo: 'x' }, { path: 'meu-projeto/.DS_Store', conteudo: 'x' }]);
+  assert.equal(importar(doFinder, mkdtempSync(join(tmpdir(), 'coder-imp-')), []).id, 'meu-desafio');
+
+  assert.throws(() => importar(criarZip([{ path: 'oi.txt', conteudo: 'x' }]), pasta1, lista), /não tem desafio\.yml/);
   assert.equal(carregar(pasta1).length, 1); // sem sobras da pasta temporária (a de nome .importando- é ignorada)
 });

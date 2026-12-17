@@ -6,9 +6,9 @@ export interface Entrada {
 }
 
 const MAX_ENTRADAS = 500;
-const MAX_ARQUIVO = 2_000_000;
+const MAX_TOTAL = 10_000_000; // descompactado; limita zip bomb (zip pequeno que vira GB)
 
-// shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8; basta para o que o CoderType gera e para zips do Finder/Explorer
+// shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8 (outro cai em "corrompido"); basta para o que o CoderType gera e para zips do Finder/Explorer
 export function lerZip(zip: Buffer): Entrada[] {
   try {
     const fim = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
@@ -17,6 +17,7 @@ export function lerZip(zip: Buffer): Entrada[] {
     if (total > MAX_ENTRADAS) throw new Error('zip: arquivos demais (máximo ' + MAX_ENTRADAS + ')');
     let c = zip.readUInt32LE(fim + 16);
     const saida: Entrada[] = [];
+    let restante = MAX_TOTAL;
     for (let i = 0; i < total; i++) {
       if (zip.readUInt32LE(c) !== 0x02014b50) throw new Error('zip: diretório corrompido');
       const metodo = zip.readUInt16LE(c + 10);
@@ -29,14 +30,14 @@ export function lerZip(zip: Buffer): Entrada[] {
       if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new Error('zip: caminho inválido "' + nome + '"');
       const ini = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
       const dados = zip.subarray(ini, ini + tam);
-      if (metodo !== 0 && metodo !== 8) throw new Error('zip: compressão não suportada em "' + nome + '"');
-      const bruto = metodo === 0 ? dados : inflateRawSync(dados, { maxOutputLength: MAX_ARQUIVO });
-      if (bruto.length > MAX_ARQUIVO) throw new Error('zip: "' + nome + '" é grande demais');
+      const bruto = metodo === 0 ? dados : inflateRawSync(dados, { maxOutputLength: Math.max(restante, 1) });
+      restante -= bruto.length;
+      if (restante < 0) throw new Error('zip: o conteúdo passa de ' + MAX_TOTAL / 1_000_000 + ' MB descompactado');
       saida.push({ path: nome, conteudo: bruto.toString('utf8') });
     }
     return saida;
   } catch (e) {
-    throw new Error(e instanceof Error && e.message.startsWith('zip:') ? e.message : 'zip: arquivo corrompido');
+    throw new Error(e instanceof Error && e.message.startsWith('zip:') ? e.message : 'zip: arquivo corrompido ou grande demais');
   }
 }
 
@@ -54,10 +55,16 @@ export function arquivosDoProjeto(p: any): Entrada[] {
   return [...arquivos].map(([path, conteudo]) => ({ path, conteudo })).sort((a, b) => a.path.localeCompare(b.path));
 }
 
+type Campo = [deslocamento: number, bytes: 2 | 4, valor: number];
+
+const registro = (tam: number, campos: Campo[]) => {
+  const b = Buffer.alloc(tam);
+  for (const [o, n, v] of campos) n === 4 ? b.writeUInt32LE(v, o) : b.writeUInt16LE(v, o);
+  return b;
+};
+
 export function criarZip(entradas: Entrada[]): Buffer {
-  const agora = new Date();
-  const hora = (agora.getHours() << 11) | (agora.getMinutes() << 5) | (agora.getSeconds() >> 1);
-  const data = ((agora.getFullYear() - 1980) << 9) | ((agora.getMonth() + 1) << 5) | agora.getDate();
+  const hora = 0, data = 0x21; // 1980-01-01: data fixa, o zip é igual a cada download
   const locais: Buffer[] = [];
   const centrais: Buffer[] = [];
   let pos = 0;
@@ -68,43 +75,17 @@ export function criarZip(entradas: Entrada[]): Buffer {
     const comprimido = deflateRawSync(bruto);
     const crc = crc32(bruto);
 
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6);
-    local.writeUInt16LE(8, 8);
-    local.writeUInt16LE(hora, 10);
-    local.writeUInt16LE(data, 12);
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(comprimido.length, 18);
-    local.writeUInt32LE(bruto.length, 22);
-    local.writeUInt16LE(nome.length, 26);
+    // campos em comum; no cabeçalho central eles ficam 2 bytes adiante (d = 2)
+    const campos = (d: number): Campo[] => [[d + 6, 2, 0x0800], [d + 8, 2, 8], [d + 10, 2, hora], [d + 12, 2, data],
+      [d + 14, 4, crc], [d + 18, 4, comprimido.length], [d + 22, 4, bruto.length], [d + 26, 2, nome.length]];
+    const local = registro(30, [[0, 4, 0x04034b50], [4, 2, 20], ...campos(0)]);
     locais.push(local, nome, comprimido);
-
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(8, 10);
-    central.writeUInt16LE(hora, 12);
-    central.writeUInt16LE(data, 14);
-    central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(comprimido.length, 20);
-    central.writeUInt32LE(bruto.length, 24);
-    central.writeUInt16LE(nome.length, 28);
-    central.writeUInt32LE(pos, 42);
-    centrais.push(central, nome);
+    centrais.push(registro(46, [[0, 4, 0x02014b50], [4, 2, 20], [6, 2, 20], ...campos(2), [42, 4, pos]]), nome);
 
     pos += local.length + nome.length + comprimido.length;
   }
 
   const diretorio = Buffer.concat(centrais);
-  const fim = Buffer.alloc(22);
-  fim.writeUInt32LE(0x06054b50, 0);
-  fim.writeUInt16LE(entradas.length, 8);
-  fim.writeUInt16LE(entradas.length, 10);
-  fim.writeUInt32LE(diretorio.length, 12);
-  fim.writeUInt32LE(pos, 16);
+  const fim = registro(22, [[0, 4, 0x06054b50], [8, 2, entradas.length], [10, 2, entradas.length], [12, 4, diretorio.length], [16, 4, pos]]);
   return Buffer.concat([...locais, diretorio, fim]);
 }

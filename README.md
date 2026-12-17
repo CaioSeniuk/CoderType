@@ -37,7 +37,14 @@ Um desafio é uma pasta em `server/projects/<id>/` com **arquivos YAML** para o 
 
 **Para criar um desafio, copie `server/projects/_template/`** (um desafio de exemplo, todo comentado) e troque o conteúdo. Pastas que começam com `_` ou `.` são ignoradas.
 
-Sem mexer em pastas: na tela inicial, **Baixar template** entrega o `_template` em `.zip`; depois de preencher, **Adicionar projeto** importa o `.zip` (a raiz do zip é o `desafio.yml`; zip da pasta inteira também serve). O servidor valida com as mesmas regras do carregamento e grava em `server/projects/<id>/`. No Docker isso fica dentro do contêiner: um `docker compose up --build` novo apaga os projetos importados.
+Sem mexer em pastas, para criar um projeto sobre o assunto que você quiser:
+
+1. Na tela inicial, clique em **Baixar template** e guarde o `.zip`.
+2. Mande o `.zip` para uma IA (ou edite à mão) e peça o tema: "adapte este template para um desafio de `<assunto>`". O `LEIA-ME-IA.md` dentro do zip já explica a estrutura e as regras para ela.
+3. Antes de importar, confira a lista do zip (`unzip -l arquivo.zip`): o `desafio.yml` tem de estar na raiz (ou dentro de uma única pasta raiz), sem pastas `trilhas/` ou `etapas/`, e os arquivos de código terminam em `.txt`.
+4. Na tela inicial, clique em **Adicionar projeto** e escolha o `.zip`. O servidor valida com as mesmas regras do carregamento e, se algo estiver errado, mostra o arquivo e o motivo. Corrija e importe de novo.
+
+Os projetos importados ficam em `server/projects/<id>/`. No Docker isso fica dentro do contêiner: um `docker compose up --build` novo apaga os projetos importados.
 
 ```
 server/projects/<id>/

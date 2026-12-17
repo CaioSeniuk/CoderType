@@ -105,12 +105,14 @@ export const templateZip = () =>
 
 // Valida o zip numa pasta temporária (mesmas regras do carregar) e só então move para projects/<id>.
 export function importar(zip: Buffer, pasta = PASTA, lista: any[] = projects) {
-  let entradas = lerZip(zip);
+  // o Finder acrescenta __MACOSX/ e .DS_Store ao zip; sem tirar, a pasta do projeto não é mais a única raiz
+  let entradas = lerZip(zip).filter(e => !/(^|\/)(__MACOSX\/|\.DS_Store$)/.test(e.path));
   // zip feito no Finder/Explorer traz a pasta do projeto como raiz
   if (!entradas.some(e => e.path === 'desafio.yml') && entradas.length) {
     const raiz = entradas[0].path.split('/')[0] + '/';
     if (entradas.every(e => e.path.startsWith(raiz))) entradas = entradas.map(e => ({ ...e, path: e.path.slice(raiz.length) }));
   }
+  exigir(entradas.some(e => e.path === 'desafio.yml'), 'zip', 'não tem desafio.yml na raiz (zip da pasta do desafio, não de uma pasta acima nem do download do projeto)');
   const tmp = mkdtempSync(join(pasta, '.importando-'));
   try {
     for (const e of entradas) {

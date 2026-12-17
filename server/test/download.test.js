@@ -62,4 +62,7 @@ test('lerZip: lê o que criarZip escreve, ignora lixo de Finder e recusa caminho
   assert.deepEqual(lido, [{ path: 'a/b.txt', conteudo: 'olá' }]);
   assert.throws(() => lerZipDoServidor(criarZip([{ path: '../fora.txt', conteudo: 'x' }])), /caminho inválido/);
   assert.throws(() => lerZipDoServidor(Buffer.from('não é zip')), /zip/);
+  const bomba = criarZip(Array.from({ length: 20 }, (_, i) => ({ path: i + '.txt', conteudo: 'a'.repeat(1_000_000) })));
+  assert.ok(bomba.length < 100_000);
+  assert.throws(() => lerZipDoServidor(bomba), /zip:/);
 });
