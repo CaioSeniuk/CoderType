@@ -21,15 +21,22 @@ Abra http://localhost:3000. Para reconstruir sozinho ao editar o código: `docke
 
 ## Como funciona
 
-Tela inicial → escolha o projeto → na lateral, cada trilha tem uma lista de etapas (hoje 10, e o .NET tem 11). Cada etapa mostra o código para digitar (o texto cinza é o que falta escrever) e, no painel de baixo, abas **Etapa** (explicação e o que o projeto terá ao final), **Sintaxe** (cada item explicado) e **Erros** (só aparece quando há erros). Você digita livremente, colar é bloqueado e o progresso (✓, guardado pelo título da etapa) fica no `localStorage`. **Próxima etapa** só avança se o código digitado em todos os arquivos da etapa estiver correto; senão a aba Erros mostra o que corrigir (a árvore e as setas ← → navegam sem essa regra).
+Tela inicial → escolha o projeto → na lateral, cada trilha tem uma lista de etapas (hoje 10, e o .NET tem 11). Cada etapa mostra o código para digitar (o texto cinza é o que falta escrever) e, no painel da esquerda, abas **Etapa** (explicação e o que o projeto terá ao final), **Sintaxe** (cada item explicado) e **Erros** (só aparece quando há erros). Você digita livremente, colar é bloqueado e o progresso (✓, guardado pelo título da etapa) fica no `localStorage`. **Próxima etapa** só avança se o código digitado em todos os arquivos da etapa estiver correto; senão a aba Erros mostra o que corrigir (a árvore e as setas ← → navegam sem essa regra).
 
 Na barra da direita, a seção **Projeto** mostra as pastas do projeto como numa IDE: arquivos já feitos em cinza, os da etapa aberta em amarelo e os que ainda virão em itálico. Clicar num arquivo abre a etapa em que ele é digitado (a mais recente até a etapa atual; se ainda não chegou lá, a primeira em que aparece). O .NET segue Repository + Service: `Models/` (dados), `Data/` (EF), `Repositories/` (acesso ao banco), `Services/` (regras) e `Endpoints/` (rotas).
 
 Na barra da direita, a seção **Etapas** mostra só o projeto aberto, e no pé da barra o botão **Baixar projeto completo (.zip)** entrega o projeto no estado final do curso (a versão mais recente de cada arquivo, na ordem do curso) mais os arquivos-base, pronto para abrir numa IDE e compilar. O ZIP não existe na tela inicial, onde nenhum projeto está aberto.
 
-Atalhos: **Ctrl + `** mostra/esconde o painel de baixo; **Shift + Esc** liga/desliga o modo foco (só o código); **Tab** insere 4 espaços; **Esc** tira o foco do campo de digitação. O que você digitou em cada arquivo também é salvo ali como rascunho (volta ao recarregar ou ao trocar de arquivo/etapa); "Repetir arquivo" apaga o rascunho e, ao concluir a etapa, os rascunhos dela somem e fica só o ✓. O rascunho vale por navegador (e por endereço: `localhost` e `127.0.0.1` guardam separado): limpar os dados do site apaga tudo. Ao reabrir, o cartão do projeto mostra "Continuar de: …" e leva à etapa onde você parou; na árvore, ✎ marca etapas com rascunho e ✓ as concluídas.
+Atalhos:
 
-Projeto atual: **Loja Tecla** (.NET + Entity Framework + TypeScript + Angular). Faça a etapa N de todas as trilhas antes da N+1. Precisa de .NET SDK 10 e Angular CLI 22.
+- <kbd>Ctrl</kbd> + <kbd>`</kbd> mostra/esconde o painel da esquerda (o botão ▤ da barra do arquivo faz o mesmo).
+- <kbd>Shift</kbd> + <kbd>Esc</kbd> liga/desliga o modo foco (só o código).
+- <kbd>Tab</kbd> insere 4 espaços e <kbd>Esc</kbd> tira o foco do campo de digitação.
+- O botão de olho da barra do arquivo esconde/mostra o texto cinza do que falta digitar, para treinar de memória.
+
+O que você digitou em cada arquivo também é salvo como rascunho (volta ao recarregar ou ao trocar de arquivo/etapa); "Repetir arquivo" apaga o rascunho e, ao concluir a etapa, os rascunhos dela somem e fica só o ✓. O rascunho vale por navegador (e por endereço: `localhost` e `127.0.0.1` guardam separado): limpar os dados do site apaga tudo. Ao reabrir, o cartão do projeto mostra "Continuar de: ..." e leva à etapa onde você parou; na árvore, ✎ marca etapas com rascunho e ✓ as concluídas.
+
+Projeto atual: **Loja Tecla** (.NET + Entity Framework + TypeScript + Angular). Faça a mesma etapa em todas as trilhas antes de passar para a seguinte. Precisa de .NET SDK 10 e Angular CLI 22.
 
 ## Editar ou criar lições
 
@@ -44,7 +51,7 @@ Sem mexer em pastas, para criar um projeto sobre o assunto que você quiser:
 3. Antes de importar, confira a lista do zip (`unzip -l arquivo.zip`): o `desafio.yml` tem de estar na raiz (ou dentro de uma única pasta raiz), sem pastas `trilhas/` ou `etapas/`, e os arquivos de código terminam em `.txt`.
 4. Na tela inicial, clique em **Adicionar projeto** e escolha o `.zip`. O servidor valida com as mesmas regras do carregamento e, se algo estiver errado, mostra o arquivo e o motivo. Corrija e importe de novo.
 
-Os projetos importados ficam em `server/projects/<id>/`. No Docker isso fica dentro do contêiner: um `docker compose up --build` novo apaga os projetos importados.
+Os projetos importados ficam em `server/projects/<id>/`. No Docker ficam no volume `projetos`, que sobrevive a `docker compose up --build`; só `docker compose down -v` apaga.
 
 ```
 server/projects/<id>/
