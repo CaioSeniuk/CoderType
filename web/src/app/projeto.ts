@@ -35,8 +35,8 @@ export class PaginaProjeto {
   protected pos = signal('1:1');
   protected aba = signal<'etapa' | 'sintaxe' | 'erros'>('etapa');
   protected aberto = signal(true);
-  protected altura = signal(Math.round(innerHeight * 0.36));
-  private arrasto: { y: number; altura: number } | null = null;
+  protected largura = signal(Math.round(innerWidth * 0.28));
+  private arrasto: { x: number; largura: number } | null = null;
 
   private digitacao = viewChild(Digitacao);
 
@@ -112,13 +112,13 @@ export class PaginaProjeto {
 
   protected comecarRedimensionar(e: PointerEvent): void {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    this.arrasto = { y: e.clientY, altura: this.altura() };
+    this.arrasto = { x: e.clientX, largura: this.largura() };
   }
 
   protected redimensionar(e: PointerEvent): void {
     if (!this.arrasto) return;
-    const nova = this.arrasto.altura + this.arrasto.y - e.clientY;
-    this.altura.set(Math.min(Math.max(nova, 80), innerHeight - 250));
+    const nova = this.arrasto.largura + e.clientX - this.arrasto.x;
+    this.largura.set(Math.min(Math.max(nova, 220), innerWidth - 600)); // deixa espaço para o código e a árvore
     if (!e.buttons) this.arrasto = null;
   }
 

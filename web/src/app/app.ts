@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
 import { Arvore } from './arvore';
 
 @Component({
@@ -14,16 +16,18 @@ import { Arvore } from './arvore';
           <button class="tela" (click)="telaCheia()" title="Tela cheia" aria-label="Alternar tela cheia"><svg viewBox="0 0 10 10" fill="none"><path d="M2 2h6v6H2z"/><path d="M2 2l6 6H2z" fill="currentColor"/></svg></button>
         </span>
         <a class="marca" routerLink="/">Coder<b>Type</b></a>
-        <button class="icone" (click)="arvore.set(!arvore())" aria-label="Projetos e etapas" [attr.aria-expanded]="arvore()">☰</button>
+        @if (!naHome()) { <button class="icone" (click)="arvore.set(!arvore())" aria-label="Projetos e etapas" [attr.aria-expanded]="arvore()">☰</button> }
       </header>
       <div class="corpo">
         <main><router-outlet /></main>
-        @if (arvore()) { <app-arvore /> }
+        @if (arvore() && !naHome()) { <app-arvore /> }
       </div>
     </div>
   `
 })
 export class App {
+  private router = inject(Router);
+  naHome = toSignal(this.router.events.pipe(map(() => this.router.url === '/')), { initialValue: true });
   arvore = signal(matchMedia('(min-width: 900px)').matches);
 
   fechar(): void {

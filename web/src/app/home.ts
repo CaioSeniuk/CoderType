@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LicoesService } from './licoes.service';
+import { fundo3d } from './fundo3d';
 import { ProgressoService } from './progresso.service';
 
 @Component({
@@ -9,14 +10,19 @@ import { ProgressoService } from './progresso.service';
   template: `
     <div class="abas"><span class="aba on">Início</span></div>
     <div class="editor pagina">
-      <div class="cabecalho">
-        <h1>Escolha um projeto</h1>
-        <button class="botao" (click)="zip.click()">Adicionar projeto</button>
-        <input #zip type="file" accept=".zip" hidden (change)="importar(zip)">
-        <a class="botao" href="/api/template" download>Baixar template</a>
-      </div>
+      <canvas #fundo class="fundo" aria-hidden="true"></canvas>
+      <header class="hero">
+        <h1>Aprenda código <b>digitando</b></h1>
+        <p>Escolha um projeto e digite cada arquivo, etapa por etapa.</p>
+        <div class="acoes">
+          <button class="botao primario" (click)="zip.click()">Adicionar projeto</button>
+          <input #zip type="file" accept=".zip" hidden (change)="importar(zip)">
+          <a class="botao" href="/api/template" download>Baixar template</a>
+        </div>
+      </header>
       @if (mensagem()) { <p class="aviso" role="alert">{{ mensagem() }}</p> }
       @if (licoes.projetos(); as projetos) {
+        <h2 class="secao-titulo">Projetos</h2>
         <div class="cartoes">
           @for (p of projetos; track p.id) {
             <a class="cartao" [routerLink]="progresso.retomar(p)">
@@ -24,6 +30,7 @@ import { ProgressoService } from './progresso.service';
               <p>{{ p.resumo }}</p>
               @if (progresso.ondeParou(p); as o) {
                 <p class="continuar">Continuar de: {{ o.stack.name }} · etapa {{ o.etapa }} · {{ o.stack.steps[o.etapa - 1].title }}</p>
+                <div class="barra"><i [style.width.%]="o.etapa / o.stack.steps.length * 100"></i></div>
               }
               <div class="chips">
                 @for (s of p.stacks; track s.id) { <span>{{ s.name }}</span> }
@@ -43,6 +50,17 @@ export class Home {
   licoes = inject(LicoesService);
   progresso = inject(ProgressoService);
   mensagem = signal('');
+  fundo = viewChild.required<ElementRef<HTMLCanvasElement>>('fundo');
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      let parar = () => {}, fim = false;
+      destroy.onDestroy(() => { fim = true; parar(); });
+      // sem WebGL a tela fica só sem o fundo
+      fundo3d(this.fundo().nativeElement).then(p => fim ? p() : (parar = p), () => {});
+    });
+  }
 
   importar(campo: HTMLInputElement) {
     const zip = campo.files?.[0];
