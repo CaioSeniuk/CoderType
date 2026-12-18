@@ -8,9 +8,14 @@ import { ProgressoService } from './progresso.service';
   selector: 'app-home',
   imports: [RouterLink],
   template: `
-    <div class="abas"><span class="aba on">Início</span></div>
-    <div class="editor pagina">
-      <canvas #fundo class="fundo" aria-hidden="true"></canvas>
+    <canvas #fundo class="fundo" aria-hidden="true"></canvas>
+    <!-- refração do vidro: desloca o que está atrás do elemento (só Chromium aplica url() em backdrop-filter) -->
+    <svg class="filtros" aria-hidden="true"><filter id="vidro" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="ruido" />
+      <feGaussianBlur in="ruido" stdDeviation="2" result="mapa" />
+      <feDisplacementMap in="SourceGraphic" in2="mapa" scale="38" xChannelSelector="R" yChannelSelector="G" />
+    </filter></svg>
+    <div class="editor pagina" [class.refrata]="refrata">
       <header class="hero">
         <h1>Aprenda código <b>digitando</b></h1>
         <p>Escolha um projeto e digite cada arquivo, etapa por etapa.</p>
@@ -25,7 +30,7 @@ import { ProgressoService } from './progresso.service';
         <h2 class="secao-titulo">Projetos</h2>
         <div class="cartoes">
           @for (p of projetos; track p.id) {
-            <a class="cartao" [routerLink]="progresso.retomar(p)">
+            <a class="cartao" [routerLink]="progresso.retomar(p)" (click)="$any($event.currentTarget).style.viewTransitionName = 'projeto'">
               <h3>{{ p.name }}</h3>
               <p>{{ p.resumo }}</p>
               @if (progresso.ondeParou(p); as o) {
@@ -51,6 +56,7 @@ export class Home {
   progresso = inject(ProgressoService);
   mensagem = signal('');
   fundo = viewChild.required<ElementRef<HTMLCanvasElement>>('fundo');
+  protected refrata = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.some(b => b.brand === 'Chromium') ?? false;
 
   constructor() {
     const destroy = inject(DestroyRef);

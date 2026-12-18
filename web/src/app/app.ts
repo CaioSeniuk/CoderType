@@ -9,6 +9,7 @@ import { Arvore } from './arvore';
   imports: [RouterOutlet, RouterLink, Arvore],
   template: `
     <div class="zed">
+      @if (!naHome()) {
       <header class="titulo">
         <span class="semaforo">
           <button class="fechar" (click)="fechar()" title="Fechar" aria-label="Fechar a aba"><svg viewBox="0 0 10 10" fill="none"><path d="M2.5 2.5l5 5m0-5l-5 5"/></svg></button>
@@ -18,6 +19,7 @@ import { Arvore } from './arvore';
         <a class="marca" routerLink="/">Coder<b>Type</b></a>
         @if (!naHome()) { <button class="icone" (click)="arvore.set(!arvore())" aria-label="Projetos e etapas" [attr.aria-expanded]="arvore()">☰</button> }
       </header>
+      }
       <div class="corpo">
         <main><router-outlet /></main>
         @if (arvore() && !naHome()) { <app-arvore /> }
