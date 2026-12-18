@@ -77,7 +77,8 @@ app-digitacao textarea { position: absolute; opacity: 0; width: 1px; height: 1px
 .divisor { width: 5px; margin-left: -3px; justify-self: start; cursor: col-resize; position: relative; z-index: 1; touch-action: none; }
 .painel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); }
 .painel-abas { flex: none; display: flex; background: var(--barra); border-bottom: 1px solid var(--borda); }
-.painel > .acoes { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: var(--barra); border-top: 1px solid var(--borda); }
+.painel > .acoes { flex: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; background: var(--barra); border-top: 1px solid var(--borda); }
+.painel > .acoes .btn { padding: 10px 20px; font-size: 16px; border-radius: 6px; }
 .painel-abas > button { background: none; border: 0; border-right: 1px solid var(--borda); padding: 6px 16px; color: var(--mudo); }
 .painel-abas > button.on { background: var(--bg); color: var(--texto); }
 .painel-corpo { flex: 1; overflow: auto; padding: 10px 16px; font: 14px/1.5 var(--ui); }
