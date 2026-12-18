@@ -35,6 +35,7 @@ export class PaginaProjeto {
   protected pos = signal('1:1');
   protected aba = signal<'etapa' | 'sintaxe' | 'erros'>('etapa');
   protected aberto = signal(true);
+  protected guia = signal(true);
   protected largura = signal(Math.round(innerWidth * 0.28));
   private arrasto: { x: number; largura: number } | null = null;
 

@@ -68,6 +68,8 @@ app-digitacao textarea { position: absolute; opacity: 0; width: 1px; height: 1px
 .codigo span.g { box-shadow: inset 1px 0 var(--borda); }
 .codigo span.t { color: var(--texto); }
 .codigo span.cur { color: var(--bg); background: var(--acento); }
+.sem-guia .codigo span:not(.t) { color: transparent; box-shadow: none; } /* esconde o que falta digitar (texto e guias de recuo); o cursor segue visível */
+.icones svg { display: block; }
 
 .projeto { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: var(--painel) 0 minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .projeto.sem-painel, .zoom .projeto { grid-template-columns: minmax(0, 1fr); }
@@ -118,10 +120,10 @@ app-arvore { display: flex; }
 .pagina > .fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; opacity: .55; pointer-events: none; mask-image: linear-gradient(#000 40%, transparent); }
 .hero { padding: 40px 0 28px; }
 .editor .hero h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; color: var(--texto); }
-.hero h1 b { position: relative; display: inline-block; color: var(--acento); animation: digitar 6s steps(9) infinite; }
-.hero h1 b::after { content: ''; position: absolute; top: .12em; bottom: .12em; width: .06em; background: var(--acento); animation: cursor 6s steps(9) infinite, piscar 1s steps(1) infinite; }
-@keyframes digitar { 0% { clip-path: inset(0 100% 0 0); } 35%, 80% { clip-path: inset(0); } 100% { clip-path: inset(0 100% 0 0); } }
-@keyframes cursor { 0% { left: 0; } 35%, 80% { left: 100%; } 100% { left: 0; } }
+.hero h1 b { position: relative; display: inline-block; color: var(--acento); animation: digitar 4s steps(9) infinite; }
+.hero h1 b::after { content: ''; position: absolute; top: .12em; bottom: .12em; width: .06em; background: var(--acento); animation: cursor 4s steps(9) infinite, piscar 1s steps(1) infinite; }
+@keyframes digitar { 0% { clip-path: inset(0 100% 0 0); } 25%, 80% { clip-path: inset(0); } 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes cursor { 0% { left: 0; } 25%, 80% { left: 100%; } 100% { left: 0; } }
 @keyframes piscar { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero h1 b { animation: none; } .hero h1 b::after { display: none; } }
 .hero p { margin: 0 0 20px; max-width: 60ch; font-size: 16px; color: var(--mudo); }
