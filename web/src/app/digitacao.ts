@@ -1,4 +1,5 @@
 import { Component, ElementRef, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
+import { aoFechar, aoQuebrar } from './indentar';
 import { ProgressoService } from './progresso.service';
 
 @Component({
@@ -89,6 +90,14 @@ export class Digitacao {
       e.preventDefault();
       campo.setRangeText('    ', campo.selectionStart, campo.selectionEnd, 'end');
       this.atualizar();
+    } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+      e.preventDefault();
+      campo.setRangeText(aoQuebrar(campo.value.slice(0, campo.selectionStart)), campo.selectionStart, campo.selectionEnd, 'end');
+      this.atualizar();
+    } else if (/^[})\]]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+      const n = aoFechar(campo.value.slice(0, campo.selectionStart));
+      if (n && campo.selectionStart === campo.selectionEnd) campo.setRangeText('', campo.selectionStart - n, campo.selectionStart, 'end');
+      setTimeout(() => this.atualizar());
     } else if (e.key === 'Escape') campo.blur();
     else setTimeout(() => this.atualizar());
   }
