@@ -12,3 +12,8 @@ services:
           path: ./server/src
         - action: rebuild
           path: ./server/projects
+    volumes:
+      - projetos:/app/projects
+
+volumes:
+  projetos:
