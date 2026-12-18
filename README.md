@@ -9,7 +9,7 @@
 
 Front em Angular (`web/`) e backend em Node + TypeScript (`server/`).
 
-![CoderType: editor de digitação, árvore do projeto e etapas](docs/screenshot.png)
+![CoderType: etapa à esquerda, editor de digitação no meio e árvore do projeto à direita](docs/screenshot.png)
 
 ## Rodar
 
