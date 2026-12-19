@@ -17,7 +17,7 @@ import { ProgressoService } from './progresso.service';
     </filter></svg>
     <div class="editor pagina" [class.refrata]="refrata">
       <header class="hero">
-        <h1>Aprenda código <b>digitando</b></h1>
+        <h1 aria-label="Aprenda código digitando">Aprenda código <b aria-hidden="true" [class.parado]="parado()"><span class="fantasma">digitando</span><span class="vivo">{{ texto() }}</span></b></h1>
         <p>Escolha um projeto e digite cada arquivo, etapa por etapa.</p>
         <div class="acoes">
           <button class="botao primario" (click)="zip.click()">Adicionar projeto</button>
@@ -56,6 +56,8 @@ export class Home {
   progresso = inject(ProgressoService);
   mensagem = signal('');
   fundo = viewChild.required<ElementRef<HTMLCanvasElement>>('fundo');
+  protected texto = signal('');
+  protected parado = signal(false);
   protected refrata = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.some(b => b.brand === 'Chromium') ?? false;
 
   constructor() {
@@ -65,7 +67,24 @@ export class Home {
       destroy.onDestroy(() => { fim = true; parar(); });
       // sem WebGL a tela fica só sem o fundo
       fundo3d(this.fundo().nativeElement).then(p => fim ? p() : (parar = p), () => {});
+      this.digitar(() => !fim);
     });
+  }
+
+  // digita, espera piscando e apaga, em loop
+  private async digitar(vivo: () => boolean) {
+    const palavra = 'digitando', sono = (ms: number) => new Promise(r => setTimeout(r, ms));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.texto.set(palavra); this.parado.set(true); return; }
+    while (vivo()) {
+      this.parado.set(false);
+      for (let i = 1; i <= palavra.length && vivo(); i++) {
+        this.texto.set(palavra.slice(0, i));
+        await sono(60 + Math.random() * 110);
+      }
+      this.parado.set(true); await sono(2600); this.parado.set(false);
+      for (let i = palavra.length - 1; i >= 0 && vivo(); i--) { this.texto.set(palavra.slice(0, i)); await sono(35); }
+      await sono(450);
+    }
   }
 
   importar(campo: HTMLInputElement) {
