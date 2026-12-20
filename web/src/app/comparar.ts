@@ -27,7 +27,7 @@ export function comparar(digitado: string, alvo: string): Erro[] {
   const a = digitado.trimEnd().split('\n'), b = alvo.trimEnd().split('\n');
   const erros: Erro[] = [];
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = i < a.length && !(digitado.trim() === '') ? a[i] : undefined;
+    const x = i < a.length && digitado.trim() !== '' ? a[i] : undefined;
     const y = b[i];
     if (x !== y) erros.push({ linha: i + 1, esperado: y, digitou: x, dica: dica(x, y) });
   }

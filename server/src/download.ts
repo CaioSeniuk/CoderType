@@ -9,6 +9,12 @@ const MAX_ENTRADAS = 500;
 const MAX_TOTAL = 10_000_000; // descompactado; limita zip bomb (zip pequeno que vira GB)
 
 // shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8 (outro cai em "corrompido"); basta para o que o CoderType gera e para zips do Finder/Explorer
+// segurança: caminho que sai da pasta recusa o zip inteiro; devolve true para pular (pasta e lixo do Finder)
+function pularOuRecusar(nome: string): boolean {
+  if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new Error('zip: caminho inválido "' + nome + '"');
+  return nome.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$)/.test(nome);
+}
+
 export function lerZip(zip: Buffer): Entrada[] {
   try {
     const fim = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
@@ -26,8 +32,7 @@ export function lerZip(zip: Buffer): Entrada[] {
       const local = zip.readUInt32LE(c + 42);
       const nome = zip.toString('utf8', c + 46, c + 46 + nomeLen);
       c += 46 + nomeLen + zip.readUInt16LE(c + 30) + zip.readUInt16LE(c + 32);
-      if (nome.endsWith('/') || nome.startsWith('__MACOSX/') || nome.endsWith('.DS_Store')) continue;
-      if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new Error('zip: caminho inválido "' + nome + '"');
+      if (pularOuRecusar(nome)) continue;
       const ini = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
       const dados = zip.subarray(ini, ini + tam);
       const bruto = metodo === 0 ? dados : inflateRawSync(dados, { maxOutputLength: Math.max(restante, 1) });

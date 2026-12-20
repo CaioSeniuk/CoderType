@@ -186,3 +186,22 @@ test('importar: aceita o template, também com pasta raiz, e recusa id repetido 
   assert.throws(() => importar(criarZip([{ path: 'oi.txt', conteudo: 'x' }]), pasta1, lista), /não tem desafio\.yml/);
   assert.equal(carregar(pasta1).length, 1); // sem sobras da pasta temporária (a de nome .importando- é ignorada)
 });
+
+test('importar: aceita o projeto num YAML só e recusa caminho com ..', () => {
+  const sintaxe = [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' }));
+  const etapa = (title, code) => ({ title, why: 'w', explain: 'e', checkpoint: 'c', syntax: sintaxe, files: { 'src/a.py': code } });
+  const y = { id: 'num-yaml', name: 'Num YAML', resumo: 'r', base: { 'README.md': '# oi' },
+    trilhas: [{ id: 't', name: 'T', area: 'A', etapas: Array.from({ length: 11 }, (_, i) => etapa('E' + i, 'print(' + i + ')\n')) }] };
+  const lista = [];
+  const p = importar(Buffer.from(stringify(y)), mkdtempSync(join(tmpdir(), 'coder-imp-')), lista);
+  assert.equal(p.id, 'num-yaml');
+  assert.deepEqual(p.stacks[0].steps.map(s => s.title), y.trilhas[0].etapas.map(e => e.title)); // ordem mantida depois da 10ª
+  assert.deepEqual(p.stacks[0].steps[0].files, [{ path: 'src/a.py', code: 'print(0)' }]);
+  assert.deepEqual(p.base, [{ path: 'README.md', code: '# oi' }]);
+  y.trilhas[0].etapas[0].files = { '../x': 'a' };
+  assert.throws(() => importar(Buffer.from(stringify({ ...y, id: 'outro' })), mkdtempSync(join(tmpdir(), 'coder-imp-')), []), /caminho inválido/);
+  y.trilhas[0].etapas[0].files = { 'src/a.py': 'x' };
+  y.trilhas[0].etapas[1].syntax = sintaxe.slice(0, 2);
+  assert.throws(() => importar(Buffer.from(stringify({ ...y, id: 'outro2' })), mkdtempSync(join(tmpdir(), 'coder-imp-')), []), /^Error: yaml\/trilhas\[0\]\.etapas\[1\]: a etapa precisa de ao menos 3 itens em syntax/);
+  assert.throws(() => importar(Buffer.from('id: x\nname: [quebrado'), mkdtempSync(join(tmpdir(), 'coder-imp-')), []), /YAML inválido/);
+});

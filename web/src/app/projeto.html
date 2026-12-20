@@ -57,7 +57,7 @@
           }
         </span>
       </div>
-      <div class="divisor" (pointerdown)="comecarRedimensionar($event)" (pointermove)="redimensionar($event)" role="separator" aria-orientation="vertical" aria-label="Redimensionar painel"></div>
+      <hr class="divisor" (pointerdown)="comecarRedimensionar($event)" (pointermove)="redimensionar($event)" aria-orientation="vertical" aria-label="Redimensionar painel">
     }
 
     <div class="centro">
@@ -70,7 +70,7 @@
         <span class="icones">
           <a routerLink="/" title="Escolher outro projeto" aria-label="Escolher outro projeto">+</a>
           <button (click)="guia.update(v => !v)" title="Mostrar ou esconder o texto guia" aria-label="Mostrar ou esconder o texto guia" [attr.aria-pressed]="!guia()">
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>@if (!guia()) { <path d="M2.5 13.5l11-11"/> }</svg>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>@if (!guia()) { <path d="M2.5 13.5l11-11"/> }</svg>
           </button>
           <button (click)="aberto.update(v => !v)" title="Painel da etapa (Ctrl+`)" aria-label="Mostrar ou esconder o painel da etapa" [attr.aria-expanded]="aberto()">▤</button>
           <button (click)="zoom()" title="Só o código (Shift+Esc)" aria-label="Alternar o modo só código">⤢</button>

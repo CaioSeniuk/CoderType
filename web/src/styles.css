@@ -10,16 +10,14 @@
   --ui: 'Inter', system-ui, sans-serif;
   --mono: 'Lilex', ui-monospace, Menlo, Consolas, monospace;
 }
-* { box-sizing: border-box; }
-* { scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
 body { margin: 0; background: var(--bg); color: var(--texto); font: 14px/1.5 var(--ui); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 pre { font-family: var(--mono); }
 
 .zed { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.titulo { height: 38px; }
-.titulo { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--titulo); border-bottom: 1px solid var(--borda); }
+.titulo { height: 38px; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--titulo); border-bottom: 1px solid var(--borda); }
 .semaforo { display: flex; gap: 8px; }
 .semaforo > * { width: 14px; height: 14px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: rgba(0, 0, 0, .6); }
 .semaforo svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -72,10 +70,10 @@ app-digitacao textarea { position: absolute; opacity: 0; width: 1px; height: 1px
 .sem-guia .codigo span:not(.t) { color: transparent; box-shadow: none; } /* esconde o que falta digitar (texto e guias de recuo); o cursor segue visível */
 .icones svg { display: block; }
 
-.projeto { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: var(--painel) 0 minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.projeto { view-transition-name: projeto; flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: var(--painel) 0 minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .projeto.sem-painel, .zoom .projeto { grid-template-columns: minmax(0, 1fr); }
 .centro { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.divisor { width: 5px; margin-left: -3px; justify-self: start; cursor: col-resize; position: relative; z-index: 1; touch-action: none; }
+.divisor { width: 5px; height: auto; margin: 0 0 0 -3px; border: 0; justify-self: start; cursor: col-resize; position: relative; z-index: 1; touch-action: none; }
 .painel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); }
 .painel-abas { flex: none; display: flex; background: var(--barra); border-bottom: 1px solid var(--borda); }
 .painel > .acoes { flex: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; background: var(--barra); border-top: 1px solid var(--borda); }
@@ -119,20 +117,19 @@ app-arvore { display: flex; }
 
 .pagina > * { max-width: 1100px; margin-inline: auto; }
 app-home { position: relative; isolation: isolate; }
-app-home .editor.pagina { background: transparent; }
+app-home .editor.pagina { background: transparent; padding: 48px 48px; }
 app-home > .fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .8; pointer-events: none; }
 /* tela inicial ocupa mais da tela: conteúdo mais largo e tudo um pouco maior */
 app-home .pagina > * { max-width: 1400px; }
-app-home .editor.pagina { padding: 48px 48px; }
 app-home .hero { padding: 48px 0 40px; }
 app-home .editor .hero h1 { font-size: clamp(40px, 5.5vw, 72px); }
 app-home .hero p { font-size: 19px; margin-bottom: 28px; }
-app-home .hero .botao { padding: 12px 26px; font-size: 16px; }
+app-home .hero .botao { padding: 12px 26px; font-size: 16px; border-radius: 999px; }
 app-home .secao-titulo { font-size: 13px; margin-bottom: 16px; }
 app-home .cartoes { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 24px; }
-app-home .cartao { padding: 28px 30px; font-size: 16px; }
+app-home .cartao { padding: 28px 30px; font-size: 16px; border-radius: 22px; }
 app-home .cartao h3 { font-size: 22px; } app-home .cartao .continuar { font-size: 15px; }
-app-home .chips span { font-size: 13px; padding: 3px 12px; }
+app-home .chips span { font-size: 13px; padding: 3px 12px; border-radius: 999px; color: var(--texto); }
 /* Liquid glass (inspirado em liquidglass.onemorethink.dev, que só existe para React): vidro translúcido,
    desfoque + saturação do fundo, brilho na borda superior e reflexo interno. Em Chromium ganha refração (#vidro). */
 app-home .filtros { position: absolute; width: 0; height: 0; }
@@ -146,15 +143,12 @@ app-home .cartao, app-home .hero .botao, app-home .chips span {
   transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s, border-color .25s;
 }
 app-home .refrata .cartao, app-home .refrata .hero .botao { backdrop-filter: url(#vidro) blur(10px) saturate(180%); }
-app-home .cartao { border-radius: 22px; --vidro: color-mix(in srgb, var(--bg) 78%, transparent); }
-app-home .hero .botao { border-radius: 999px; }
-app-home .chips span { border-radius: 999px; color: var(--texto); }
+app-home .cartao { --vidro: color-mix(in srgb, var(--bg) 78%, transparent); } /* depois do bloco do vidro: card mais escuro */
 app-home .hero .botao.primario { --vidro: color-mix(in srgb, var(--acento) 55%, transparent); color: var(--bg); border-color: rgb(255 255 255 / .35); }
 app-home .cartao:hover, app-home .hero .botao:hover { transform: translateY(-3px) scale(1.015); border-color: rgb(255 255 255 / .3); color: inherit; filter: none;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 0 30px rgb(255 255 255 / .07), 0 16px 40px rgb(0 0 0 / .45); }
 app-home .hero .botao.primario:hover { color: var(--bg); }
 app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
-@media (prefers-reduced-motion: reduce) { app-home .cartao, app-home .hero .botao { transition: none; } app-home .cartao:hover, app-home .hero .botao:hover { transform: none; } }
 .hero { padding: 40px 0 28px; }
 .editor .hero h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; color: var(--texto); }
 /* "digitando": letras digitadas pelo Home; o fantasma reserva a largura da palavra inteira para nada pular */
@@ -175,6 +169,7 @@ app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .cartao { display: block; padding: 20px 22px; background: var(--barra); border: 1px solid var(--borda); border-radius: 12px; transition: transform .15s, border-color .15s; }
 .cartao:hover { border-color: var(--acento); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .cartao, app-home .cartao, app-home .hero .botao { transition: none; } .cartao:hover, app-home .cartao:hover, app-home .hero .botao:hover { transform: none; } }
 .cartao .continuar { margin-bottom: 6px; color: var(--amarelo); font-size: 13px; }
 .cartao .barra { height: 4px; margin-bottom: 14px; border-radius: 2px; background: var(--borda); overflow: hidden; } .cartao .barra i { display: block; height: 100%; background: var(--amarelo); }
 .cartao h3 { margin: 0 0 6px; font-size: 17px; color: var(--acento); font-weight: 600; } .cartao p { margin: 0 0 10px; }
@@ -192,7 +187,6 @@ app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
 .zoom .titulo, .zoom app-arvore, .zoom .painel, .zoom .divisor, .zoom .status { display: none; }
 
 /* Card → tela do projeto: o card clicado (view-transition-name dado no clique) cresce até virar a área do projeto */
-.projeto { view-transition-name: projeto; }
 ::view-transition-group(projeto) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); overflow: clip; border-radius: 22px; }
 ::view-transition-old(projeto) { animation: .2s ease-out both vt-sumir; }
 ::view-transition-new(projeto) { animation: .35s .1s ease-out both vt-surgir; }

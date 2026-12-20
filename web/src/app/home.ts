@@ -21,7 +21,7 @@ import { ProgressoService } from './progresso.service';
         <p>Escolha um projeto e digite cada arquivo, etapa por etapa.</p>
         <div class="acoes">
           <button class="botao primario" (click)="zip.click()">Adicionar projeto</button>
-          <input #zip type="file" accept=".zip" hidden (change)="importar(zip)">
+          <input #zip type="file" accept=".zip,.yml,.yaml" hidden (change)="importar(zip)">
           <a class="botao" href="/api/template" download>Baixar template</a>
         </div>
       </header>
@@ -66,8 +66,8 @@ export class Home {
       let parar = () => {}, fim = false;
       destroy.onDestroy(() => { fim = true; parar(); });
       // sem WebGL a tela fica só sem o fundo
-      fundo3d(this.fundo().nativeElement).then(p => fim ? p() : (parar = p), () => {});
-      this.digitar(() => !fim);
+      fundo3d(this.fundo().nativeElement).then(p => { if (fim) p(); else parar = p; }, () => {});
+      void this.digitar(() => !fim);
     });
   }
 

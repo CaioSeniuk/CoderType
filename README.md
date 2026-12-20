@@ -13,11 +13,31 @@ Front em Angular (`web/`) e backend em Node + TypeScript (`server/`).
 
 ## Rodar
 
-```
-docker compose up --build
+Precisa só do [Docker](https://docs.docker.com/get-docker/) (Docker Desktop no Mac e no Windows). Nos dois jeitos o app abre em http://localhost:3000.
+
+### Com o repositório clonado (Docker Compose)
+
+```sh
+git clone https://github.com/CaioSeniuk/CoderType.git
+cd CoderType
+docker compose up --build -d
 ```
 
-Abra http://localhost:3000. Para reconstruir sozinho ao editar o código: `docker compose watch`.
+- Parar: `docker compose down` (os projetos importados ficam guardados no volume `projetos`).
+- Ver os logs: `docker compose logs -f`.
+- Para reconstruir sozinho ao editar o código: `docker compose watch`.
+
+### Só com a imagem do Docker Hub (sem clonar)
+
+```sh
+docker run -d --name codertype -p 3000:3000 -v codertype-projetos:/app/projects --restart unless-stopped caiohseniuk/codertype:dev
+```
+
+- `-v codertype-projetos:/app/projects` guarda os projetos importados num volume, então eles continuam lá ao recriar o container.
+- Parar e iniciar: `docker stop codertype` / `docker start codertype`.
+- Atualizar para a imagem mais nova: `docker pull caiohseniuk/codertype:dev`, depois `docker rm -f codertype` e o mesmo `docker run` de cima (o volume mantém os projetos).
+- A porta 3000 ocupada? Troque o lado esquerdo: `-p 8080:3000` e abra http://localhost:8080.
+- A imagem `dev` foi gerada num Mac com Apple Silicon (arm64). Em máquina Intel/AMD (x86), use o jeito com o repositório clonado.
 
 ## Como funciona
 
@@ -50,6 +70,35 @@ Sem mexer em pastas, para criar um projeto sobre o assunto que você quiser:
 2. Mande o `.zip` para uma IA (ou edite à mão) e peça o tema: "adapte este template para um desafio de `<assunto>`". O `LEIA-ME-IA.md` dentro do zip já explica a estrutura e as regras para ela.
 3. Antes de importar, confira a lista do zip (`unzip -l arquivo.zip`): o `desafio.yml` tem de estar na raiz (ou dentro de uma única pasta raiz), sem pastas `trilhas/` ou `etapas/`, e os arquivos de código terminam em `.txt`.
 4. Na tela inicial, clique em **Adicionar projeto** e escolha o `.zip`. O servidor valida com as mesmas regras do carregamento e, se algo estiver errado, mostra o arquivo e o motivo. Corrija e importe de novo.
+
+Também dá para importar o projeto inteiro num **único `.yml`** (bom para pedir a uma IA). **Adicionar projeto** aceita o arquivo, e o servidor monta as pastas e valida com as mesmas regras do zip. Trilhas e etapas seguem a ordem da lista, e o código vai em `files`, com o caminho de cada arquivo apontando para o conteúdo:
+
+```yaml
+id: ola-python
+name: Olá Python
+resumo: Um script pequeno, passo a passo.
+description: Você escreve um script em Python do zero.
+base:                       # opcional: arquivos que o aluno não digita
+  README.md: |
+    # Olá
+trilhas:
+  - id: python
+    name: Python
+    area: Script
+    etapas:
+      - title: Primeira função
+        why: Funções organizam o código.
+        explain: Crie a função que mostra a mensagem.
+        checkpoint: A função existe.
+        syntax:
+          - { term: def, text: Cria uma função. }
+          - { term: print, text: Mostra um texto. }
+          - { term: '"Olá"', text: Um texto. }
+        files:
+          src/ola.py: |
+            def ola():
+                print("Olá")
+```
 
 Os projetos importados ficam em `server/projects/<id>/`. No Docker ficam no volume `projetos`, que sobrevive a `docker compose up --build`; só `docker compose down -v` apaga.
 

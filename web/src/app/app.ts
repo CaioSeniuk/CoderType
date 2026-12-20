@@ -28,7 +28,7 @@ import { Arvore } from './arvore';
   `
 })
 export class App {
-  private router = inject(Router);
+  private readonly router = inject(Router);
   naHome = toSignal(this.router.events.pipe(map(() => this.router.url === '/')), { initialValue: true });
   arvore = signal(matchMedia('(min-width: 900px)').matches);
 
@@ -38,7 +38,8 @@ export class App {
   }
 
   telaCheia(): void {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen();
+    // o navegador pode recusar (ex.: sem gesto do usuário); nada a fazer além de não quebrar
+    const pedido = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    pedido.catch(() => {});
   }
 }

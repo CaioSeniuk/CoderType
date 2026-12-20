@@ -1,7 +1,7 @@
 FROM node:22-alpine AS web
 WORKDIR /web
 COPY web/package*.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY web/ ./
 RUN npm run build
 

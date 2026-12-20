@@ -13,13 +13,13 @@ import { ProgressoService } from './progresso.service';
   host: { '(document:keydown)': 'tecla($event)' }
 })
 export class PaginaProjeto {
-  protected licoes = inject(LicoesService);
-  private progresso = inject(ProgressoService);
-  private router = inject(Router);
+  protected readonly licoes = inject(LicoesService);
+  private readonly progresso = inject(ProgressoService);
+  private readonly router = inject(Router);
 
   id = input.required<string>();
-  stackId = input('', { alias: 'stack' });
-  numero = input('', { alias: 'etapa' });
+  stackId = input('');
+  numero = input('');
 
   protected projeto = computed(() => this.licoes.projetos()?.find(p => p.id === this.id()));
   private t = computed(() => Math.max(0, this.projeto()?.stacks.findIndex(s => s.id === this.stackId()) ?? 0));

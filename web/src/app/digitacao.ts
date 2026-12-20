@@ -14,18 +14,18 @@ export class Digitacao {
   concluido = output<void>();
   cursor = output<string>();
 
-  private host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private progresso = inject(ProgressoService);
-  private entrada = viewChild<ElementRef<HTMLTextAreaElement>>('entrada');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly progresso = inject(ProgressoService);
+  private readonly entrada = viewChild<ElementRef<HTMLTextAreaElement>>('entrada');
   readonly digitado = signal('');
   protected caret = signal(0);
 
   protected texto = computed(() => {
     const v = this.digitado(), alvo = this.codigo().split('\n'), linhas = v.split('\n');
     const k = linhas.length - 1, atual = linhas[k], T = alvo[k] ?? '';
-    const resto = T.startsWith(atual) ? T.slice(atual.length)
-      : T.trimStart().startsWith(atual.trimStart()) ? T.trimStart().slice(atual.trimStart().length)
-      : T.slice(atual.length);
+    // linha com recuo diferente do alvo: completa a partir do texto sem recuo
+    const semRecuo = !T.startsWith(atual) && T.trimStart().startsWith(atual.trimStart());
+    const resto = semRecuo ? T.trimStart().slice(atual.trimStart().length) : T.slice(atual.length);
     return v + resto + (k < alvo.length - 1 ? '\n' + alvo.slice(k + 1).join('\n') : '');
   });
   protected caracteres = computed(() => this.texto().split(''));
@@ -76,12 +76,14 @@ export class Digitacao {
   }
 
   exibir(c: string, i: number): string {
-    return c === '\n' ? (i < this.digitado().length ? ' \n' : '↵\n') : c;
+    if (c !== '\n') return c;
+    return i < this.digitado().length ? ' \n' : '↵\n';
   }
 
   classe(i: number): string {
     const guia = this.guias().has(i) ? ' g' : '';
-    return (i === this.caret() ? 'cur' : i < this.digitado().length ? 't' : '') + guia;
+    if (i === this.caret()) return 'cur' + guia;
+    return (i < this.digitado().length ? 't' : '') + guia;
   }
 
   tecla(e: KeyboardEvent): void {

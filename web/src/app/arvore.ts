@@ -56,8 +56,8 @@ import { Linha, montarArquivos } from './arquivos';
   `
 })
 export class Arvore {
-  licoes = inject(LicoesService);
-  progresso = inject(ProgressoService);
+  readonly licoes = inject(LicoesService);
+  readonly progresso = inject(ProgressoService);
   private router = inject(Router);
   url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
 

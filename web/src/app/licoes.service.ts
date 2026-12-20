@@ -6,8 +6,8 @@ import { ProgressoService } from './progresso.service';
 
 @Injectable({ providedIn: 'root' })
 export class LicoesService {
-  private http = inject(HttpClient);
-  private progresso = inject(ProgressoService);
+  private readonly http = inject(HttpClient);
+  private readonly progresso = inject(ProgressoService);
 
   erro = signal(false);
   projetos = signal<Projeto[] | undefined>(undefined);
@@ -17,9 +17,9 @@ export class LicoesService {
   }
 
   // o servidor valida o .zip e responde com a lista atualizada, ou 400 com o motivo em texto
-  importar(zip: File) {
+  importar(arquivo: File) {
     return this.http
-      .post<Projeto[]>('/api/projects', zip, { headers: { 'Content-Type': 'application/zip' } })
+      .post<Projeto[]>('/api/projects', arquivo, { headers: { 'Content-Type': 'application/octet-stream' } })
       .pipe(tap(ps => this.receber(ps)));
   }
 

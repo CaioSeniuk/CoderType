@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
-import { parse } from 'yaml';
-import { criarZip, lerZip } from './download';
+import { parse, stringify } from 'yaml';
+import { criarZip, Entrada, lerZip } from './download';
 
 export const nomeDaPasta = (nome: string) =>
   nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -76,7 +76,7 @@ export function carregar(pasta: string) {
             'caminho de arquivo inválido: ' + JSON.stringify(caminho));
           const arquivo = join(pastaEtapa, 'files', caminho + SUFIXO);
           exigir(existsSync(arquivo), ondeEtapa, 'falta o arquivo files/' + caminho + SUFIXO);
-          return { path: caminho, code: readFileSync(arquivo, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '') };
+          return { path: caminho, code: readFileSync(arquivo, 'utf8').replaceAll('\r\n', '\n').replace(/\n$/, '') };
         });
         exigir(new Set(e.files).size === e.files.length, ondeEtapa, 'há arquivos repetidos em files');
         const solto = listar(join(pastaEtapa, 'files')).find(c => !c.endsWith(SUFIXO) || !e.files.includes(c.slice(0, -SUFIXO.length)));
@@ -103,10 +103,53 @@ export const projects = carregar(PASTA);
 export const templateZip = () =>
   criarZip(listar(join(PASTA, '_template')).map(path => ({ path, conteudo: readFileSync(join(PASTA, '_template', path), 'utf8') })));
 
+// Projeto num YAML só: vira as mesmas entradas que o zip teria, e o importar valida igual.
+export function entradasDoYaml(conteudo: string): Entrada[] {
+  let y: any;
+  try {
+    y = parse(conteudo);
+  } catch (e) {
+    throw new Error('yaml: YAML inválido (' + (e as Error).message.split('\n')[0] + ')');
+  }
+  exigir(y && typeof y === 'object' && texto(y.name), 'yaml', 'precisa de id, name e trilhas');
+  exigir(Array.isArray(y.trilhas) && y.trilhas.length, 'yaml', 'trilhas precisa ser uma lista com ao menos uma trilha');
+  const n = (i: number) => String(i + 1).padStart(3, '0'); // as pastas são ordenadas pelo nome
+  const arquivos = (mapa: unknown, pasta: string, onde: string): Entrada[] => {
+    exigir(mapa === undefined || (mapa && typeof mapa === 'object' && !Array.isArray(mapa)), onde, 'use caminho: conteúdo (um mapa)');
+    return Object.entries(mapa ?? {}).map(([caminho, codigo]) => {
+      exigir(typeof codigo === 'string', onde, 'o conteúdo de ' + caminho + ' precisa ser texto (use |)');
+      exigir(!caminho.startsWith('/') && !caminho.includes('\\') && !caminho.split('/').includes('..'), onde, 'caminho inválido "' + caminho + '"');
+      return { path: pasta + caminho + SUFIXO, conteudo: codigo };
+    });
+  };
+  const { trilhas, base, ...desafio } = y;
+  const raiz = nomeDaPasta(y.name) + '/';
+  return [
+    { path: 'desafio.yml', conteudo: stringify(desafio) },
+    ...arquivos(base, 'base/', 'yaml/base'),
+    ...trilhas.flatMap((t: any, i: number) => {
+      const onde = 'yaml/trilhas[' + i + ']';
+      exigir(Array.isArray(t?.etapas), onde, 'etapas precisa ser uma lista');
+      const { etapas, ...trilha } = t;
+      const pt = raiz + n(i) + '/';
+      return [
+        { path: pt + 'trilha.yml', conteudo: stringify(trilha) },
+        ...etapas.flatMap((e: any, j: number) => {
+          const ondeEtapa = onde + '.etapas[' + j + ']';
+          const pe = pt + n(j) + '/';
+          const files = arquivos(e?.files, pe + 'files/', ondeEtapa);
+          return [{ path: pe + 'etapa.yml', conteudo: stringify({ ...e, files: Object.keys(e?.files ?? {}) }) }, ...files];
+        })
+      ];
+    })
+  ];
+}
+
 // Valida o zip numa pasta temporária (mesmas regras do carregar) e só então move para projects/<id>.
-export function importar(zip: Buffer, pasta = PASTA, lista: any[] = projects) {
-  // o Finder acrescenta __MACOSX/ e .DS_Store ao zip; sem tirar, a pasta do projeto não é mais a única raiz
-  let entradas = lerZip(zip).filter(e => !/(^|\/)(__MACOSX\/|\.DS_Store$)/.test(e.path));
+export function importar(arquivo: Buffer, pasta = PASTA, lista: any[] = projects) {
+  // zip começa com "PK"; qualquer outra coisa é tratada como o projeto num YAML só
+  const ehZip = arquivo.subarray(0, 2).toString() === 'PK';
+  let entradas = ehZip ? lerZip(arquivo) : entradasDoYaml(arquivo.toString('utf8')); // lerZip já tira o lixo do Finder
   // zip feito no Finder/Explorer traz a pasta do projeto como raiz
   if (!entradas.some(e => e.path === 'desafio.yml') && entradas.length) {
     const raiz = entradas[0].path.split('/')[0] + '/';
@@ -128,6 +171,11 @@ export function importar(zip: Buffer, pasta = PASTA, lista: any[] = projects) {
     renameSync(join(tmp, 'zip'), dir);
     lista.push(p);
     return p;
+  } catch (e) {
+    // YAML: troca a pasta gerada (zip/<desafio>/001/002) pela posição no arquivo (yaml/trilhas[0].etapas[1])
+    if (!ehZip && e instanceof Error) e.message = e.message.replace(/^zip\/[^/]+\/(\d{3})(?:\/(\d{3}))?/,
+      (_, t, s) => 'yaml/trilhas[' + (t - 1) + ']' + (s ? '.etapas[' + (s - 1) + ']' : ''));
+    throw e;
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

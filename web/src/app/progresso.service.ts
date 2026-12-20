@@ -20,8 +20,8 @@ function gravar(nome: string, valor: unknown): void {
 
 @Injectable({ providedIn: 'root' })
 export class ProgressoService {
-  private feitas = signal<Record<string, unknown>>(lerObjeto('done'));
-  private ultimas = signal<Record<string, string>>(lerObjeto('ultima'));
+  private readonly feitas = signal<Record<string, unknown>>(lerObjeto('done'));
+  private readonly ultimas = signal<Record<string, string>>(lerObjeto('ultima'));
   private comRascunho = signal<Set<string>>(this.lerChavesDeRascunho());
 
   concluida(projeto: string, stack: string, titulo: string): boolean {

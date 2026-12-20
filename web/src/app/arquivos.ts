@@ -33,7 +33,9 @@ export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linh
       if (!no.filhos.has(parte)) no.filhos.set(parte, { filhos: new Map() });
       no = no.filhos.get(parte)!;
     }
-    no.arquivo = { link: dono.link, estado: !ate.length ? 'futuro' : dono.pos === atual ? 'atual' : 'feito' };
+    let estado: 'futuro' | 'atual' | 'feito' = dono.pos === atual ? 'atual' : 'feito';
+    if (!ate.length) estado = 'futuro';
+    no.arquivo = { link: dono.link, estado };
   }
 
   const linhas: Linha[] = [];
