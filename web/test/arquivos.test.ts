@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { montarArquivos } from '../src/app/arquivos.ts';
+import { montarArquivos } from '../src/app/file-tree/arquivos.ts';
 
 const st = (id: string, ...passos: string[][]) => ({ id, name: id, area: 'A', steps: passos.map((fs, i) => ({ title: id + i, why: '', explain: '', checkpoint: '', syntax: [], files: fs.map(path => ({ path, code: '' })) })) });
 const proj: any = {

@@ -1,6 +1,6 @@
-import type { Projeto } from './modelos';
+import type { Project } from '../core/models';
 
-export interface Linha {
+export interface TreeRow {
   caminho: string;
   nome: string;
   nivel: number;
@@ -12,7 +12,7 @@ export interface Linha {
 
 const ehArquivo = (c: string) => /^[\w.-]+(\/[\w.-]+)+$/.test(c);
 
-export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linha[] {
+export function montarArquivos(p: Project, stackId: string, etapa: number): TreeRow[] {
   const pos = (e: number, t: number) => e * p.stacks.length + t;
   const atual = pos(etapa - 1, p.stacks.findIndex(s => s.id === stackId));
   const donos = new Map<string, { pos: number; link: (string | number)[] }[]>();
@@ -22,7 +22,7 @@ export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linh
     donos.get(f.path)!.push({ pos: pos(i, t), link: ['/projeto', p.id, st.id, i + 1] });
   })));
 
-  interface No { filhos: Map<string, No>; arquivo?: Pick<Linha, 'estado' | 'link'> }
+  interface No { filhos: Map<string, No>; arquivo?: Pick<TreeRow, 'estado' | 'link'> }
   const raiz: No = { filhos: new Map() };
   for (const [caminho, lista] of donos) {
     lista.sort((a, b) => a.pos - b.pos);
@@ -38,7 +38,7 @@ export function montarArquivos(p: Projeto, stackId: string, etapa: number): Linh
     no.arquivo = { link: dono.link, estado };
   }
 
-  const linhas: Linha[] = [];
+  const linhas: TreeRow[] = [];
   const andar = (no: No, caminho: string, nivel: number): boolean => {
     const nomes = [...no.filhos.keys()].sort((a, b) =>
       Number(no.filhos.get(b)!.filhos.size > 0) - Number(no.filhos.get(a)!.filhos.size > 0) || a.localeCompare(b));

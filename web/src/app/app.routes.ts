@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { Home } from './home';
-import { PaginaProjeto } from './projeto';
+import { Home } from './home/home';
+import { ProjectPage } from './project/project-page';
 
 export const routes: Routes = [
   { path: '', component: Home },
-  { path: 'projeto/:id', component: PaginaProjeto },
-  { path: 'projeto/:id/:stackId/:numero', component: PaginaProjeto }, // nomes = inputs do componente
+  { path: 'projeto/:id', component: ProjectPage },
+  { path: 'projeto/:id/:stackId/:numero', component: ProjectPage }, // nomes = inputs do componente
   { path: '**', redirectTo: '' }
 ];

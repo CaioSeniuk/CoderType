@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Projeto, Stack } from './modelos';
+import { Project, Stack } from './models';
 
 const chave = (projeto: string, stack: string, titulo: string) => [projeto, stack, titulo].join('|');
 
@@ -19,7 +19,7 @@ function gravar(nome: string, valor: unknown): void {
 }
 
 @Injectable({ providedIn: 'root' })
-export class ProgressoService {
+export class ProgressService {
   private readonly feitas = signal<Record<string, unknown>>(lerObjeto('done'));
   private readonly ultimas = signal<Record<string, string>>(lerObjeto('ultima'));
   private comRascunho = signal<Set<string>>(this.lerChavesDeRascunho());
@@ -37,7 +37,7 @@ export class ProgressoService {
     return stack.steps.filter(e => this.concluida(projeto, stack.id, e.title)).length;
   }
 
-  migrar(p: Projeto): void {
+  migrar(p: Project): void {
     const m = { ...this.feitas() };
     let mudou = false;
     for (const st of p.stacks) {
@@ -55,13 +55,13 @@ export class ProgressoService {
     }
   }
 
-  ondeParou(p: Projeto): { stack: Stack; etapa: number } | null {
+  ondeParou(p: Project): { stack: Stack; etapa: number } | null {
     const [id, n] = (this.ultimas()[p.id] ?? '').split('/');
     const stack = p.stacks.find(s => s.id === id);
     return stack && +n >= 1 && +n <= stack.steps.length ? { stack, etapa: +n } : null;
   }
 
-  retomar(p: Projeto): (string | number)[] {
+  retomar(p: Project): (string | number)[] {
     const o = this.ondeParou(p);
     return ['/projeto', p.id, o?.stack.id ?? p.stacks[0].id, o?.etapa ?? 1];
   }

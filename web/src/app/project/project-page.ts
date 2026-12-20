@@ -1,20 +1,20 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { comparar } from './comparar';
-import { Digitacao } from './digitacao';
-import { Arquivo, Etapa } from './modelos';
-import { LicoesService } from './licoes.service';
-import { ProgressoService } from './progresso.service';
+import { TypingEditor } from './typing-editor';
+import { SourceFile, Step } from '../core/models';
+import { LessonsService } from '../core/lessons.service';
+import { ProgressService } from '../core/progress.service';
 
 @Component({
-  selector: 'app-pagina-projeto',
-  imports: [Digitacao, RouterLink],
-  templateUrl: './projeto.html',
+  selector: 'app-project-page',
+  imports: [TypingEditor, RouterLink],
+  templateUrl: './project-page.html',
   host: { '(document:keydown)': 'tecla($event)' }
 })
-export class PaginaProjeto {
-  protected readonly licoes = inject(LicoesService);
-  private readonly progresso = inject(ProgressoService);
+export class ProjectPage {
+  protected readonly licoes = inject(LessonsService);
+  private readonly progresso = inject(ProgressService);
   private readonly router = inject(Router);
 
   id = input.required<string>();
@@ -28,7 +28,7 @@ export class PaginaProjeto {
   protected etapa = computed(() => this.stack()?.steps[this.s()]);
   protected f = signal(0);
   protected arquivo = computed(() => this.etapa()?.files[this.f()]);
-  private chaveDe = (a: Arquivo) => this.progresso.chaveRascunho(this.id(), this.stack()?.id ?? '', this.etapa()?.title ?? '', a.path);
+  private chaveDe = (a: SourceFile) => this.progresso.chaveRascunho(this.id(), this.stack()?.id ?? '', this.etapa()?.title ?? '', a.path);
   protected chave = computed(() => { const a = this.arquivo(); return a ? this.chaveDe(a) : ''; });
 
   protected mensagem = signal('');
@@ -39,7 +39,7 @@ export class PaginaProjeto {
   protected largura = signal(Math.round(innerWidth * 0.28));
   private arrasto: { x: number; largura: number } | null = null;
 
-  private digitacao = viewChild(Digitacao);
+  private digitacao = viewChild(TypingEditor);
 
   private feitos = signal<number[]>([]);
   private verificar = signal(false);
@@ -157,7 +157,7 @@ export class PaginaProjeto {
     this.router.navigate(link);
   }
 
-  private recomecar(e?: Etapa): void {
+  private recomecar(e?: Step): void {
     this.f.set(0);
     this.feitos.set(e?.files.flatMap((a, i) => (this.progresso.rascunho(this.chaveDe(a)).trimEnd() === a.code.trimEnd() ? [i] : [])) ?? []);
     this.verificar.set(false);

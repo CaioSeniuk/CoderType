@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { comparar } from '../src/app/comparar.ts';
+import { comparar } from '../src/app/project/comparar.ts';
 
 const alvo = 'class A\n{\n    int x;\n}';
 

@@ -1,6 +1,6 @@
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
-export interface Entrada {
+export interface ZipEntry {
   path: string;
   conteudo: string;
 }
@@ -15,14 +15,14 @@ function pularOuRecusar(nome: string): boolean {
   return nome.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$)/.test(nome);
 }
 
-export function lerZip(zip: Buffer): Entrada[] {
+export function lerZip(zip: Buffer): ZipEntry[] {
   try {
     const fim = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
     if (fim < 0) throw new Error('zip: o arquivo não é um .zip válido');
     const total = zip.readUInt16LE(fim + 10);
     if (total > MAX_ENTRADAS) throw new Error('zip: arquivos demais (máximo ' + MAX_ENTRADAS + ')');
     let c = zip.readUInt32LE(fim + 16);
-    const saida: Entrada[] = [];
+    const saida: ZipEntry[] = [];
     let restante = MAX_TOTAL;
     for (let i = 0; i < total; i++) {
       if (zip.readUInt32LE(c) !== 0x02014b50) throw new Error('zip: diretório corrompido');
@@ -46,7 +46,7 @@ export function lerZip(zip: Buffer): Entrada[] {
   }
 }
 
-export function arquivosDoProjeto(p: any): Entrada[] {
+export function arquivosDoProjeto(p: any): ZipEntry[] {
   const arquivos = new Map<string, string>();
   for (const f of p.base ?? []) arquivos.set(f.path, f.code);
   const maior = Math.max(...p.stacks.map((s: any) => s.steps.length));
@@ -68,7 +68,7 @@ const registro = (tam: number, campos: Campo[]) => {
   return b;
 };
 
-export function criarZip(entradas: Entrada[]): Buffer {
+export function criarZip(entradas: ZipEntry[]): Buffer {
   const hora = 0, data = 0x21; // 1980-01-01: data fixa, o zip é igual a cada download
   const locais: Buffer[] = [];
   const centrais: Buffer[] = [];

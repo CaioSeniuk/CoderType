@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
-import { criarZip, Entrada, lerZip } from './download';
+import { criarZip, ZipEntry, lerZip } from './download';
 
 export const nomeDaPasta = (nome: string) =>
   nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -104,7 +104,7 @@ export const templateZip = () =>
   criarZip(listar(join(PASTA, '_template')).map(path => ({ path, conteudo: readFileSync(join(PASTA, '_template', path), 'utf8') })));
 
 // Projeto num YAML só: vira as mesmas entradas que o zip teria, e o importar valida igual.
-export function entradasDoYaml(conteudo: string): Entrada[] {
+export function entradasDoYaml(conteudo: string): ZipEntry[] {
   let y: any;
   try {
     y = parse(conteudo);
@@ -114,7 +114,7 @@ export function entradasDoYaml(conteudo: string): Entrada[] {
   exigir(y && typeof y === 'object' && texto(y.name), 'yaml', 'precisa de id, name e trilhas');
   exigir(Array.isArray(y.trilhas) && y.trilhas.length, 'yaml', 'trilhas precisa ser uma lista com ao menos uma trilha');
   const n = (i: number) => String(i + 1).padStart(3, '0'); // as pastas são ordenadas pelo nome
-  const arquivos = (mapa: unknown, pasta: string, onde: string): Entrada[] => {
+  const arquivos = (mapa: unknown, pasta: string, onde: string): ZipEntry[] => {
     exigir(mapa === undefined || (mapa && typeof mapa === 'object' && !Array.isArray(mapa)), onde, 'use caminho: conteúdo (um mapa)');
     return Object.entries(mapa ?? {}).map(([caminho, codigo]) => {
       exigir(typeof codigo === 'string', onde, 'o conteúdo de ' + caminho + ' precisa ser texto (use |)');

@@ -4,7 +4,7 @@ const { mkdirSync, mkdtempSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
 const { stringify } = require('yaml');
-const { carregar, nomeDaPasta, importar, templateZip } = require('../dist/projetos');
+const { carregar, nomeDaPasta, importar, templateZip } = require('../dist/projects');
 const { criarZip, lerZip } = require('../dist/download');
 
 const etapa = n => ({ title: 'Etapa ' + n, why: 'w', explain: 'e', checkpoint: 'c', syntax: [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' })), files: { 'api/A.cs': 'linha 1\nlinha 2\n' } });

@@ -82,7 +82,7 @@
       </div>
       <div class="editor" [class.sem-guia]="!guia()">
         @if (arquivo(); as a) {
-          <app-digitacao [codigo]="a.code" [chave]="chave()" (concluido)="aoConcluirArquivo()" (cursor)="pos.set($event)" />
+          <app-typing-editor [codigo]="a.code" [chave]="chave()" (concluido)="aoConcluirArquivo()" (cursor)="pos.set($event)" />
         }
       </div>
     </div>

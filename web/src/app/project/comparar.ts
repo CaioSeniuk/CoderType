@@ -1,4 +1,4 @@
-export interface Erro {
+export interface TypingError {
   linha: number;
   esperado?: string;
   digitou?: string;
@@ -23,9 +23,9 @@ function dica(x: string | undefined, y: string | undefined): string {
   return `Diferente a partir da coluna ${c + 1}: esperado "${y[c]}", você digitou "${x[c]}".`;
 }
 
-export function comparar(digitado: string, alvo: string): Erro[] {
+export function comparar(digitado: string, alvo: string): TypingError[] {
   const a = digitado.trimEnd().split('\n'), b = alvo.trimEnd().split('\n');
-  const erros: Erro[] = [];
+  const erros: TypingError[] = [];
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = i < a.length && digitado.trim() !== '' ? a[i] : undefined;
     const y = b[i];

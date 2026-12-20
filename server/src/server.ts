@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
-import { importar, projects, templateZip } from './projetos';
+import { importar, projects, templateZip } from './projects';
 import { arquivosDoProjeto, criarZip } from './download';
 
 const pasta = join(__dirname, '..', 'public');

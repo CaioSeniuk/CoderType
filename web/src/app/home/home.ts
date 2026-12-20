@@ -1,8 +1,8 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LicoesService } from './licoes.service';
+import { LessonsService } from '../core/lessons.service';
 import { fundo3d } from './fundo3d';
-import { ProgressoService } from './progresso.service';
+import { ProgressService } from '../core/progress.service';
 
 @Component({
   selector: 'app-home',
@@ -52,8 +52,8 @@ import { ProgressoService } from './progresso.service';
   `
 })
 export class Home {
-  licoes = inject(LicoesService);
-  progresso = inject(ProgressoService);
+  licoes = inject(LessonsService);
+  progresso = inject(ProgressService);
   mensagem = signal('');
   fundo = viewChild.required<ElementRef<HTMLCanvasElement>>('fundo');
   protected texto = signal('');

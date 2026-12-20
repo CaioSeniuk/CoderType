@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsc && node --test test/projetos.test.js test/download.test.js test/servidor.test.js",
+    "test": "tsc && node --test test/projects.test.js test/download.test.js test/server.test.js",
     "test:dotnet": "tsc && node --test test/dotnet.test.js"
   },
   "devDependencies": {

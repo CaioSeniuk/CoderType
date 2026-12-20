@@ -2,13 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { LicoesService } from './licoes.service';
-import { ProgressoService } from './progresso.service';
-import { Projeto, Stack } from './modelos';
-import { Linha, montarArquivos } from './arquivos';
+import { LessonsService } from '../core/lessons.service';
+import { ProgressService } from '../core/progress.service';
+import { Project, Stack } from '../core/models';
+import { TreeRow, montarArquivos } from './arquivos';
 
 @Component({
-  selector: 'app-arvore',
+  selector: 'app-file-tree',
   imports: [RouterLink, RouterLinkActive],
   template: `
     <nav class="arvore" aria-label="Projeto e etapas">
@@ -55,9 +55,9 @@ import { Linha, montarArquivos } from './arquivos';
     </nav>
   `
 })
-export class Arvore {
-  readonly licoes = inject(LicoesService);
-  readonly progresso = inject(ProgressoService);
+export class FileTree {
+  readonly licoes = inject(LessonsService);
+  readonly progresso = inject(ProgressService);
   private router = inject(Router);
   url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
 
@@ -71,17 +71,17 @@ export class Arvore {
   });
 
   private invertidas = signal({ url: '', set: new Set<string>() });
-  aberta(l: Linha): boolean {
+  aberta(l: TreeRow): boolean {
     const i = this.invertidas();
     return l.temAtual !== (i.url === this.url() && i.set.has(l.caminho));
   }
-  alternar(l: Linha): void {
+  alternar(l: TreeRow): void {
     const i = this.invertidas(), set = new Set(i.url === this.url() ? i.set : []);
     if (!set.delete(l.caminho)) set.add(l.caminho);
     this.invertidas.set({ url: this.url(), set });
   }
   visiveis = computed(() => {
-    const out: Linha[] = [];
+    const out: TreeRow[] = [];
     let corte = -1;
     for (const l of this.arquivos()) {
       if (corte >= 0 && l.nivel > corte) continue;
@@ -95,7 +95,7 @@ export class Arvore {
   rotulo: Record<string, string> = { cs: 'C#', ts: 'TS', html: '<>', css: '#', json: '{}', csproj: '▣' };
   extensao = (nome: string) => nome.split('.').pop() ?? '';
 
-  areas(p: Projeto) {
+  areas(p: Project) {
     const grupos: { nome: string; stacks: Stack[] }[] = [];
     for (const s of p.stacks) {
       const ultimo = grupos.at(-1);

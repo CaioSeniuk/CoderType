@@ -1,31 +1,31 @@
-export interface Arquivo {
+export interface SourceFile {
   path: string;
   code: string;
 }
 
-export interface Sintaxe {
+export interface SyntaxItem {
   term: string;
   text: string;
 }
 
-export interface Etapa {
+export interface Step {
   title: string;
   why: string;
   explain: string;
   run?: string;
   checkpoint: string;
-  syntax: Sintaxe[];
-  files: Arquivo[];
+  syntax: SyntaxItem[];
+  files: SourceFile[];
 }
 
 export interface Stack {
   id: string;
   area: string;
   name: string;
-  steps: Etapa[];
+  steps: Step[];
 }
 
-export interface Projeto {
+export interface Project {
   id: string;
   name: string;
   description: string;

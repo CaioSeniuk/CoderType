@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { Arvore } from './arvore';
+import { FileTree } from './file-tree/file-tree';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Arvore],
+  imports: [RouterOutlet, RouterLink, FileTree],
   template: `
-    <div class="zed">
+    <div class="layout">
       @if (!naHome()) {
       <header class="titulo">
         <span class="semaforo">
@@ -22,7 +22,7 @@ import { Arvore } from './arvore';
       }
       <div class="corpo">
         <main><router-outlet /></main>
-        @if (arvore() && !naHome()) { <app-arvore /> }
+        @if (arvore() && !naHome()) { <app-file-tree /> }
       </div>
     </div>
   `

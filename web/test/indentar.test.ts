@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { aoFechar, aoQuebrar } from '../src/app/indentar.ts';
+import { aoFechar, aoQuebrar } from '../src/app/project/indentar.ts';
 
 test('Enter mantém o recuo da linha atual', () => {
   assert.equal(aoQuebrar('class A'), '\n');

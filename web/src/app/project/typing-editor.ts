@@ -1,21 +1,21 @@
 import { Component, ElementRef, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
 import { aoFechar, aoQuebrar } from './indentar';
-import { ProgressoService } from './progresso.service';
+import { ProgressService } from '../core/progress.service';
 
 @Component({
-  selector: 'app-digitacao',
+  selector: 'app-typing-editor',
   template: `<div class="editor-codigo" [style.--l]="linha()" (click)="clicar($event)"><div class="linha-atual"></div><div class="gutter" aria-hidden="true">@for (n of numeros(); track n) {<span [class.atual]="n - 1 === linha()">{{ n }}</span>}</div><pre class="codigo">@for (c of caracteres(); track $index) {<span [class]="classe($index)" [attr.data-i]="$index">{{ exibir(c, $index) }}</span>}@if (caret() >= texto().length) {<span class="cur"> </span>}</pre></div>
     <textarea #entrada aria-label="Digite o código aqui. Esc sai do campo." spellcheck="false" autocomplete="off" autocapitalize="off"
       (input)="atualizar()" (keydown)="tecla($event)" (keyup)="atualizar()" (paste)="$event.preventDefault()"></textarea>`
 })
-export class Digitacao {
+export class TypingEditor {
   codigo = input.required<string>();
   chave = input.required<string>();
   concluido = output<void>();
   cursor = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly progresso = inject(ProgressoService);
+  private readonly progresso = inject(ProgressService);
   private readonly entrada = viewChild<ElementRef<HTMLTextAreaElement>>('entrada');
   readonly digitado = signal('');
   protected caret = signal(0);

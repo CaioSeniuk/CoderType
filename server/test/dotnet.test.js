@@ -4,7 +4,7 @@ const { spawnSync } = require('node:child_process');
 const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
-const { carregar } = require('../dist/projetos');
+const { carregar } = require('../dist/projects');
 
 const dotnet = (args, cwd) => spawnSync('dotnet', args, { cwd, encoding: 'utf8' });
 const semDotnet = dotnet(['--version']).status !== 0 && 'dotnet não instalado';
