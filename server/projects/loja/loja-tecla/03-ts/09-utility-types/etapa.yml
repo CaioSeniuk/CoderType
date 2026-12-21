@@ -1,24 +1,39 @@
 title: Utility types
-why: O formulário de cadastro precisa de uma versão do Produto sem id e outra com campos opcionais.
-  Utility types criam essas variações sem duplicar a interface.
-explain: "Os utility types criam novos tipos a partir de um existente, sem repetir código: Pick
-  escolhe algumas propriedades (os campos de um cadastro), Partial deixa tudo opcional (uma
-  atualização parcial), Omit remove propriedades, Readonly trava a escrita e Record cria um objeto
-  com chaves e valores de tipos definidos. Se o Produto mudar, esses tipos mudam junto."
-checkpoint: Tipos de formulário (NovoProduto, AtualizaProduto) e os rótulos de cada situação de estoque.
+why:
+  en: The create form needs a version of Produto without an id and another with optional fields. Utility types create these variations without duplicating the interface.
+  pt-BR: O formulário de cadastro precisa de uma versão do Produto sem id e outra com campos opcionais. Utility types criam essas variações sem duplicar a interface.
+explain:
+  en: "Utility types create new types from an existing one, without repeating code: Pick chooses some properties (the fields of a form), Partial makes everything optional (a partial update), Omit removes properties, Readonly locks writing and Record creates an object with keys and values of defined types. If Produto changes, these types change with it."
+  pt-BR: "Os utility types criam novos tipos a partir de um existente, sem repetir código: Pick escolhe algumas propriedades (os campos de um cadastro), Partial deixa tudo opcional (uma atualização parcial), Omit remove propriedades, Readonly trava a escrita e Record cria um objeto com chaves e valores de tipos definidos. Se o Produto mudar, esses tipos mudam junto."
+checkpoint:
+  en: Form types (NovoProduto, AtualizaProduto) and the labels of each stock status.
+  pt-BR: Tipos de formulário (NovoProduto, AtualizaProduto) e os rótulos de cada situação de estoque.
 syntax:
   - term: Pick<Produto, "nome" | "preco">
-    text: Cria um tipo só com as propriedades escolhidas.
+    text:
+      en: Creates a type with only the chosen properties.
+      pt-BR: Cria um tipo só com as propriedades escolhidas.
   - term: Partial<NovoProduto>
-    text: Torna todas as propriedades opcionais. Serve para atualizações parciais.
+    text:
+      en: Makes every property optional. Useful for partial updates.
+      pt-BR: Torna todas as propriedades opcionais. Serve para atualizações parciais.
   - term: Omit<Produto, "criadoEm">
-    text: Cria um tipo igual ao original, sem as propriedades listadas.
+    text:
+      en: Creates a type like the original, without the listed properties.
+      pt-BR: Cria um tipo igual ao original, sem as propriedades listadas.
   - term: Readonly<Produto>
-    text: Torna todas as propriedades somente leitura.
+    text:
+      en: Makes every property read-only.
+      pt-BR: Torna todas as propriedades somente leitura.
   - term: Record<Situacao, string>
-    text: Objeto cujas chaves são cada valor de Situacao e cujos valores são texto. Faltar uma chave é
-      erro.
-  - term: Tipos derivados
-    text: Se o Produto mudar, esses tipos mudam junto, sem repetir código.
+    text:
+      en: An object whose keys are each value of Situacao and whose values are text. A missing key is an error.
+      pt-BR: Objeto cujas chaves são cada valor de Situacao e cujos valores são texto. Faltar uma chave é erro.
+  - term:
+      en: Derived types
+      pt-BR: Tipos derivados
+    text:
+      en: If Produto changes, these types change with it, without repeating code.
+      pt-BR: Se o Produto mudar, esses tipos mudam junto, sem repetir código.
 files:
   - web/src/app/core/formularios.ts

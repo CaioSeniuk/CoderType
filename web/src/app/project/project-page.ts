@@ -1,10 +1,11 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { comparar } from './comparar';
+import { comparar, TypingError } from './comparar';
 import { TypingEditor } from './typing-editor';
 import { SourceFile, Step } from '../core/models';
 import { LessonsService } from '../core/lessons.service';
 import { ProgressService } from '../core/progress.service';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-project-page',
@@ -15,6 +16,7 @@ import { ProgressService } from '../core/progress.service';
 export class ProjectPage {
   protected readonly licoes = inject(LessonsService);
   private readonly progresso = inject(ProgressService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   id = input.required<string>();
@@ -45,7 +47,7 @@ export class ProjectPage {
   private verificar = signal(false);
   private diferencas = computed(() => {
     const d = this.digitacao(), a = this.arquivo();
-    return d && a ? comparar(d.digitado(), a.code) : [{ linha: 0, dica: '' }];
+    return d && a ? comparar(d.digitado(), a.code) : [{ linha: 0, dica: 'diff.missingLine' } as TypingError];
   });
   protected erros = computed(() => (this.verificar() ? this.diferencas().filter(x => x.linha) : []));
   protected faltam = computed(() => {
@@ -139,18 +141,18 @@ export class ProjectPage {
   protected aoConcluirArquivo(): void {
     if (!this.feitos().includes(this.f())) this.feitos.update(l => [...l, this.f()]);
     if (this.feitos().length < this.etapa()!.files.length) {
-      this.mensagem.set('Arquivo concluído.');
+      this.mensagem.set(this.i18n.t('project.fileDone'));
       return;
     }
     this.progresso.concluir(this.id(), this.stack()!.id, this.etapa()!.title);
     this.etapa()!.files.forEach(f => this.progresso.guardar(this.chaveDe(f), ''));
-    this.mensagem.set('Etapa concluída!');
+    this.mensagem.set(this.i18n.t('project.stepDone'));
   }
 
   protected proxima(link: unknown[]): void {
     this.verificar.set(true);
     if (this.mostrarErros()) {
-      this.mensagem.set('Há erros no código: veja a aba Erros.');
+      this.mensagem.set(this.i18n.t('project.hasErrors'));
       this.abrir('erros');
       return;
     }

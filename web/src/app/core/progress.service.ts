@@ -1,7 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { Project, Stack } from './models';
+import { Localized, titleKey } from './i18n';
 
-const chave = (projeto: string, stack: string, titulo: string) => [projeto, stack, titulo].join('|');
+const chave = (projeto: string, stack: string, titulo: Localized) => [projeto, stack, titleKey(titulo)].join('|');
 
 function lerObjeto(nome: string): Record<string, string> {
   try {
@@ -24,11 +25,11 @@ export class ProgressService {
   private readonly ultimas = signal<Record<string, string>>(lerObjeto('ultima'));
   private comRascunho = signal<Set<string>>(this.lerChavesDeRascunho());
 
-  concluida(projeto: string, stack: string, titulo: string): boolean {
+  concluida(projeto: string, stack: string, titulo: Localized): boolean {
     return !!this.feitas()[chave(projeto, stack, titulo)];
   }
 
-  concluir(projeto: string, stack: string, titulo: string): void {
+  concluir(projeto: string, stack: string, titulo: Localized): void {
     this.feitas.update(m => ({ ...m, [chave(projeto, stack, titulo)]: true }));
     gravar('done', this.feitas());
   }
@@ -71,8 +72,8 @@ export class ProgressService {
     gravar('ultima', this.ultimas());
   }
 
-  chaveRascunho(projeto: string, stack: string, titulo: string, caminho: string): string {
-    return [projeto, stack, titulo, caminho].join('|');
+  chaveRascunho(projeto: string, stack: string, titulo: Localized, caminho: string): string {
+    return [projeto, stack, titleKey(titulo), caminho].join('|');
   }
 
   rascunho(arquivo: string): string {
@@ -98,7 +99,7 @@ export class ProgressService {
     }
   }
 
-  temRascunho(projeto: string, stack: string, titulo: string): boolean {
+  temRascunho(projeto: string, stack: string, titulo: Localized): boolean {
     const prefixo = this.chaveRascunho(projeto, stack, titulo, '');
     for (const k of this.comRascunho()) if (k.startsWith(prefixo)) return true;
     return false;

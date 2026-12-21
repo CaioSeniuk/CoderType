@@ -1,21 +1,35 @@
-title: Registrando o contexto
-why: Registrar o contexto no app diz onde o banco fica (loja.db) e permite que qualquer parte da API
-  o receba pronto para usar.
-explain: "No Program.cs, AddDbContext registra o contexto na injeção de dependência, para que ele
-  chegue pelo construtor de quem precisar. UseSqlite escolhe o provedor e o arquivo do banco; trocar
-  de banco é trocar essa linha. Este é um Program.cs provisório: a etapa 10 de .NET o substitui pela
-  versão completa."
-checkpoint: O app sobe sabendo onde fica o banco (loja.db, um arquivo SQLite).
+title:
+  en: Registering the context
+  pt-BR: Registrando o contexto
+why:
+  en: Registering the context in the app tells it where the database lives (loja.db) and lets any part of the API receive it ready to use.
+  pt-BR: Registrar o contexto no app diz onde o banco fica (loja.db) e permite que qualquer parte da API o receba pronto para usar.
+explain:
+  en: "In Program.cs, AddDbContext registers the context in dependency injection, so it arrives through the constructor of whoever needs it. UseSqlite picks the provider and the database file; switching databases means switching that line. This is a temporary Program.cs: step 10 of .NET replaces it with the complete version."
+  pt-BR: "No Program.cs, AddDbContext registra o contexto na injeção de dependência, para que ele chegue pelo construtor de quem precisar. UseSqlite escolhe o provedor e o arquivo do banco; trocar de banco é trocar essa linha. Este é um Program.cs provisório: a etapa 10 de .NET o substitui pela versão completa."
+checkpoint:
+  en: The app starts knowing where the database is (loja.db, an SQLite file).
+  pt-BR: O app sobe sabendo onde fica o banco (loja.db, um arquivo SQLite).
 syntax:
   - term: AddDbContext<LojaContext>(...)
-    text: Registra o contexto na injeção de dependência, para chegar pelo construtor de quem precisar.
+    text:
+      en: Registers the context in dependency injection, so it arrives through the constructor of whoever needs it.
+      pt-BR: Registra o contexto na injeção de dependência, para chegar pelo construtor de quem precisar.
   - term: options => options.UseSqlite("...")
-    text: Lambda que escolhe o provedor SQLite. Trocar de banco é trocar essa linha.
+    text:
+      en: A lambda that picks the SQLite provider. Switching databases means switching this line.
+      pt-BR: Lambda que escolhe o provedor SQLite. Trocar de banco é trocar essa linha.
   - term: '"Data Source=loja.db"'
-    text: "String de conexão do SQLite: o banco é o arquivo loja.db."
+    text:
+      en: "SQLite connection string: the database is the loja.db file."
+      pt-BR: "String de conexão do SQLite: o banco é o arquivo loja.db."
   - term: var app = builder.Build();
-    text: Fecha o registro de serviços e cria o app.
+    text:
+      en: Closes service registration and creates the app.
+      pt-BR: Fecha o registro de serviços e cria o app.
   - term: app.Run();
-    text: Inicia o servidor.
+    text:
+      en: Starts the server.
+      pt-BR: Inicia o servidor.
 files:
   - api/Program.cs

@@ -1,23 +1,36 @@
-title: Saída de eventos com output()
-why: O cartão não deve mexer no carrinho sozinho. Com output() ele avisa a Vitrine que o cliente
-  clicou, e a Vitrine decide o que fazer.
-explain: 'O filho avisa o pai de que algo aconteceu com outputs. output<Produto>() cria um emissor
-  que carrega um produto, e emit() dispara o evento. O pai escuta com
-  (adicionar)="adicionar($event)" no template, como um evento nativo do HTML: $event é o produto
-  emitido. O botão fica desabilitado quando o produto está esgotado.'
-checkpoint: O botão "Adicionar" volta, agora dentro do cartão. Ele avisa a Vitrine, que atualiza o
-  contador do carrinho.
+title:
+  en: Events out with output()
+  pt-BR: Saída de eventos com output()
+why:
+  en: The card should not touch the cart by itself. With output() it tells the Vitrine that the customer clicked, and the Vitrine decides what to do.
+  pt-BR: O cartão não deve mexer no carrinho sozinho. Com output() ele avisa a Vitrine que o cliente clicou, e a Vitrine decide o que fazer.
+explain:
+  en: 'The child tells the parent that something happened through outputs. output<Produto>() creates an emitter that carries a product, and emit() fires the event. The parent listens with (adicionar)="adicionar($event)" in the template, like a native HTML event: $event is the emitted product. The button is disabled when the product is sold out.'
+  pt-BR: 'O filho avisa o pai de que algo aconteceu com outputs. output<Produto>() cria um emissor que carrega um produto, e emit() dispara o evento. O pai escuta com (adicionar)="adicionar($event)" no template, como um evento nativo do HTML: $event é o produto emitido. O botão fica desabilitado quando o produto está esgotado.'
+checkpoint:
+  en: The "Add" button is back, now inside the card. It tells the Vitrine, which updates the cart counter.
+  pt-BR: O botão "Adicionar" volta, agora dentro do cartão. Ele avisa a Vitrine, que atualiza o contador do carrinho.
 syntax:
   - term: output<Produto>()
-    text: Cria um emissor de eventos que carrega um Produto.
+    text:
+      en: Creates an event emitter that carries a Produto.
+      pt-BR: Cria um emissor de eventos que carrega um Produto.
   - term: adicionar.emit(produto())
-    text: Dispara o evento para o componente pai, enviando o produto.
+    text:
+      en: Fires the event to the parent component, sending the product.
+      pt-BR: Dispara o evento para o componente pai, enviando o produto.
   - term: (adicionar)="adicionar($event)"
-    text: O pai escuta o evento do filho como se fosse um evento HTML. $event é o valor emitido.
+    text:
+      en: The parent listens to the child's event as if it were an HTML event. $event is the emitted value.
+      pt-BR: O pai escuta o evento do filho como se fosse um evento HTML. $event é o valor emitido.
   - term: "[disabled]=\"situacao() === 'esgotado'\""
-    text: "Property binding em um atributo booleano: desabilita o botão quando a condição é verdadeira."
+    text:
+      en: "Property binding on a boolean attribute: disables the button when the condition is true."
+      pt-BR: "Property binding em um atributo booleano: desabilita o botão quando a condição é verdadeira."
   - term: (click)="adicionar.emit(produto())"
-    text: O clique do botão apenas repassa o aviso ao pai.
+    text:
+      en: The button click only passes the notice on to the parent.
+      pt-BR: O clique do botão apenas repassa o aviso ao pai.
 files:
   - web/src/app/cartao-produto.ts
   - web/src/app/vitrine.html

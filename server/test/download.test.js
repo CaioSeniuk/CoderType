@@ -1,4 +1,6 @@
 const test = require('node:test');
+// validation errors are bilingual; these tests check the pt-BR text
+const pt = re => e => (assert.match(typeof e.in === 'function' ? e.in('pt-BR') : e.message, re), true);
 const assert = require('node:assert');
 const { inflateRawSync, crc32 } = require('node:zlib');
 const { arquivosDoProjeto, criarZip, lerZip: lerZipDoServidor } = require('../dist/download');
@@ -60,9 +62,9 @@ test('criarZip: o arquivo gerado é lido de volta com o mesmo conteúdo (acentos
 test('lerZip: lê o que criarZip escreve, ignora lixo de Finder e recusa caminho fora da pasta', () => {
   const lido = lerZipDoServidor(criarZip([{ path: 'a/b.txt', conteudo: 'olá' }, { path: '__MACOSX/x', conteudo: '' }, { path: '.DS_Store', conteudo: '' }]));
   assert.deepEqual(lido, [{ path: 'a/b.txt', conteudo: 'olá' }]);
-  assert.throws(() => lerZipDoServidor(criarZip([{ path: '../fora.txt', conteudo: 'x' }])), /caminho inválido/);
-  assert.throws(() => lerZipDoServidor(Buffer.from('não é zip')), /zip/);
+  assert.throws(() => lerZipDoServidor(criarZip([{ path: '../fora.txt', conteudo: 'x' }])), pt(/caminho inválido/));
+  assert.throws(() => lerZipDoServidor(Buffer.from('não é zip')), pt(/zip/));
   const bomba = criarZip(Array.from({ length: 20 }, (_, i) => ({ path: i + '.txt', conteudo: 'a'.repeat(1_000_000) })));
   assert.ok(bomba.length < 100_000);
-  assert.throws(() => lerZipDoServidor(bomba), /zip:/);
+  assert.throws(() => lerZipDoServidor(bomba), pt(/zip:/));
 });

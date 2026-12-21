@@ -1,31 +1,47 @@
-title: Coleções
-why: O carrinho precisa guardar muitos itens, juntar o mesmo produto e calcular o total. É o coração
-  da compra, e o que o front-end vai espelhar mais adiante.
-explain: 'List<T> é uma lista que cresce dinamicamente e Dictionary<K,V> guarda pares chave/valor
-  com busca rápida. TryGetValue busca sem lançar exceção: devolve true/false e entrega o valor pelo
-  parâmetro "out". Um parâmetro com valor padrão (quantidade = 1) pode ser omitido na chamada, e
-  "IDesconto?" aceita null.'
-checkpoint: O Carrinho guarda os itens, junta o mesmo produto em um item só e calcula o total com
-  desconto opcional.
+title:
+  en: Collections
+  pt-BR: Coleções
+why:
+  en: The cart has to hold many items, merge the same product and compute the total. It is the heart of the purchase, and what the front-end will mirror later.
+  pt-BR: O carrinho precisa guardar muitos itens, juntar o mesmo produto e calcular o total. É o coração da compra, e o que o front-end vai espelhar mais adiante.
+explain:
+  en: 'List<T> is a list that grows dynamically and Dictionary<K,V> stores key/value pairs with fast lookup. TryGetValue searches without throwing: it returns true/false and hands over the value through the "out" parameter. A parameter with a default value (quantidade = 1) can be omitted in the call, and "IDesconto?" accepts null.'
+  pt-BR: 'List<T> é uma lista que cresce dinamicamente e Dictionary<K,V> guarda pares chave/valor com busca rápida. TryGetValue busca sem lançar exceção: devolve true/false e entrega o valor pelo parâmetro "out". Um parâmetro com valor padrão (quantidade = 1) pode ser omitido na chamada, e "IDesconto?" aceita null.'
+checkpoint:
+  en: The Carrinho holds the items, merges the same product into a single item and computes the total with an optional discount.
+  pt-BR: O Carrinho guarda os itens, junta o mesmo produto em um item só e calcula o total com desconto opcional.
 syntax:
   - term: new()
-    text: Cria o objeto usando o tipo já declarado à esquerda. É a forma curta de new
-      List<ItemCarrinho>().
+    text:
+      en: Creates the object using the type already declared on the left. It is the short form of new List<ItemCarrinho>().
+      pt-BR: Cria o objeto usando o tipo já declarado à esquerda. É a forma curta de new List<ItemCarrinho>().
   - term: private readonly
-    text: "private: só a classe enxerga. readonly: o campo só recebe valor na declaração ou no
-      construtor."
+    text:
+      en: "private: only the class sees it. readonly: the field only gets a value in its declaration or in the constructor."
+      pt-BR: "private: só a classe enxerga. readonly: o campo só recebe valor na declaração ou no construtor."
   - term: Dictionary<int, ItemCarrinho>
-    text: Pares chave/valor com busca rápida. Aqui a chave é o Id do produto.
+    text:
+      en: Key/value pairs with fast lookup. Here the key is the product Id.
+      pt-BR: Pares chave/valor com busca rápida. Aqui a chave é o Id do produto.
   - term: TryGetValue(chave, out var item)
-    text: "Procura sem lançar exceção: devolve true/false e entrega o valor no parâmetro out."
+    text:
+      en: "Searches without throwing: returns true/false and hands over the value in the out parameter."
+      pt-BR: "Procura sem lançar exceção: devolve true/false e entrega o valor no parâmetro out."
   - term: int quantidade = 1
-    text: "Parâmetro opcional: se quem chama omitir, vale 1."
+    text:
+      en: "Optional parameter: if the caller omits it, it is 1."
+      pt-BR: "Parâmetro opcional: se quem chama omitir, vale 1."
   - term: IDesconto? desconto = null
-    text: O ? permite null. O parâmetro é opcional e pode ficar sem desconto.
+    text:
+      en: The ? allows null. The parameter is optional and can be left without a discount.
+      pt-BR: O ? permite null. O parâmetro é opcional e pode ficar sem desconto.
   - term: desconto?.Aplicar(total) ?? total
-    text: ?. só chama o método se desconto não for null. ?? usa o valor da direita quando o da esquerda
-      for null.
+    text:
+      en: ?. only calls the method if desconto is not null. ?? uses the right-hand value when the left one is null.
+      pt-BR: ?. só chama o método se desconto não for null. ?? usa o valor da direita quando o da esquerda for null.
   - term: IReadOnlyList<ItemCarrinho> Itens => _itens
-    text: Expõe a lista só para leitura, sem deixar quem usa alterá-la.
+    text:
+      en: Exposes the list as read-only, without letting callers change it.
+      pt-BR: Expõe a lista só para leitura, sem deixar quem usa alterá-la.
 files:
   - api/Models/Carrinho.cs

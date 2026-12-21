@@ -1,24 +1,39 @@
 title: async / await
-why: Calcular frete depende de serviços externos, que demoram. Com código assíncrono a API continua
-  respondendo a outros clientes enquanto espera.
-explain: Métodos async devolvem Task e usam "await" para esperar uma operação demorada (rede, disco,
-  banco) sem bloquear a thread. Task<decimal> é uma tarefa que, ao terminar, produz um decimal.
-  Task.WhenAll espera várias tarefas rodando ao mesmo tempo. Aqui o Task.Delay simula uma consulta a
-  uma transportadora.
-checkpoint: O cálculo de frete é assíncrono e consegue calcular vários CEPs em paralelo.
+why:
+  en: Computing shipping depends on external services, which are slow. With asynchronous code the API keeps answering other clients while it waits.
+  pt-BR: Calcular frete depende de serviços externos, que demoram. Com código assíncrono a API continua respondendo a outros clientes enquanto espera.
+explain:
+  en: async methods return a Task and use "await" to wait for a slow operation (network, disk, database) without blocking the thread. Task<decimal> is a task that produces a decimal when it finishes. Task.WhenAll waits for several tasks running at the same time. Here Task.Delay simulates a call to a carrier.
+  pt-BR: Métodos async devolvem Task e usam "await" para esperar uma operação demorada (rede, disco, banco) sem bloquear a thread. Task<decimal> é uma tarefa que, ao terminar, produz um decimal. Task.WhenAll espera várias tarefas rodando ao mesmo tempo. Aqui o Task.Delay simula uma consulta a uma transportadora.
+checkpoint:
+  en: Shipping is computed asynchronously and several ZIP codes can be computed in parallel.
+  pt-BR: O cálculo de frete é assíncrono e consegue calcular vários CEPs em paralelo.
 syntax:
   - term: async Task<decimal>
-    text: async permite usar await dentro do método. Task<decimal> promete um decimal quando a operação
-      terminar.
+    text:
+      en: async lets you use await inside the method. Task<decimal> promises a decimal when the operation ends.
+      pt-BR: async permite usar await dentro do método. Task<decimal> promete um decimal quando a operação terminar.
   - term: await Task.Delay(300);
-    text: Espera 300 ms sem bloquear a thread. Aqui simula uma chamada à transportadora.
+    text:
+      en: Waits 300 ms without blocking the thread. Here it simulates a call to the carrier.
+      pt-BR: Espera 300 ms sem bloquear a thread. Aqui simula uma chamada à transportadora.
   - term: 'cep.StartsWith("5") ? 15m : 25m'
-    text: "Operador ternário: condição ? valor se verdadeiro : valor se falso."
+    text:
+      en: "Ternary operator: condition ? value if true : value if false."
+      pt-BR: "Operador ternário: condição ? valor se verdadeiro : valor se falso."
   - term: ceps.Select(CalcularAsync)
-    text: Passa o método direto, sem lambda. Gera uma tarefa para cada CEP, todas já iniciadas.
+    text:
+      en: Passes the method directly, no lambda. Creates one task per ZIP code, all already started.
+      pt-BR: Passa o método direto, sem lambda. Gera uma tarefa para cada CEP, todas já iniciadas.
   - term: await Task.WhenAll(tarefas)
-    text: Espera todas as tarefas juntas e devolve um array com os resultados.
-  - term: Async no nome
-    text: "Convenção: métodos que devolvem Task terminam em Async."
+    text:
+      en: Waits for all the tasks together and returns an array with the results.
+      pt-BR: Espera todas as tarefas juntas e devolve um array com os resultados.
+  - term:
+      en: Async in the name
+      pt-BR: Async no nome
+    text:
+      en: "Convention: methods that return a Task end in Async."
+      pt-BR: "Convenção: métodos que devolvem Task terminam em Async."
 files:
   - api/Services/Frete.cs

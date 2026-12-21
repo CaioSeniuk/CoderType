@@ -1,30 +1,44 @@
 title: DbContext
-why: O LojaContext é a ponte entre o código C# e o banco. Sem ele, o Entity Framework não sabe quais
-  tabelas existem nem como acessá-las.
-explain: 'O DbContext é a sessão com o banco: ele sabe quais entidades existem e faz consultas e
-  gravações. Cada DbSet<T> representa uma tabela. O construtor recebe as opções (provedor, string de
-  conexão) e as repassa à classe base com ": base(options)". ApplyConfigurationsFromAssembly acha
-  sozinho as classes de configuração que você criar (etapa 4). Rode os comandos antes de digitar
-  para instalar os pacotes.'
+why:
+  en: LojaContext is the bridge between the C# code and the database. Without it, Entity Framework does not know which tables exist or how to reach them.
+  pt-BR: O LojaContext é a ponte entre o código C# e o banco. Sem ele, o Entity Framework não sabe quais tabelas existem nem como acessá-las.
+explain:
+  en: 'The DbContext is the session with the database: it knows which entities exist and runs queries and writes. Each DbSet<T> represents a table. The constructor receives the options (provider, connection string) and passes them to the base class with ": base(options)". ApplyConfigurationsFromAssembly finds by itself the configuration classes you create (step 4). Run the commands before typing to install the packages.'
+  pt-BR: 'O DbContext é a sessão com o banco: ele sabe quais entidades existem e faz consultas e gravações. Cada DbSet<T> representa uma tabela. O construtor recebe as opções (provedor, string de conexão) e as repassa à classe base com ": base(options)". ApplyConfigurationsFromAssembly acha sozinho as classes de configuração que você criar (etapa 4). Rode os comandos antes de digitar para instalar os pacotes.'
 run: |-
   dotnet add api package Microsoft.EntityFrameworkCore.Sqlite --version "10.*"
   dotnet add api package Microsoft.EntityFrameworkCore.Design --version "10.*"
-checkpoint: O LojaContext existe e conhece as tabelas Produtos e Categorias.
+checkpoint:
+  en: LojaContext exists and knows the Produtos and Categorias tables.
+  pt-BR: O LojaContext existe e conhece as tabelas Produtos e Categorias.
 syntax:
   - term: using Microsoft.EntityFrameworkCore;
-    text: Importa o namespace do EF Core, onde estão DbContext e DbSet.
+    text:
+      en: Imports the EF Core namespace, where DbContext and DbSet live.
+      pt-BR: Importa o namespace do EF Core, onde estão DbContext e DbSet.
   - term: "class LojaContext : DbContext"
-    text: Herda de DbContext, a sessão com o banco. Ele faz consultas e grava mudanças.
+    text:
+      en: Inherits from DbContext, the session with the database. It runs queries and saves changes.
+      pt-BR: Herda de DbContext, a sessão com o banco. Ele faz consultas e grava mudanças.
   - term: DbContextOptions<LojaContext> options
-    text: "Recebe as opções (provedor, conexão) e as repassa à classe base com : base(options)."
+    text:
+      en: "Receives the options (provider, connection) and passes them to the base class with : base(options)."
+      pt-BR: "Recebe as opções (provedor, conexão) e as repassa à classe base com : base(options)."
   - term: DbSet<Produto> Produtos => Set<Produto>()
-    text: Representa a tabela. É por ele que você consulta e adiciona produtos.
+    text:
+      en: Represents the table. You query and add products through it.
+      pt-BR: Representa a tabela. É por ele que você consulta e adiciona produtos.
   - term: protected override void OnModelCreating
-    text: Gancho em que você configura o modelo. protected override substitui o método da classe base.
+    text:
+      en: Hook where you configure the model. protected override replaces the base class method.
+      pt-BR: Gancho em que você configura o modelo. protected override substitui o método da classe base.
   - term: ApplyConfigurationsFromAssembly(...)
-    text: Procura no projeto todas as classes IEntityTypeConfiguration e as aplica.
+    text:
+      en: Looks through the project for every IEntityTypeConfiguration class and applies it.
+      pt-BR: Procura no projeto todas as classes IEntityTypeConfiguration e as aplica.
   - term: dotnet add api package ...
-    text: Comandos de terminal que instalam o provedor SQLite e as ferramentas de design do EF. A versão
-      10.* combina com o SDK .NET 10.
+    text:
+      en: Terminal commands that install the SQLite provider and EF's design tools. Version 10.* matches the .NET 10 SDK.
+      pt-BR: Comandos de terminal que instalam o provedor SQLite e as ferramentas de design do EF. A versão 10.* combina com o SDK .NET 10.
 files:
   - api/Data/LojaContext.cs

@@ -24,7 +24,14 @@ pre { font-family: var(--mono); }
 .semaforo .fechar { background: var(--erro); } .semaforo .inicio { background: var(--amarelo); } .semaforo .tela { background: var(--verde); }
 .semaforo > *:hover { filter: brightness(1.2); } .semaforo > *:active { transform: scale(.9); }
 .marca { font-weight: 600; } .marca b { color: var(--acento); }
-.icone { margin-left: auto; background: none; border: 1px solid var(--borda); border-radius: 4px; padding: 2px 8px; }
+/* EN | PT language switch: in the title bar (pushed right) and at the top of the home hero */
+app-language-toggle { margin-left: auto; } /* pushes the switch (and ☰) to the right of the title bar */
+.idioma { display: inline-flex; border: 1px solid var(--borda); border-radius: 999px; overflow: hidden; font-size: 12px; }
+.idioma button { padding: 2px 10px; border: 0; background: none; color: var(--mudo); cursor: pointer; }
+.idioma button.on { background: var(--acento); color: var(--bg); font-weight: 600; }
+.hero app-language-toggle { position: absolute; top: 24px; right: 32px; }
+.hero .idioma { backdrop-filter: blur(10px); }
+.icone { background: none; border: 1px solid var(--borda); border-radius: 4px; padding: 2px 8px; }
 .icone:hover { border-color: var(--acento); color: var(--acento); }
 .corpo { grid-row: -2; display: flex; min-height: 0; min-width: 0; } /* última linha: ocupa tudo mesmo sem a barra de título (tela inicial) */
 main, app-home, app-project-page { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }

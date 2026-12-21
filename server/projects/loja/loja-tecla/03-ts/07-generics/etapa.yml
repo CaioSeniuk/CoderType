@@ -1,24 +1,37 @@
 title: Generics
-why: Uma coleção genérica serve para produtos, categorias ou qualquer coisa com id, sem reescrever
-  código. Ela mantém o front-end enxuto quando a loja crescer.
-explain: 'Generics permitem escrever código reutilizável que funciona com vários tipos sem perder a
-  segurança. O <T> é um "tipo variável": Colecao<Produto> guarda produtos, Colecao<Categoria>
-  guardaria categorias. "extends { id: number }" restringe T, exigindo que ele tenha ao menos um id.
-  Resposta<T> descreve um envelope genérico de dados.'
-checkpoint: Existe uma Colecao genérica, reaproveitável para qualquer entidade com id.
+why:
+  en: A generic collection works for products, categories or anything with an id, without rewriting code. It keeps the front-end lean as the store grows.
+  pt-BR: Uma coleção genérica serve para produtos, categorias ou qualquer coisa com id, sem reescrever código. Ela mantém o front-end enxuto quando a loja crescer.
+explain:
+  en: 'Generics let you write reusable code that works with many types without losing safety. <T> is a "type variable": Colecao<Produto> holds products, Colecao<Categoria> would hold categories. "extends { id: number }" restricts T, requiring it to have at least an id. Resposta<T> describes a generic data envelope.'
+  pt-BR: 'Generics permitem escrever código reutilizável que funciona com vários tipos sem perder a segurança. O <T> é um "tipo variável": Colecao<Produto> guarda produtos, Colecao<Categoria> guardaria categorias. "extends { id: number }" restringe T, exigindo que ele tenha ao menos um id. Resposta<T> descreve um envelope genérico de dados.'
+checkpoint:
+  en: A generic Colecao exists, reusable for any entity with an id.
+  pt-BR: Existe uma Colecao genérica, reaproveitável para qualquer entidade com id.
 syntax:
   - term: interface Resposta<T>
-    text: "Interface genérica: T é um tipo que quem usa escolhe. Resposta<Produto[]> usa um array de
-      produtos como dados."
+    text:
+      en: "Generic interface: T is a type the caller picks. Resposta<Produto[]> uses an array of products as data."
+      pt-BR: "Interface genérica: T é um tipo que quem usa escolhe. Resposta<Produto[]> usa um array de produtos como dados."
   - term: "class Colecao<T extends { id: number }>"
-    text: "extends restringe T: só serve quem tiver ao menos um id numérico."
+    text:
+      en: "extends restricts T: only types with at least a numeric id fit."
+      pt-BR: "extends restringe T: só serve quem tiver ao menos um id numérico."
   - term: T | undefined
-    text: Devolve um T ou nada, quando o item não é encontrado.
+    text:
+      en: Returns a T or nothing, when the item is not found.
+      pt-BR: Devolve um T ou nada, quando o item não é encontrado.
   - term: "[...this.itens]"
-    text: "Spread: cria uma cópia do array, para não expor o original."
+    text:
+      en: "Spread: creates a copy of the array, so the original is not exposed."
+      pt-BR: "Spread: cria uma cópia do array, para não expor o original."
   - term: filter(i => i.id !== id)
-    text: Cria um novo array só com os itens que passam na condição.
+    text:
+      en: Creates a new array with only the items that pass the condition.
+      pt-BR: Cria um novo array só com os itens que passam na condição.
   - term: "function primeiro<T>(itens: T[])"
-    text: "Função genérica: o tipo de T é deduzido do argumento."
+    text:
+      en: "Generic function: the type of T is inferred from the argument."
+      pt-BR: "Função genérica: o tipo de T é deduzido do argumento."
 files:
   - web/src/app/core/colecao.ts

@@ -1,23 +1,36 @@
-title: Serviços e inject()
-why: O carrinho precisa ser visto por várias páginas (vitrine e página do carrinho). Um serviço
-  guarda esse estado em um único lugar.
-explain: 'Um serviço guarda lógica e dados compartilhados entre componentes. @Injectable com
-  providedIn: "root" cria uma instância única para a aplicação inteira. O componente pede o serviço
-  com inject() e o Angular entrega pronto (injeção de dependência). O CarrinhoService usa a classe
-  Carrinho do TypeScript e guarda os itens em um signal, para que várias telas o compartilhem.'
-checkpoint: "O carrinho deixou de viver na Vitrine: está em um serviço, pronto para ser usado por
-  outras páginas."
+title:
+  en: Services and inject()
+  pt-BR: Serviços e inject()
+why:
+  en: The cart has to be seen by several pages (storefront and cart page). A service keeps this state in a single place.
+  pt-BR: O carrinho precisa ser visto por várias páginas (vitrine e página do carrinho). Um serviço guarda esse estado em um único lugar.
+explain:
+  en: "A service holds logic and data shared between components. @Injectable with providedIn: \"root\" creates a single instance for the whole application. The component asks for the service with inject() and Angular hands it over ready (dependency injection). CarrinhoService uses TypeScript's Carrinho class and keeps the items in a signal, so several screens share it."
+  pt-BR: 'Um serviço guarda lógica e dados compartilhados entre componentes. @Injectable com providedIn: "root" cria uma instância única para a aplicação inteira. O componente pede o serviço com inject() e o Angular entrega pronto (injeção de dependência). O CarrinhoService usa a classe Carrinho do TypeScript e guarda os itens em um signal, para que várias telas o compartilhem.'
+checkpoint:
+  en: "The cart no longer lives in the Vitrine: it is in a service, ready to be used by other pages."
+  pt-BR: "O carrinho deixou de viver na Vitrine: está em um serviço, pronto para ser usado por outras páginas."
 syntax:
   - term: '@Injectable({ providedIn: "root" })'
-    text: Marca a classe como serviço, com uma única instância para toda a aplicação.
+    text:
+      en: Marks the class as a service, with a single instance for the whole application.
+      pt-BR: Marca a classe como serviço, com uma única instância para toda a aplicação.
   - term: inject(CarrinhoService)
-    text: Pede o serviço ao Angular, que o entrega pronto (injeção de dependência).
+    text:
+      en: Asks Angular for the service, which hands it over ready (dependency injection).
+      pt-BR: Pede o serviço ao Angular, que o entrega pronto (injeção de dependência).
   - term: private carrinho = new Carrinho("visitante");
-    text: Usa a classe Carrinho do TypeScript dentro do serviço.
+    text:
+      en: Uses TypeScript's Carrinho class inside the service.
+      pt-BR: Usa a classe Carrinho do TypeScript dentro do serviço.
   - term: get total() { return ...; }
-    text: Propriedade calculada, lida como servico.total.
+    text:
+      en: A computed property, read as servico.total.
+      pt-BR: Propriedade calculada, lida como servico.total.
   - term: carrinho = this.servico.itens;
-    text: "Compartilha o mesmo signal do serviço: mudar lá atualiza a tela aqui."
+    text:
+      en: "Shares the service's signal: changing it there updates the screen here."
+      pt-BR: "Compartilha o mesmo signal do serviço: mudar lá atualiza a tela aqui."
 files:
   - web/src/app/carrinho.service.ts
   - web/src/app/vitrine.ts

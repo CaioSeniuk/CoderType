@@ -1,27 +1,42 @@
-title: Include e AsNoTracking
-why: O catálogo agrupa produtos por categoria em uma única consulta. AsNoTracking deixa leituras
-  mais leves, o que importa na página mais acessada da loja.
-explain: "Por padrão o EF não carrega os dados relacionados. Include faz um JOIN e traz os Produtos
-  de cada Categoria (eager loading). AsNoTracking diz ao EF que você só vai ler, sem alterar: a
-  consulta fica mais rápida e usa menos memória. Categoria é outra entidade, então nasce um par
-  novo: CategoriaRepository (a consulta) e CatalogoService (o que o endpoint usa). ExisteAsync usa
-  AnyAsync, que só pergunta se existe, sem trazer dados."
-checkpoint: O CatalogoService devolve cada categoria com seus produtos dentro, e o
-  CategoriaRepository sabe dizer se uma categoria existe.
+title:
+  en: Include and AsNoTracking
+  pt-BR: Include e AsNoTracking
+why:
+  en: The catalog groups products by category in a single query. AsNoTracking makes reads lighter, which matters on the store's most visited page.
+  pt-BR: O catálogo agrupa produtos por categoria em uma única consulta. AsNoTracking deixa leituras mais leves, o que importa na página mais acessada da loja.
+explain:
+  en: "By default EF does not load related data. Include does a JOIN and brings the Produtos of each Categoria (eager loading). AsNoTracking tells EF you will only read, not change: the query is faster and uses less memory. Categoria is another entity, so a new pair is born: CategoriaRepository (the query) and CatalogoService (what the endpoint uses). ExisteAsync uses AnyAsync, which only asks whether something exists, without fetching data."
+  pt-BR: "Por padrão o EF não carrega os dados relacionados. Include faz um JOIN e traz os Produtos de cada Categoria (eager loading). AsNoTracking diz ao EF que você só vai ler, sem alterar: a consulta fica mais rápida e usa menos memória. Categoria é outra entidade, então nasce um par novo: CategoriaRepository (a consulta) e CatalogoService (o que o endpoint usa). ExisteAsync usa AnyAsync, que só pergunta se existe, sem trazer dados."
+checkpoint:
+  en: CatalogoService returns each category with its products inside, and CategoriaRepository can tell whether a category exists.
+  pt-BR: O CatalogoService devolve cada categoria com seus produtos dentro, e o CategoriaRepository sabe dizer se uma categoria existe.
 syntax:
   - term: Include(c => c.Produtos)
-    text: Faz um JOIN e traz também os produtos de cada categoria (eager loading).
+    text:
+      en: Does a JOIN and also brings each category's products (eager loading).
+      pt-BR: Faz um JOIN e traz também os produtos de cada categoria (eager loading).
   - term: AsNoTracking()
-    text: Avisa que você só vai ler. A consulta fica mais rápida e usa menos memória.
+    text:
+      en: Says you will only read. The query is faster and uses less memory.
+      pt-BR: Avisa que você só vai ler. A consulta fica mais rápida e usa menos memória.
   - term: ToListAsync()
-    text: Executa a consulta e devolve a lista.
-  - term: Encadeamento em linhas
-    text: Cada método devolve a consulta, então você pode quebrar a linha antes de cada ponto.
+    text:
+      en: Runs the query and returns the list.
+      pt-BR: Executa a consulta e devolve a lista.
+  - term:
+      en: Chaining across lines
+      pt-BR: Encadeamento em linhas
+    text:
+      en: Each method returns the query, so you can break the line before each dot.
+      pt-BR: Cada método devolve a consulta, então você pode quebrar a linha antes de cada ponto.
   - term: => _context.Categorias ...
-    text: "Método de expressão: devolve direto o resultado da consulta."
+    text:
+      en: "Expression-bodied method: returns the query result directly."
+      pt-BR: "Método de expressão: devolve direto o resultado da consulta."
   - term: AnyAsync(c => c.Id == id)
-    text: Pergunta ao banco se existe ao menos um registro assim e devolve true ou false, sem trazer a
-      lista.
+    text:
+      en: Asks the database whether at least one such row exists and returns true or false, without fetching the list.
+      pt-BR: Pergunta ao banco se existe ao menos um registro assim e devolve true ou false, sem trazer a lista.
 files:
   - api/Repositories/ICategoriaRepository.cs
   - api/Repositories/CategoriaRepository.cs

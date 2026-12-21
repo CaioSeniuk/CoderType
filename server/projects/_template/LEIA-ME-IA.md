@@ -25,7 +25,9 @@ O importador recusa o zip se qualquer regra abaixo for quebrada:
 4. Cada caminho listado em `files` existe em `files/`, e nada em `files/` fica fora da lista.
 5. Use caminhos com pasta (`scripts/01-info.sh`) para o arquivo aparecer na árvore do projeto. Nome sem `/` não aparece.
 6. Cada etapa tem `title`, `why`, `explain`, `checkpoint` e ao menos 3 itens em `syntax` (`term` e `text`), tudo como
-   texto. Valores como `true`, `null` ou `10` ficam entre aspas.
+   texto. Valores como `true`, `null` ou `10` ficam entre aspas. Qualquer texto (name, resumo, description, area, title,
+   why, explain, checkpoint, run, term, text) pode ser bilíngue: `title: { en: First step, pt-BR: Primeira etapa }`;
+   basta um dos dois idiomas, e o app mostra o outro quando faltar a tradução.
 7. Título de etapa não se repete dentro da trilha, e o `id` de trilha não se repete dentro do desafio.
 8. Arquivos extras (API, site, README) vão em `base/`, com `.txt` no fim, não em `extras/`.
 9. Nenhum caminho com `..`, começando com `/` ou com `\`.

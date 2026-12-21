@@ -1,22 +1,33 @@
 title: Migrations
-why: "As migrations criam o banco de verdade a partir do código. É o último passo do backend: depois
-  dele a API responde com dados reais."
-explain: 'Migrations versionam o esquema do banco junto com o código. Estes são comandos de
-  terminal, rodados na pasta do projeto (acima de api/ e web/): instalam a ferramenta dotnet-ef na
-  mesma versão do .NET 10 (se ainda não tiver), criam uma migration a partir das entidades, aplicam
-  no banco com "database update" e sobem a API na porta 5080. Com isso o banco loja.db nasce com as
-  tabelas e os dados iniciais.'
-checkpoint: O banco existe e a API completa responde em http://localhost:5080/api/produtos.
+why:
+  en: "Migrations create the real database from the code. It is the last backend step: after it the API answers with real data."
+  pt-BR: "As migrations criam o banco de verdade a partir do código. É o último passo do backend: depois dele a API responde com dados reais."
+explain:
+  en: 'Migrations version the database schema together with the code. These are terminal commands, run in the project folder (above api/ and web/): they install the dotnet-ef tool in the same .NET 10 version (if you do not have it yet), create a migration from the entities, apply it to the database with "database update" and start the API on port 5080. With that the loja.db database is born with the tables and the seed data.'
+  pt-BR: 'Migrations versionam o esquema do banco junto com o código. Estes são comandos de terminal, rodados na pasta do projeto (acima de api/ e web/): instalam a ferramenta dotnet-ef na mesma versão do .NET 10 (se ainda não tiver), criam uma migration a partir das entidades, aplicam no banco com "database update" e sobem a API na porta 5080. Com isso o banco loja.db nasce com as tabelas e os dados iniciais.'
+checkpoint:
+  en: The database exists and the full API answers at http://localhost:5080/api/produtos.
+  pt-BR: O banco existe e a API completa responde em http://localhost:5080/api/produtos.
 syntax:
   - term: dotnet tool install --global dotnet-ef
-    text: Instala a ferramenta de linha de comando do EF no computador, uma vez só.
+    text:
+      en: Installs EF's command-line tool on the computer, only once.
+      pt-BR: Instala a ferramenta de linha de comando do EF no computador, uma vez só.
   - term: dotnet ef migrations add Inicial
-    text: Compara as entidades com o último estado e gera uma migration com as mudanças.
+    text:
+      en: Compares the entities with the last state and generates a migration with the changes.
+      pt-BR: Compara as entidades com o último estado e gera uma migration com as mudanças.
   - term: --project api
-    text: Diz em qual projeto rodar, já que o comando está sendo executado na pasta acima.
+    text:
+      en: Tells which project to run in, since the command runs in the folder above.
+      pt-BR: Diz em qual projeto rodar, já que o comando está sendo executado na pasta acima.
   - term: dotnet ef database update
-    text: Aplica as migrations pendentes e cria ou atualiza o banco loja.db.
+    text:
+      en: Applies pending migrations and creates or updates the loja.db database.
+      pt-BR: Aplica as migrations pendentes e cria ou atualiza o banco loja.db.
   - term: dotnet run --urls http://localhost:5080
-    text: Sobe a API na porta 5080, a mesma que o front-end usa.
+    text:
+      en: Starts the API on port 5080, the same one the front-end uses.
+      pt-BR: Sobe a API na porta 5080, a mesma que o front-end usa.
 files:
   - terminal.sh

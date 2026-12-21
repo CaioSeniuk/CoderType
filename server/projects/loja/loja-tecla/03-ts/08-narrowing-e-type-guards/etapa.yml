@@ -1,23 +1,39 @@
-title: Narrowing e type guards
-why: Dados que vêm da rede não são confiáveis. Validar o JSON antes de usá-lo evita que uma resposta
-  estranha da API quebre a tela do cliente.
-explain: 'O que chega da rede é "unknown": o compilador não confia no JSON. Narrowing é estreitar o
-  tipo com verificações: typeof, comparar com null e Array.isArray. Um type guard próprio tem
-  retorno "valor is Produto": quando devolve true, o compilador passa a tratar o valor como Produto.
-  Assim lerProdutos filtra o que não tem o formato certo.'
-checkpoint: O front-end valida o JSON recebido da API antes de confiar nele.
+title:
+  en: Narrowing and type guards
+  pt-BR: Narrowing e type guards
+why:
+  en: Data coming from the network cannot be trusted. Validating the JSON before using it keeps a strange API response from breaking the customer's screen.
+  pt-BR: Dados que vêm da rede não são confiáveis. Validar o JSON antes de usá-lo evita que uma resposta estranha da API quebre a tela do cliente.
+explain:
+  en: 'What arrives from the network is "unknown": the compiler does not trust the JSON. Narrowing means tightening the type with checks: typeof, comparing with null and Array.isArray. A custom type guard returns "valor is Produto": when it returns true, the compiler starts treating the value as a Produto. That way lerProdutos filters out whatever does not have the right shape.'
+  pt-BR: 'O que chega da rede é "unknown": o compilador não confia no JSON. Narrowing é estreitar o tipo com verificações: typeof, comparar com null e Array.isArray. Um type guard próprio tem retorno "valor is Produto": quando devolve true, o compilador passa a tratar o valor como Produto. Assim lerProdutos filtra o que não tem o formato certo.'
+checkpoint:
+  en: The front-end validates the JSON received from the API before trusting it.
+  pt-BR: O front-end valida o JSON recebido da API antes de confiar nele.
 syntax:
   - term: valor is Produto
-    text: "Type predicate: se a função devolve true, o compilador passa a tratar o valor como Produto."
+    text:
+      en: "Type predicate: if the function returns true, the compiler starts treating the value as a Produto."
+      pt-BR: "Type predicate: se a função devolve true, o compilador passa a tratar o valor como Produto."
   - term: typeof valor !== "object" || valor === null
-    text: 'Narrowing: descarta o que não é objeto. Atenção: typeof null também é "object".'
+    text:
+      en: 'Narrowing: discards what is not an object. Watch out: typeof null is also "object".'
+      pt-BR: 'Narrowing: descarta o que não é objeto. Atenção: typeof null também é "object".'
   - term: valor as Record<string, unknown>
-    text: "Afirmação de tipo (as): você garante ao compilador que é um objeto com chaves de texto."
+    text:
+      en: "Type assertion (as): you assure the compiler it is an object with string keys."
+      pt-BR: "Afirmação de tipo (as): você garante ao compilador que é um objeto com chaves de texto."
   - term: v["id"]
-    text: Acesso a propriedade por colchetes, exigido em Record<string, unknown>.
+    text:
+      en: Property access with brackets, required on Record<string, unknown>.
+      pt-BR: Acesso a propriedade por colchetes, exigido em Record<string, unknown>.
   - term: Array.isArray(json)
-    text: Verifica se o valor é um array, estreitando o tipo.
+    text:
+      en: Checks whether the value is an array, narrowing the type.
+      pt-BR: Verifica se o valor é um array, estreitando o tipo.
   - term: .filter(ehProduto)
-    text: Passa o type guard ao filter, e o resultado é tipado como Produto[].
+    text:
+      en: Passes the type guard to filter, and the result is typed as Produto[].
+      pt-BR: Passa o type guard ao filter, e o resultado é tipado como Produto[].
 files:
   - web/src/app/core/validacao.ts

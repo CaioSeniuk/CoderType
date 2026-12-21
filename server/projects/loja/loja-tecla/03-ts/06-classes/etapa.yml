@@ -1,25 +1,41 @@
 title: Classes
-why: O carrinho do site guarda o que o cliente quer comprar. É o equivalente, no front-end, do
-  Carrinho que você escreveu em C#.
-explain: 'As classes do TypeScript têm modificadores de acesso: public, private e protected. Colocar
-  o modificador no parâmetro do construtor, como em "public readonly cliente", declara e atribui a
-  propriedade de uma vez. O "get" cria uma propriedade calculada, lida sem parênteses. É o mesmo
-  Carrinho do back-end em C#, agora no navegador.'
-checkpoint: O front-end tem um Carrinho próprio, com itens, total e quantidade.
+why:
+  en: The site's cart holds what the customer wants to buy. It is the front-end equivalent of the Carrinho you wrote in C#.
+  pt-BR: O carrinho do site guarda o que o cliente quer comprar. É o equivalente, no front-end, do Carrinho que você escreveu em C#.
+explain:
+  en: 'TypeScript classes have access modifiers: public, private and protected. Putting the modifier on a constructor parameter, as in "public readonly cliente", declares and assigns the property at once. "get" creates a computed property, read without parentheses. It is the same Carrinho as the C# back-end, now in the browser.'
+  pt-BR: 'As classes do TypeScript têm modificadores de acesso: public, private e protected. Colocar o modificador no parâmetro do construtor, como em "public readonly cliente", declara e atribui a propriedade de uma vez. O "get" cria uma propriedade calculada, lida sem parênteses. É o mesmo Carrinho do back-end em C#, agora no navegador.'
+checkpoint:
+  en: The front-end has its own Carrinho, with items, total and quantity.
+  pt-BR: O front-end tem um Carrinho próprio, com itens, total e quantidade.
 syntax:
   - term: "private itens: ItemCarrinho[] = [];"
-    text: "Propriedade privada: só a classe acessa. O valor inicial é um array vazio."
+    text:
+      en: "Private property: only the class accesses it. The initial value is an empty array."
+      pt-BR: "Propriedade privada: só a classe acessa. O valor inicial é um array vazio."
   - term: "constructor(public readonly cliente: string) {}"
-    text: Modificador no parâmetro declara e atribui a propriedade de uma vez.
+    text:
+      en: A modifier on the parameter declares and assigns the property at once.
+      pt-BR: Modificador no parâmetro declara e atribui a propriedade de uma vez.
   - term: throw new Error("...")
-    text: Interrompe a execução e lança um erro.
+    text:
+      en: Stops execution and throws an error.
+      pt-BR: Interrompe a execução e lança um erro.
   - term: this.itens.find(i => ...)
-    text: Devolve o primeiro item que combina ou undefined. O this se refere ao objeto atual.
+    text:
+      en: Returns the first matching item or undefined. this refers to the current object.
+      pt-BR: Devolve o primeiro item que combina ou undefined. O this se refere ao objeto atual.
   - term: "get total(): number"
-    text: "Propriedade calculada: lida sem parênteses, como carrinho.total."
+    text:
+      en: "Computed property: read without parentheses, like carrinho.total."
+      pt-BR: "Propriedade calculada: lida sem parênteses, como carrinho.total."
   - term: reduce((soma, i) => ..., 0)
-    text: Percorre o array acumulando um valor. O 0 é o valor inicial da soma.
+    text:
+      en: Walks the array accumulating a value. The 0 is the initial value of the sum.
+      pt-BR: Percorre o array acumulando um valor. O 0 é o valor inicial da soma.
   - term: "{ produto, quantidade }"
-    text: "Atalho: equivale a { produto: produto, quantidade: quantidade }."
+    text:
+      en: "Shortcut: same as { produto: produto, quantidade: quantidade }."
+      pt-BR: "Atalho: equivale a { produto: produto, quantidade: quantidade }."
 files:
   - web/src/app/core/carrinho.ts

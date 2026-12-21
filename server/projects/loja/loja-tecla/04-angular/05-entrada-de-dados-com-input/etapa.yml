@@ -1,24 +1,40 @@
-title: Entrada de dados com input()
-why: Cada produto vira um cartão reutilizável. O input() permite que a Vitrine entregue os dados a
-  cada cartão, sem repetir HTML.
-explain: 'O componente pai passa dados ao filho por inputs. A função input() cria uma entrada
-  baseada em signal: input.required exige que o pai informe o valor. No template do filho você lê
-  com parênteses: produto(). O pai envia com [produto]="p". O cartão reaproveita formatarPreco e
-  situacaoDe, criadas no TypeScript. As crases ` permitem um template com várias linhas.'
-checkpoint: Cada produto agora aparece em um CartaoProduto, com preço em reais e situação do estoque.
+title:
+  en: Data in with input()
+  pt-BR: Entrada de dados com input()
+why:
+  en: Each product becomes a reusable card. input() lets the Vitrine hand the data to each card, without repeating HTML.
+  pt-BR: Cada produto vira um cartão reutilizável. O input() permite que a Vitrine entregue os dados a cada cartão, sem repetir HTML.
+explain:
+  en: "The parent component passes data to the child through inputs. The input() function creates a signal-based input: input.required requires the parent to provide the value. In the child's template you read it with parentheses: produto(). The parent sends it with [produto]=\"p\". The card reuses formatarPreco and situacaoDe, created in TypeScript. Backticks ` allow a multi-line template."
+  pt-BR: 'O componente pai passa dados ao filho por inputs. A função input() cria uma entrada baseada em signal: input.required exige que o pai informe o valor. No template do filho você lê com parênteses: produto(). O pai envia com [produto]="p". O cartão reaproveita formatarPreco e situacaoDe, criadas no TypeScript. As crases ` permitem um template com várias linhas.'
+checkpoint:
+  en: Each product now shows up in a CartaoProduto, with the price in reais and the stock status.
+  pt-BR: Cada produto agora aparece em um CartaoProduto, com preço em reais e situação do estoque.
 syntax:
   - term: input.required<Produto>()
-    text: "Entrada obrigatória: o componente pai precisa fornecer o valor."
+    text:
+      en: "Required input: the parent component must provide the value."
+      pt-BR: "Entrada obrigatória: o componente pai precisa fornecer o valor."
   - term: produto()
-    text: Lê o input, que é um signal e portanto uma função.
+    text:
+      en: Reads the input, which is a signal and therefore a function.
+      pt-BR: Lê o input, que é um signal e portanto uma função.
   - term: '[produto]="p"'
-    text: O pai envia o valor ao filho por property binding.
+    text:
+      en: The parent sends the value to the child through property binding.
+      pt-BR: O pai envia o valor ao filho por property binding.
   - term: "template: ` ... `"
-    text: Crases permitem um template com várias linhas.
+    text:
+      en: Backticks allow a multi-line template.
+      pt-BR: Crases permitem um template com várias linhas.
   - term: "imports: [CartaoProduto]"
-    text: O componente pai declara que usa o filho.
+    text:
+      en: The parent component declares that it uses the child.
+      pt-BR: O componente pai declara que usa o filho.
   - term: preco() { return ...; }
-    text: Método da classe chamado no template com {{ preco() }}.
+    text:
+      en: A class method called in the template with {{ preco() }}.
+      pt-BR: Método da classe chamado no template com {{ preco() }}.
 files:
   - web/src/app/cartao-produto.ts
   - web/src/app/vitrine.ts

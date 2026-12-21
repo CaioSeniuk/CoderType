@@ -1,27 +1,44 @@
-title: Rotas
-why: Uma loja tem várias páginas. Rotas permitem navegar entre Vitrine e Carrinho sem recarregar o
-  site, e carregar cada página só quando necessário.
-explain: 'As rotas ligam uma URL a um componente. loadComponent com import() faz lazy loading: o
-  código da página só é baixado quando ela é visitada. A rota "**" captura qualquer URL desconhecida
-  e redireciona para a raiz. RouterOutlet é onde a página da rota aparece, e routerLink troca de
-  página sem recarregar. O link "Novo produto" já aponta para a rota que nasce na próxima etapa.'
-checkpoint: 'A loja tem menu e duas páginas: Vitrine e Carrinho (com total). O link "Novo produto"
-  ainda volta para a Vitrine.'
+title:
+  en: Routes
+  pt-BR: Rotas
+why:
+  en: A store has several pages. Routes let you move between Storefront and Cart without reloading the site, and load each page only when needed.
+  pt-BR: Uma loja tem várias páginas. Rotas permitem navegar entre Vitrine e Carrinho sem recarregar o site, e carregar cada página só quando necessário.
+explain:
+  en: "Routes bind a URL to a component. loadComponent with import() does lazy loading: the page's code is only downloaded when it is visited. The \"**\" route catches any unknown URL and redirects to the root. RouterOutlet is where the route's page shows up, and routerLink changes pages without reloading. The \"New product\" link already points to the route born in the next step."
+  pt-BR: 'As rotas ligam uma URL a um componente. loadComponent com import() faz lazy loading: o código da página só é baixado quando ela é visitada. A rota "**" captura qualquer URL desconhecida e redireciona para a raiz. RouterOutlet é onde a página da rota aparece, e routerLink troca de página sem recarregar. O link "Novo produto" já aponta para a rota que nasce na próxima etapa.'
+checkpoint:
+  en: 'The store has a menu and two pages: Storefront and Cart (with total). The "New product" link still goes back to the Storefront.'
+  pt-BR: 'A loja tem menu e duas páginas: Vitrine e Carrinho (com total). O link "Novo produto" ainda volta para a Vitrine.'
 syntax:
   - term: Routes
-    text: Lista que liga cada URL a um componente.
+    text:
+      en: A list that binds each URL to a component.
+      pt-BR: Lista que liga cada URL a um componente.
   - term: '{ path: "", component: Vitrine }'
-    text: A URL vazia (raiz) mostra a Vitrine.
+    text:
+      en: The empty URL (root) shows the Vitrine.
+      pt-BR: A URL vazia (raiz) mostra a Vitrine.
   - term: 'loadComponent: () => import("./x").then(m => m.X)'
-    text: "Lazy loading: o código da página só é baixado quando ela é visitada."
+    text:
+      en: "Lazy loading: the page's code is only downloaded when it is visited."
+      pt-BR: "Lazy loading: o código da página só é baixado quando ela é visitada."
   - term: '{ path: "**", redirectTo: "" }'
-    text: Captura qualquer URL desconhecida e manda para a raiz.
+    text:
+      en: Catches any unknown URL and sends it to the root.
+      pt-BR: Captura qualquer URL desconhecida e manda para a raiz.
   - term: provideRouter(routes)
-    text: Ativa o roteador com essa lista de rotas.
+    text:
+      en: Turns on the router with this list of routes.
+      pt-BR: Ativa o roteador com essa lista de rotas.
   - term: <router-outlet />
-    text: Lugar onde o componente da rota atual aparece.
+    text:
+      en: The place where the current route's component shows up.
+      pt-BR: Lugar onde o componente da rota atual aparece.
   - term: routerLink="/carrinho"
-    text: Troca de página sem recarregar o site.
+    text:
+      en: Changes pages without reloading the site.
+      pt-BR: Troca de página sem recarregar o site.
 files:
   - web/src/app/pagina-carrinho.ts
   - web/src/app/app.routes.ts

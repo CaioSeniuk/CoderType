@@ -1,28 +1,43 @@
-title: Herança e interfaces
-why: A loja terá vários tipos de desconto. Com uma interface, o carrinho aceita qualquer um deles
-  sem mudar, e novas promoções entram sem mexer no que já funciona.
-explain: Uma interface define um contrato (o que deve existir), sem implementação. Uma classe
-  abstrata implementa parte do contrato e deixa o resto para as filhas, com "abstract". A classe
-  filha herda com ":" e implementa o método com "override". "init" permite atribuir a propriedade só
-  na criação do objeto.
-checkpoint: Descontos viram um contrato (IDesconto). O DescontoPercentual já funciona e novos tipos
-  podem ser criados depois.
+title:
+  en: Inheritance and interfaces
+  pt-BR: Herança e interfaces
+why:
+  en: The store will have several kinds of discount. With an interface, the cart accepts any of them without changing, and new promotions come in without touching what already works.
+  pt-BR: A loja terá vários tipos de desconto. Com uma interface, o carrinho aceita qualquer um deles sem mudar, e novas promoções entram sem mexer no que já funciona.
+explain:
+  en: An interface defines a contract (what must exist), with no implementation. An abstract class implements part of the contract and leaves the rest to its children, with "abstract". The child class inherits with ":" and implements the method with "override". "init" allows setting the property only when the object is created.
+  pt-BR: Uma interface define um contrato (o que deve existir), sem implementação. Uma classe abstrata implementa parte do contrato e deixa o resto para as filhas, com "abstract". A classe filha herda com ":" e implementa o método com "override". "init" permite atribuir a propriedade só na criação do objeto.
+checkpoint:
+  en: Discounts become a contract (IDesconto). DescontoPercentual already works and new kinds can be created later.
+  pt-BR: Descontos viram um contrato (IDesconto). O DescontoPercentual já funciona e novos tipos podem ser criados depois.
 syntax:
   - term: interface IDesconto
-    text: "Contrato: lista o que uma classe precisa ter, sem implementar. Por convenção o nome começa
-      com I."
+    text:
+      en: "Contract: lists what a class must have, without implementing it. By convention the name starts with I."
+      pt-BR: "Contrato: lista o que uma classe precisa ter, sem implementar. Por convenção o nome começa com I."
   - term: abstract class DescontoBase
-    text: "Classe que não pode ser instanciada diretamente: serve de base para outras."
+    text:
+      en: "A class that cannot be instantiated directly: it is a base for other classes."
+      pt-BR: "Classe que não pode ser instanciada diretamente: serve de base para outras."
   - term: public abstract decimal Aplicar(...)
-    text: Método sem corpo, que cada classe filha é obrigada a implementar.
+    text:
+      en: A method with no body, which every child class must implement.
+      pt-BR: Método sem corpo, que cada classe filha é obrigada a implementar.
   - term: ": DescontoBase / : IDesconto"
-    text: Os dois-pontos indicam herança de uma classe ou implementação de uma interface.
+    text:
+      en: The colon means inheriting from a class or implementing an interface.
+      pt-BR: Os dois-pontos indicam herança de uma classe ou implementação de uma interface.
   - term: public override ...
-    text: A classe filha fornece a implementação do método abstrato da classe base.
+    text:
+      en: The child class provides the implementation of the base class's abstract method.
+      pt-BR: A classe filha fornece a implementação do método abstrato da classe base.
   - term: "{ get; init; }"
-    text: Propriedade que só aceita valor na criação do objeto, por exemplo em new DescontoPercentual {
-      Percentual = 10 }.
+    text:
+      en: A property that only takes a value when the object is created, for example in new DescontoPercentual { Percentual = 10 }.
+      pt-BR: Propriedade que só aceita valor na criação do objeto, por exemplo em new DescontoPercentual { Percentual = 10 }.
   - term: = "";
-    text: Valor inicial da propriedade, para ela nunca ficar nula.
+    text:
+      en: Initial value of the property, so it is never null.
+      pt-BR: Valor inicial da propriedade, para ela nunca ficar nula.
 files:
   - api/Services/Desconto.cs

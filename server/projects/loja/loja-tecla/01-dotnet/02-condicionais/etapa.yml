@@ -1,22 +1,41 @@
-title: Condicionais
-why: "A loja precisa tomar decisões: avisar que um produto esgotou ou classificá-lo por faixa de
-  preço. Estas regras de negócio vão alimentar a vitrine e o carrinho."
-explain: "O if / else if / else executa um bloco conforme uma condição booleana. A switch expression
-  (C# 8+) devolve um valor: cada linha é padrão => resultado, e o _ é o caso padrão. O operador =>
-  em um método cria um método de expressão, uma forma curta para métodos de uma linha."
-checkpoint: "Regras de negócio da loja: a situação do estoque e a faixa de preço de um produto."
+title:
+  en: Conditionals
+  pt-BR: Condicionais
+why:
+  en: "The store has to make decisions: warn that a product is sold out or classify it by price range. These business rules will feed the storefront and the cart."
+  pt-BR: "A loja precisa tomar decisões: avisar que um produto esgotou ou classificá-lo por faixa de preço. Estas regras de negócio vão alimentar a vitrine e o carrinho."
+explain:
+  en: "if / else if / else runs a block depending on a boolean condition. The switch expression (C# 8+) returns a value: each line is pattern => result, and _ is the default case. The => operator on a method creates an expression-bodied method, a short form for one-line methods."
+  pt-BR: "O if / else if / else executa um bloco conforme uma condição booleana. A switch expression (C# 8+) devolve um valor: cada linha é padrão => resultado, e o _ é o caso padrão. O operador => em um método cria um método de expressão, uma forma curta para métodos de uma linha."
+checkpoint:
+  en: "Store business rules: the stock status and the price range of a product."
+  pt-BR: "Regras de negócio da loja: a situação do estoque e a faixa de preço de um produto."
 syntax:
   - term: if / else if / else
-    text: Executa o primeiro bloco cuja condição for verdadeira; o else cobre todos os outros casos.
-  - term: == e <=
-    text: Comparam valores e resultam em bool. == é igualdade; um único = é atribuição.
+    text:
+      en: Runs the first block whose condition is true; else covers every other case.
+      pt-BR: Executa o primeiro bloco cuja condição for verdadeira; o else cobre todos os outros casos.
+  - term:
+      en: == and <=
+      pt-BR: == e <=
+    text:
+      en: Compare values and result in a bool. == is equality; a single = is assignment.
+      pt-BR: Comparam valores e resultam em bool. == é igualdade; um único = é atribuição.
   - term: preco switch { ... }
-    text: "Switch expression: escolhe um resultado conforme o valor testado e devolve esse resultado."
+    text:
+      en: "Switch expression: picks a result according to the tested value and returns that result."
+      pt-BR: "Switch expression: escolhe um resultado conforme o valor testado e devolve esse resultado."
   - term: '>= 500 => "Premium"'
-    text: "Padrão relacional: se o valor for maior ou igual a 500, o resultado é o texto depois de =>."
+    text:
+      en: "Relational pattern: if the value is greater than or equal to 500, the result is the text after =>."
+      pt-BR: "Padrão relacional: se o valor for maior ou igual a 500, o resultado é o texto depois de =>."
   - term: _ => "Basico"
-    text: "O descarte _ é o caso padrão: vale quando nenhum padrão anterior combinou."
+    text:
+      en: "The discard _ is the default case: it applies when no earlier pattern matched."
+      pt-BR: "O descarte _ é o caso padrão: vale quando nenhum padrão anterior combinou."
   - term: Faixa(decimal preco) => ...
-    text: "Método de expressão: o => no lugar das chaves devolve o valor da expressão à direita."
+    text:
+      en: "Expression-bodied method: => instead of braces returns the value of the expression on the right."
+      pt-BR: "Método de expressão: o => no lugar das chaves devolve o valor da expressão à direita."
 files:
   - api/Services/Regras.cs

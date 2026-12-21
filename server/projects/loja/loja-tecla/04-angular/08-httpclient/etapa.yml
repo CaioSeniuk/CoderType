@@ -1,26 +1,38 @@
 title: HttpClient
-why: A vitrine deixa de usar produtos de exemplo e passa a mostrar os do banco SQLite, via API .NET.
-  Aqui as duas metades do projeto se encontram.
-explain: "O HttpClient faz chamadas HTTP e devolve Observables (fluxos do RxJS): nada acontece até
-  alguém se inscrever com subscribe(). O genérico, como get<Produto[]>, informa o tipo esperado da
-  resposta. O provideHttpClient() precisa ser registrado na configuração do app. A Vitrine deixa de
-  usar produtos de exemplo e busca os da API em C#. Suba a API (etapa 10 de EF) para ver os dados do
-  banco."
-checkpoint: A vitrine mostra os produtos que vêm do banco SQLite, pela API .NET. O ProdutoService é
-  o ponto único de acesso à API.
+why:
+  en: The storefront stops using sample products and starts showing the ones from the SQLite database, through the .NET API. Here the two halves of the project meet.
+  pt-BR: A vitrine deixa de usar produtos de exemplo e passa a mostrar os do banco SQLite, via API .NET. Aqui as duas metades do projeto se encontram.
+explain:
+  en: "HttpClient makes HTTP calls and returns Observables (RxJS streams): nothing happens until someone subscribes with subscribe(). The generic, as in get<Produto[]>, tells the expected response type. provideHttpClient() must be registered in the app configuration. The Vitrine stops using sample products and fetches the ones from the C# API. Start the API (step 10 of EF) to see the database data."
+  pt-BR: "O HttpClient faz chamadas HTTP e devolve Observables (fluxos do RxJS): nada acontece até alguém se inscrever com subscribe(). O genérico, como get<Produto[]>, informa o tipo esperado da resposta. O provideHttpClient() precisa ser registrado na configuração do app. A Vitrine deixa de usar produtos de exemplo e busca os da API em C#. Suba a API (etapa 10 de EF) para ver os dados do banco."
+checkpoint:
+  en: The storefront shows the products that come from the SQLite database, through the .NET API. ProdutoService is the single access point to the API.
+  pt-BR: A vitrine mostra os produtos que vêm do banco SQLite, pela API .NET. O ProdutoService é o ponto único de acesso à API.
 syntax:
   - term: provideHttpClient()
-    text: Registra o HttpClient na configuração do app. Sem isso, inject(HttpClient) falha.
+    text:
+      en: Registers HttpClient in the app configuration. Without it, inject(HttpClient) fails.
+      pt-BR: Registra o HttpClient na configuração do app. Sem isso, inject(HttpClient) falha.
   - term: ApplicationConfig
-    text: Tipo do objeto de configuração, que lista os providers do app.
+    text:
+      en: Type of the configuration object, which lists the app's providers.
+      pt-BR: Tipo do objeto de configuração, que lista os providers do app.
   - term: this.http.get<Produto[]>(url)
-    text: Faz a chamada GET. O <Produto[]> informa o tipo esperado da resposta.
+    text:
+      en: Makes the GET call. <Produto[]> tells the expected response type.
+      pt-BR: Faz a chamada GET. O <Produto[]> informa o tipo esperado da resposta.
   - term: Observable<Produto[]>
-    text: "Fluxo de dados do RxJS: nada acontece até alguém se inscrever."
+    text:
+      en: "An RxJS data stream: nothing happens until someone subscribes."
+      pt-BR: "Fluxo de dados do RxJS: nada acontece até alguém se inscrever."
   - term: .subscribe(lista => this.produtos.set(lista))
-    text: Inscreve-se e, quando a resposta chega, grava no signal.
+    text:
+      en: Subscribes and, when the response arrives, stores it in the signal.
+      pt-BR: Inscreve-se e, quando a resposta chega, grava no signal.
   - term: constructor() { ... }
-    text: Roda ao criar o componente. Aqui dispara a busca dos produtos.
+    text:
+      en: Runs when the component is created. Here it triggers fetching the products.
+      pt-BR: Roda ao criar o componente. Aqui dispara a busca dos produtos.
 files:
   - web/src/app/app.config.ts
   - web/src/app/produto.service.ts

@@ -1,28 +1,44 @@
-title: "Controle de fluxo: @if e @for"
-why: Com @for a vitrine mostra quantos produtos existirem, e com @if exibe "Esgotado" quando for o
-  caso. A tela passa a se adaptar aos dados.
-explain: '@if mostra um bloco só quando a condição é verdadeira, e @else cobre o contrário. @for
-  repete um bloco para cada item; o "track" diz como identificar cada item, o que deixa a
-  renderização eficiente quando a lista muda. A lista agora é um signal de Produto (interface do
-  TypeScript) e o template mora em um arquivo HTML separado, ligado por templateUrl.'
-checkpoint: A vitrine lista dois produtos de exemplo, mostra "Esgotado" quando o estoque é 0 e conta
-  o carrinho.
+title:
+  en: "Control flow: @if and @for"
+  pt-BR: "Controle de fluxo: @if e @for"
+why:
+  en: With @for the storefront shows however many products exist, and with @if it shows "Sold out" when needed. The screen starts adapting to the data.
+  pt-BR: Com @for a vitrine mostra quantos produtos existirem, e com @if exibe "Esgotado" quando for o caso. A tela passa a se adaptar aos dados.
+explain:
+  en: '@if shows a block only when the condition is true, and @else covers the opposite. @for repeats a block for each item; "track" says how to identify each item, which keeps rendering efficient when the list changes. The list is now a signal of Produto (the TypeScript interface) and the template lives in a separate HTML file, linked by templateUrl.'
+  pt-BR: '@if mostra um bloco só quando a condição é verdadeira, e @else cobre o contrário. @for repete um bloco para cada item; o "track" diz como identificar cada item, o que deixa a renderização eficiente quando a lista muda. A lista agora é um signal de Produto (interface do TypeScript) e o template mora em um arquivo HTML separado, ligado por templateUrl.'
+checkpoint:
+  en: The storefront lists two sample products, shows "Sold out" when stock is 0 and counts the cart.
+  pt-BR: A vitrine lista dois produtos de exemplo, mostra "Esgotado" quando o estoque é 0 e conta o carrinho.
 syntax:
   - term: "@if (...) { } @else { }"
-    text: Mostra um bloco só se a condição for verdadeira. @else cobre o contrário.
+    text:
+      en: Shows a block only if the condition is true. @else covers the opposite.
+      pt-BR: Mostra um bloco só se a condição for verdadeira. @else cobre o contrário.
   - term: "@for (p of produtos(); track p.id)"
-    text: Repete o bloco para cada item. track diz como identificar cada um quando a lista muda.
+    text:
+      en: Repeats the block for each item. track says how to identify each one when the list changes.
+      pt-BR: Repete o bloco para cada item. track diz como identificar cada um quando a lista muda.
   - term: 'templateUrl: "./vitrine.html"'
-    text: O HTML mora em um arquivo separado, em vez de dentro do decorator.
+    text:
+      en: The HTML lives in a separate file, instead of inside the decorator.
+      pt-BR: O HTML mora em um arquivo separado, em vez de dentro do decorator.
   - term: signal<Produto[]>([...])
-    text: "Signal tipado: o <Produto[]> diz o que ele guarda."
+    text:
+      en: "Typed signal: <Produto[]> says what it holds."
+      pt-BR: "Signal tipado: o <Produto[]> diz o que ele guarda."
   - term: "[...lista, produto]"
-    text: Cria uma nova lista com o item no fim. Signals precisam de um valor novo, não de uma lista
-      alterada.
+    text:
+      en: Creates a new list with the item at the end. Signals need a new value, not a mutated list.
+      pt-BR: Cria uma nova lista com o item no fim. Signals precisam de um valor novo, não de uma lista alterada.
   - term: (click)="adicionar(p)"
-    text: Passa o item atual do @for para o método.
+    text:
+      en: Passes the current @for item to the method.
+      pt-BR: Passa o item atual do @for para o método.
   - term: p.estoque === 0
-    text: "Comparação estrita: igualdade de valor e de tipo."
+    text:
+      en: "Strict comparison: equality of value and type."
+      pt-BR: "Comparação estrita: igualdade de valor e de tipo."
 files:
   - web/src/app/vitrine.ts
   - web/src/app/vitrine.html

@@ -1,29 +1,48 @@
-title: Formulários reativos
-why: "O formulário de cadastro fecha o projeto: o usuário cria um produto, a API grava no banco e
-  ele aparece na vitrine. Tudo o que você digitou trabalha junto."
-explain: 'Nos formulários reativos você define a estrutura e as validações na classe. O FormBuilder
-  monta o grupo de campos: cada campo tem um valor inicial e uma lista de validadores (required,
-  min, maxLength). "nonNullable" evita valores null, e getRawValue() devolve o objeto no formato
-  NovoProduto, o tipo que você criou no TypeScript. Ao salvar, o Router leva de volta à vitrine.'
-checkpoint: 'Projeto completo: a página "Novo produto" cadastra um produto pela API .NET, e ele
-  aparece na vitrine, vindo do banco.'
+title:
+  en: Reactive forms
+  pt-BR: Formulários reativos
+why:
+  en: "The create form closes the project: the user creates a product, the API saves it in the database and it shows up in the storefront. Everything you typed works together."
+  pt-BR: "O formulário de cadastro fecha o projeto: o usuário cria um produto, a API grava no banco e ele aparece na vitrine. Tudo o que você digitou trabalha junto."
+explain:
+  en: 'In reactive forms you define the structure and the validations in the class. FormBuilder builds the group of fields: each field has an initial value and a list of validators (required, min, maxLength). "nonNullable" avoids null values, and getRawValue() returns the object in the NovoProduto shape, the type you created in TypeScript. On save, the Router takes you back to the storefront.'
+  pt-BR: 'Nos formulários reativos você define a estrutura e as validações na classe. O FormBuilder monta o grupo de campos: cada campo tem um valor inicial e uma lista de validadores (required, min, maxLength). "nonNullable" evita valores null, e getRawValue() devolve o objeto no formato NovoProduto, o tipo que você criou no TypeScript. Ao salvar, o Router leva de volta à vitrine.'
+checkpoint:
+  en: 'Project complete: the "New product" page creates a product through the .NET API, and it shows up in the storefront, coming from the database.'
+  pt-BR: 'Projeto completo: a página "Novo produto" cadastra um produto pela API .NET, e ele aparece na vitrine, vindo do banco.'
 syntax:
   - term: inject(FormBuilder)
-    text: Ajudante que monta formulários com pouco código.
+    text:
+      en: A helper that builds forms with little code.
+      pt-BR: Ajudante que monta formulários com pouco código.
   - term: this.fb.nonNullable.group({ ... })
-    text: Cria o grupo de campos. nonNullable evita valores null.
+    text:
+      en: Creates the group of fields. nonNullable avoids null values.
+      pt-BR: Cria o grupo de campos. nonNullable evita valores null.
   - term: 'nome: ["", [Validators.required, ...]]'
-    text: "Cada campo: valor inicial e lista de validadores."
+    text:
+      en: "Each field: initial value and list of validators."
+      pt-BR: "Cada campo: valor inicial e lista de validadores."
   - term: '[formGroup]="form" formControlName="nome"'
-    text: Liga o formulário e cada input à definição da classe.
+    text:
+      en: Binds the form and each input to the class definition.
+      pt-BR: Liga o formulário e cada input à definição da classe.
   - term: (ngSubmit)="salvar()"
-    text: Chama o método quando o formulário é enviado.
+    text:
+      en: Calls the method when the form is submitted.
+      pt-BR: Chama o método quando o formulário é enviado.
   - term: '[disabled]="form.invalid"'
-    text: Desabilita o botão enquanto houver validação falhando.
+    text:
+      en: Disables the button while some validation fails.
+      pt-BR: Desabilita o botão enquanto houver validação falhando.
   - term: getRawValue()
-    text: Devolve os valores, no formato de NovoProduto.
+    text:
+      en: Returns the values, in the NovoProduto shape.
+      pt-BR: Devolve os valores, no formato de NovoProduto.
   - term: this.router.navigate(["/"])
-    text: Muda de página por código, depois de salvar.
+    text:
+      en: Changes pages from code, after saving.
+      pt-BR: Muda de página por código, depois de salvar.
 files:
   - web/src/app/produto.service.ts
   - web/src/app/cadastro-produto.ts

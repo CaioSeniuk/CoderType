@@ -1,26 +1,43 @@
-title: Promises e async/await
-why: Aqui o front-end conversa de fato com o backend .NET. Esta é a ligação entre as duas metades da
-  loja.
-explain: "Uma função async sempre devolve uma Promise, e Promise<Produto[]> indica que ela resolve
-  com um array de produtos. O await pausa a função até a Promise terminar. fetch não lança erro em
-  respostas 4xx/5xx, então verificamos resposta.ok. Aqui você junta tudo: tipos, validação e a API
-  em C#. Rodar o backend na porta 5080 é necessário para chamar de verdade."
-checkpoint: "Há um cliente da API em TypeScript puro: buscarProdutos e criarProduto, falando com o
-  backend .NET."
+title:
+  en: Promises and async/await
+  pt-BR: Promises e async/await
+why:
+  en: Here the front-end actually talks to the .NET backend. This is the link between the two halves of the store.
+  pt-BR: Aqui o front-end conversa de fato com o backend .NET. Esta é a ligação entre as duas metades da loja.
+explain:
+  en: "An async function always returns a Promise, and Promise<Produto[]> says it resolves with an array of products. await pauses the function until the Promise finishes. fetch does not throw on 4xx/5xx responses, so we check resposta.ok. Here you bring everything together: types, validation and the C# API. The backend must be running on port 5080 to really call it."
+  pt-BR: "Uma função async sempre devolve uma Promise, e Promise<Produto[]> indica que ela resolve com um array de produtos. O await pausa a função até a Promise terminar. fetch não lança erro em respostas 4xx/5xx, então verificamos resposta.ok. Aqui você junta tudo: tipos, validação e a API em C#. Rodar o backend na porta 5080 é necessário para chamar de verdade."
+checkpoint:
+  en: "There is an API client in plain TypeScript: buscarProdutos and criarProduto, talking to the .NET backend."
+  pt-BR: "Há um cliente da API em TypeScript puro: buscarProdutos e criarProduto, falando com o backend .NET."
 syntax:
   - term: "async function ...: Promise<Produto[]>"
-    text: Função async sempre devolve uma Promise. Promise<Produto[]> resolve com um array de produtos.
+    text:
+      en: An async function always returns a Promise. Promise<Produto[]> resolves with an array of products.
+      pt-BR: Função async sempre devolve uma Promise. Promise<Produto[]> resolve com um array de produtos.
   - term: await fetch(...)
-    text: Pausa a função até a requisição terminar e devolve a resposta.
+    text:
+      en: Pauses the function until the request finishes and returns the response.
+      pt-BR: Pausa a função até a requisição terminar e devolve a resposta.
   - term: if (!resposta.ok)
-    text: fetch não falha em 404 ou 500, então verifica-se ok (status 200 a 299).
+    text:
+      en: fetch does not fail on 404 or 500, so check ok (status 200 to 299).
+      pt-BR: fetch não falha em 404 ou 500, então verifica-se ok (status 200 a 299).
   - term: RequestInit
-    text: "Tipo das opções do fetch: method, headers, body."
+    text:
+      en: "Type of the fetch options: method, headers, body."
+      pt-BR: "Tipo das opções do fetch: method, headers, body."
   - term: JSON.stringify(dados)
-    text: Converte o objeto em texto JSON para enviar no corpo da requisição.
+    text:
+      en: Turns the object into JSON text to send in the request body.
+      pt-BR: Converte o objeto em texto JSON para enviar no corpo da requisição.
   - term: "resposta.status === 204 ? null : resposta.json()"
-    text: Em 204 não há corpo. Senão lê o JSON, que é outra Promise.
+    text:
+      en: A 204 has no body. Otherwise read the JSON, which is another Promise.
+      pt-BR: Em 204 não há corpo. Senão lê o JSON, que é outra Promise.
   - term: criado as Produto
-    text: "Afirmação de tipo: confia que o que veio da API tem o formato de Produto."
+    text:
+      en: "Type assertion: trusts that what came from the API has the shape of Produto."
+      pt-BR: "Afirmação de tipo: confia que o que veio da API tem o formato de Produto."
 files:
   - web/src/app/core/api-loja.ts

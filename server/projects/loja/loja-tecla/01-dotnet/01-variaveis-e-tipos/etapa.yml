@@ -1,32 +1,43 @@
-title: Variáveis e tipos
-why: Toda a loja gira em torno de dados (nome, preço, estoque). Aqui você aprende a guardá-los com o
-  tipo certo, principalmente decimal para dinheiro, base de qualquer conta que a loja fizer.
-explain: 'C# é fortemente tipado: cada variável tem um tipo (string, int, decimal, bool). Para
-  dinheiro use decimal, que não tem os erros de arredondamento do double; o sufixo m marca o literal
-  como decimal. Com "var" o compilador descobre o tipo sozinho. O prefixo $ cria uma string
-  interpolada: o que está dentro de { } vira o valor da variável. Uma "static class" agrupa métodos
-  que você chama sem criar objeto. Organização do projeto (padrão Repository + Service): Models
-  guarda os dados do domínio, Data fala com o banco, Repositories isola o acesso ao banco, Services
-  concentra as regras da loja e Endpoints expõe as rotas HTTP. Nestas primeiras etapas você pratica
-  C# em arquivos de Services e Models; as demais pastas aparecem nas etapas seguintes.'
-checkpoint: A API compila e já tem a Etiqueta, que monta o texto de um produto. Ainda não aparece em
-  nenhuma rota.
+title:
+  en: Variables and types
+  pt-BR: Variáveis e tipos
+why:
+  en: The whole store revolves around data (name, price, stock). Here you learn to store it with the right type, especially decimal for money, the basis of every calculation the store will make.
+  pt-BR: Toda a loja gira em torno de dados (nome, preço, estoque). Aqui você aprende a guardá-los com o tipo certo, principalmente decimal para dinheiro, base de qualquer conta que a loja fizer.
+explain:
+  en: "C# is strongly typed: every variable has a type (string, int, decimal, bool). For money use decimal, which does not have double's rounding errors; the m suffix marks the literal as decimal. With \"var\" the compiler infers the type by itself. The $ prefix creates an interpolated string: what is inside { } becomes the variable's value. A \"static class\" groups methods you call without creating an object. Project layout (Repository + Service pattern): Models holds the domain data, Data talks to the database, Repositories isolates database access, Services holds the store rules and Endpoints exposes the HTTP routes. In these first steps you practice C# in Services and Models files; the other folders show up in the next steps."
+  pt-BR: 'C# é fortemente tipado: cada variável tem um tipo (string, int, decimal, bool). Para dinheiro use decimal, que não tem os erros de arredondamento do double; o sufixo m marca o literal como decimal. Com "var" o compilador descobre o tipo sozinho. O prefixo $ cria uma string interpolada: o que está dentro de { } vira o valor da variável. Uma "static class" agrupa métodos que você chama sem criar objeto. Organização do projeto (padrão Repository + Service): Models guarda os dados do domínio, Data fala com o banco, Repositories isola o acesso ao banco, Services concentra as regras da loja e Endpoints expõe as rotas HTTP. Nestas primeiras etapas você pratica C# em arquivos de Services e Models; as demais pastas aparecem nas etapas seguintes.'
+checkpoint:
+  en: The API compiles and already has Etiqueta, which builds a product's label text. It is not exposed in any route yet.
+  pt-BR: A API compila e já tem a Etiqueta, que monta o texto de um produto. Ainda não aparece em nenhuma rota.
 syntax:
   - term: public static class Etiqueta
-    text: public deixa o tipo visível em todo o projeto. static class só tem membros estáticos, chamados
-      pelo nome da classe, sem usar new.
+    text:
+      en: public makes the type visible in the whole project. A static class only has static members, called through the class name, without new.
+      pt-BR: public deixa o tipo visível em todo o projeto. static class só tem membros estáticos, chamados pelo nome da classe, sem usar new.
   - term: string nome = "Teclado";
-    text: "Declara uma variável: tipo, nome e valor. Textos usam aspas duplas."
+    text:
+      en: "Declares a variable: type, name and value. Text uses double quotes."
+      pt-BR: "Declara uma variável: tipo, nome e valor. Textos usam aspas duplas."
   - term: decimal preco = 199.90m;
-    text: decimal é o tipo exato para dinheiro. O m no fim marca o literal como decimal (sem ele seria
-      double).
+    text:
+      en: decimal is the exact type for money. The m at the end marks the literal as decimal (without it, it would be double).
+      pt-BR: decimal é o tipo exato para dinheiro. O m no fim marca o literal como decimal (sem ele seria double).
   - term: int / bool
-    text: int guarda números inteiros. bool guarda true ou false.
+    text:
+      en: int stores whole numbers. bool stores true or false.
+      pt-BR: int guarda números inteiros. bool guarda true ou false.
   - term: var marca = "Tecla";
-    text: "O compilador deduz o tipo pelo valor. A variável continua fortemente tipada: aqui é string."
+    text:
+      en: "The compiler infers the type from the value. The variable is still strongly typed: here it is a string."
+      pt-BR: "O compilador deduz o tipo pelo valor. A variável continua fortemente tipada: aqui é string."
   - term: $"{marca} {nome}"
-    text: "String interpolada: o que está entre { } é trocado pelo valor da expressão."
+    text:
+      en: "Interpolated string: what is between { } is replaced by the value of the expression."
+      pt-BR: "String interpolada: o que está entre { } é trocado pelo valor da expressão."
   - term: return
-    text: Devolve o valor do método para quem o chamou.
+    text:
+      en: Returns the method's value to the caller.
+      pt-BR: Devolve o valor do método para quem o chamou.
 files:
   - api/Services/Etiqueta.cs

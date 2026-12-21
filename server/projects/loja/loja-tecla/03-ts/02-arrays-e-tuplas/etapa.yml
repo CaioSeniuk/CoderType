@@ -1,21 +1,35 @@
-title: Arrays e tuplas
-why: A vitrine terá filtros por faixa de preço e por categoria. Estas listas tipadas dão a base para
-  esses filtros.
-explain: 'Um array tipado usa tipo[] ou Array<tipo>. Uma tupla é um array de tamanho fixo em que
-  cada posição tem seu próprio tipo: [number, number] é um par mínimo/máximo. "readonly" impede
-  alterar o array depois de criado. A desestruturação [minimo, maximo] extrai os itens para
-  variáveis.'
-checkpoint: Existem as faixas de preço da loja (tuplas) e a lista de categorias.
+title:
+  en: Arrays and tuples
+  pt-BR: Arrays e tuplas
+why:
+  en: The storefront will have filters by price range and by category. These typed lists are the basis for those filters.
+  pt-BR: A vitrine terá filtros por faixa de preço e por categoria. Estas listas tipadas dão a base para esses filtros.
+explain:
+  en: 'A typed array uses type[] or Array<type>. A tuple is a fixed-size array where each position has its own type: [number, number] is a min/max pair. "readonly" prevents changing the array after it is created. Destructuring [minimo, maximo] pulls the items out into variables.'
+  pt-BR: 'Um array tipado usa tipo[] ou Array<tipo>. Uma tupla é um array de tamanho fixo em que cada posição tem seu próprio tipo: [number, number] é um par mínimo/máximo. "readonly" impede alterar o array depois de criado. A desestruturação [minimo, maximo] extrai os itens para variáveis.'
+checkpoint:
+  en: The store's price ranges (tuples) and the list of categories exist.
+  pt-BR: Existem as faixas de preço da loja (tuplas) e a lista de categorias.
 syntax:
   - term: "[number, number][]"
-    text: Array de tuplas. Tupla é um array de tamanho fixo em que cada posição tem seu tipo.
+    text:
+      en: Array of tuples. A tuple is a fixed-size array where each position has its own type.
+      pt-BR: Array de tuplas. Tupla é um array de tamanho fixo em que cada posição tem seu tipo.
   - term: readonly string[]
-    text: Array que não pode ser alterado depois de criado.
+    text:
+      en: An array that cannot be changed after it is created.
+      pt-BR: Array que não pode ser alterado depois de criado.
   - term: Math.max(...precos)
-    text: O spread (...) espalha os itens do array como argumentos separados.
+    text:
+      en: The spread (...) spreads the array items as separate arguments.
+      pt-BR: O spread (...) espalha os itens do array como argumentos separados.
   - term: const [minimo, maximo] = faixa;
-    text: "Desestruturação: extrai cada posição da tupla para uma variável."
+    text:
+      en: "Destructuring: pulls each position of the tuple into a variable."
+      pt-BR: "Desestruturação: extrai cada posição da tupla para uma variável."
   - term: minimo + " a " + maximo
-    text: O + também junta textos; números são convertidos.
+    text:
+      en: + also joins text; numbers are converted.
+      pt-BR: O + também junta textos; números são convertidos.
 files:
   - web/src/app/core/faixas.ts

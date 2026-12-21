@@ -68,7 +68,7 @@ trilhas:
                 print("Olá")
 ```
 
-Cada etapa precisa de `title`, `why`, `explain`, `checkpoint` e ao menos 3 itens em `syntax`. Os projetos ficam em `server/projects/<id>/` (no Docker, no volume `projetos`). Para editar direto nas pastas, copie `server/projects/_template/`, que é um exemplo comentado.
+Cada etapa precisa de `title`, `why`, `explain`, `checkpoint` e ao menos 3 itens em `syntax`. Qualquer texto pode ser bilíngue (`title: { en: First step, pt-BR: Primeira etapa }`); o app troca entre inglês e português pelo seletor **EN | PT**. Os projetos ficam em `server/projects/<id>/` (no Docker, no volume `projetos`). Para editar direto nas pastas, copie `server/projects/_template/`, que é um exemplo comentado.
 
 ## Testes
 

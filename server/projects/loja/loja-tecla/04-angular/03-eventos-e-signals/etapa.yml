@@ -1,20 +1,35 @@
-title: Eventos e signals
-why: Uma loja precisa reagir ao cliente. Eventos capturam o clique em "Adicionar", e signals
-  atualizam o contador do carrinho na tela na hora.
-explain: "O event binding (click) chama um método da classe quando o evento acontece. Um signal é um
-  valor reativo: você lê chamando como função, noCarrinho(), e altera com set() ou update(). O
-  Angular atualiza só os pontos da tela que dependem dele."
-checkpoint: Um botão "Adicionar" incrementa o contador do carrinho na tela.
+title:
+  en: Events and signals
+  pt-BR: Eventos e signals
+why:
+  en: A store has to react to the customer. Events catch the click on "Add", and signals update the cart counter on screen right away.
+  pt-BR: Uma loja precisa reagir ao cliente. Eventos capturam o clique em "Adicionar", e signals atualizam o contador do carrinho na tela na hora.
+explain:
+  en: "Event binding (click) calls a class method when the event happens. A signal is a reactive value: you read it by calling it as a function, noCarrinho(), and change it with set() or update(). Angular updates only the parts of the screen that depend on it."
+  pt-BR: "O event binding (click) chama um método da classe quando o evento acontece. Um signal é um valor reativo: você lê chamando como função, noCarrinho(), e altera com set() ou update(). O Angular atualiza só os pontos da tela que dependem dele."
+checkpoint:
+  en: An "Add" button increments the cart counter on screen.
+  pt-BR: Um botão "Adicionar" incrementa o contador do carrinho na tela.
 syntax:
   - term: signal(0)
-    text: Cria um valor reativo com valor inicial 0.
+    text:
+      en: Creates a reactive value with initial value 0.
+      pt-BR: Cria um valor reativo com valor inicial 0.
   - term: noCarrinho()
-    text: Lê o signal chamando como função. No template ele também precisa dos parênteses.
+    text:
+      en: Reads the signal by calling it as a function. In the template it also needs the parentheses.
+      pt-BR: Lê o signal chamando como função. No template ele também precisa dos parênteses.
   - term: this.noCarrinho.update(valor => valor + 1)
-    text: Altera o signal a partir do valor atual. set(x) troca direto.
+    text:
+      en: Changes the signal from its current value. set(x) replaces it directly.
+      pt-BR: Altera o signal a partir do valor atual. set(x) troca direto.
   - term: (click)="adicionar()"
-    text: "Event binding: chama o método da classe quando o evento acontece."
+    text:
+      en: "Event binding: calls the class method when the event happens."
+      pt-BR: "Event binding: chama o método da classe quando o evento acontece."
   - term: import { Component, signal }
-    text: Os signals vêm de @angular/core, junto com Component.
+    text:
+      en: Signals come from @angular/core, together with Component.
+      pt-BR: Os signals vêm de @angular/core, junto com Component.
 files:
   - web/src/app/vitrine.ts

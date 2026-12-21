@@ -1,21 +1,35 @@
-title: Métodos
-why: As contas de preço (soma, média, desconto) são usadas em vários lugares. Centralizá-las em
-  métodos evita erros e deixa o carrinho e os relatórios simples.
-explain: 'Um método agrupa código reutilizável: tipo de retorno, nome e parâmetros. "params" aceita
-  quantos argumentos você quiser, agrupados em um array. Sum() vem do LINQ, que você vê na etapa 8.
-  Math.Round arredonda o decimal para 2 casas, como em dinheiro.'
-checkpoint: "A classe Precos centraliza as contas: somar, tirar a média e aplicar desconto percentual."
+title:
+  en: Methods
+  pt-BR: Métodos
+why:
+  en: Price calculations (sum, average, discount) are used in many places. Centralizing them in methods avoids mistakes and keeps the cart and the reports simple.
+  pt-BR: As contas de preço (soma, média, desconto) são usadas em vários lugares. Centralizá-las em métodos evita erros e deixa o carrinho e os relatórios simples.
+explain:
+  en: 'A method groups reusable code: return type, name and parameters. "params" accepts as many arguments as you want, grouped into an array. Sum() comes from LINQ, which you see in step 8. Math.Round rounds the decimal to 2 places, as with money.'
+  pt-BR: 'Um método agrupa código reutilizável: tipo de retorno, nome e parâmetros. "params" aceita quantos argumentos você quiser, agrupados em um array. Sum() vem do LINQ, que você vê na etapa 8. Math.Round arredonda o decimal para 2 casas, como em dinheiro.'
+checkpoint:
+  en: "The Precos class centralizes the math: adding, averaging and applying a percentage discount."
+  pt-BR: "A classe Precos centraliza as contas: somar, tirar a média e aplicar desconto percentual."
 syntax:
   - term: static decimal Somar(decimal a, decimal b)
-    text: "Assinatura do método: static (chamado pela classe), tipo de retorno, nome e parâmetros
-      tipados."
+    text:
+      en: "Method signature: static (called through the class), return type, name and typed parameters."
+      pt-BR: "Assinatura do método: static (chamado pela classe), tipo de retorno, nome e parâmetros tipados."
   - term: params decimal[] valores
-    text: Aceita quantos argumentos você quiser; eles chegam agrupados em um array.
+    text:
+      en: Accepts as many arguments as you want; they arrive grouped into an array.
+      pt-BR: Aceita quantos argumentos você quiser; eles chegam agrupados em um array.
   - term: valores.Sum() / valores.Length
-    text: Sum() soma os elementos (LINQ) e Length conta quantos são.
+    text:
+      en: Sum() adds the elements (LINQ) and Length counts how many there are.
+      pt-BR: Sum() soma os elementos (LINQ) e Length conta quantos são.
   - term: => Math.Round(..., 2)
-    text: Método de expressão. Math.Round(x, 2) arredonda para 2 casas decimais, como em dinheiro.
+    text:
+      en: Expression-bodied method. Math.Round(x, 2) rounds to 2 decimal places, as with money.
+      pt-BR: Método de expressão. Math.Round(x, 2) arredonda para 2 casas decimais, como em dinheiro.
   - term: preco * percentual / 100
-    text: "Operadores aritméticos: * e / têm prioridade sobre - e +; parênteses mudam a ordem."
+    text:
+      en: "Arithmetic operators: * and / take precedence over - and +; parentheses change the order."
+      pt-BR: "Operadores aritméticos: * e / têm prioridade sobre - e +; parênteses mudam a ordem."
 files:
   - api/Services/Precos.cs

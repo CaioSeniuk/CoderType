@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
 import { importar, projects, templateZip } from './projects';
 import { arquivosDoProjeto, criarZip } from './download';
+import { LessonError, langFrom } from './messages';
 
 const pasta = join(__dirname, '..', 'public');
 const porta = Number(process.env.PORT) || 3000;
@@ -33,7 +34,7 @@ createServer((req, res) => {
     req.on('data', c => { tam += c.length; if (tam <= MAX_ZIP) partes.push(c); });
     req.on('end', () => {
       try {
-        if (tam > MAX_ZIP) throw new Error('o arquivo passa de ' + MAX_ZIP / 1_000_000 + ' MB');
+        if (tam > MAX_ZIP) throw new LessonError('', 'tooBig', { mb: MAX_ZIP / 1_000_000 });
         importar(Buffer.concat(partes));
         licoes = JSON.stringify(projects);
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -41,7 +42,7 @@ createServer((req, res) => {
       } catch (e) {
         res.statusCode = 400;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.end((e as Error).message);
+        res.end(e instanceof LessonError ? e.in(langFrom(req.headers['accept-language'])) : (e as Error).message);
       }
     });
     return;
@@ -86,4 +87,4 @@ createServer((req, res) => {
   createReadStream(arquivo)
     .on('error', () => (res.headersSent ? res.destroy() : res.writeHead(500).end()))
     .pipe(res);
-}).listen(porta, () => console.log('CoderType em http://localhost:' + porta));
+}).listen(porta, () => console.log('CoderType on http://localhost:' + porta));

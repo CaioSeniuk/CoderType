@@ -1,34 +1,36 @@
+import type { Localized } from './i18n';
+
 export interface SourceFile {
   path: string;
   code: string;
 }
 
 export interface SyntaxItem {
-  term: string;
-  text: string;
+  term: Localized;
+  text: Localized;
 }
 
 export interface Step {
-  title: string;
-  why: string;
-  explain: string;
-  run?: string;
-  checkpoint: string;
+  title: Localized;
+  why: Localized;
+  explain: Localized;
+  run?: Localized;
+  checkpoint: Localized;
   syntax: SyntaxItem[];
   files: SourceFile[];
 }
 
 export interface Stack {
   id: string;
-  area: string;
-  name: string;
+  area: Localized;
+  name: Localized;
   steps: Step[];
 }
 
 export interface Project {
   id: string;
-  name: string;
-  description: string;
-  resumo: string;
+  name: Localized;
+  description?: Localized;
+  resumo?: Localized;
   stacks: Stack[];
 }

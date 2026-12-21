@@ -1,4 +1,5 @@
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
+import { LessonError } from './messages';
 
 export interface ZipEntry {
   path: string;
@@ -11,21 +12,21 @@ const MAX_TOTAL = 10_000_000; // descompactado; limita zip bomb (zip pequeno que
 // shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8 (outro cai em "corrompido"); basta para o que o CoderType gera e para zips do Finder/Explorer
 // segurança: caminho que sai da pasta recusa o zip inteiro; devolve true para pular (pasta e lixo do Finder)
 function pularOuRecusar(nome: string): boolean {
-  if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new Error('zip: caminho inválido "' + nome + '"');
+  if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new LessonError('zip', 'zipPath', { path: nome });
   return nome.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$)/.test(nome);
 }
 
 export function lerZip(zip: Buffer): ZipEntry[] {
   try {
     const fim = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-    if (fim < 0) throw new Error('zip: o arquivo não é um .zip válido');
+    if (fim < 0) throw new LessonError('zip', 'notZip');
     const total = zip.readUInt16LE(fim + 10);
-    if (total > MAX_ENTRADAS) throw new Error('zip: arquivos demais (máximo ' + MAX_ENTRADAS + ')');
+    if (total > MAX_ENTRADAS) throw new LessonError('zip', 'tooManyFiles', { max: MAX_ENTRADAS });
     let c = zip.readUInt32LE(fim + 16);
     const saida: ZipEntry[] = [];
     let restante = MAX_TOTAL;
     for (let i = 0; i < total; i++) {
-      if (zip.readUInt32LE(c) !== 0x02014b50) throw new Error('zip: diretório corrompido');
+      if (zip.readUInt32LE(c) !== 0x02014b50) throw new LessonError('zip', 'corruptDirectory');
       const metodo = zip.readUInt16LE(c + 10);
       const tam = zip.readUInt32LE(c + 20);
       const nomeLen = zip.readUInt16LE(c + 28);
@@ -37,12 +38,12 @@ export function lerZip(zip: Buffer): ZipEntry[] {
       const dados = zip.subarray(ini, ini + tam);
       const bruto = metodo === 0 ? dados : inflateRawSync(dados, { maxOutputLength: Math.max(restante, 1) });
       restante -= bruto.length;
-      if (restante < 0) throw new Error('zip: o conteúdo passa de ' + MAX_TOTAL / 1_000_000 + ' MB descompactado');
+      if (restante < 0) throw new LessonError('zip', 'tooBigUnzipped', { mb: MAX_TOTAL / 1_000_000 });
       saida.push({ path: nome, conteudo: bruto.toString('utf8') });
     }
     return saida;
   } catch (e) {
-    throw new Error(e instanceof Error && e.message.startsWith('zip:') ? e.message : 'zip: arquivo corrompido ou grande demais');
+    throw e instanceof LessonError ? e : new LessonError('zip', 'corrupt');
   }
 }
 

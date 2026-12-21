@@ -1,25 +1,40 @@
-title: Componente standalone
-why: "O Angular entra em cena: o componente é a unidade básica de qualquer tela. Esta etapa põe a
-  primeira página da loja no ar."
-explain: 'O componente é o bloco básico do Angular: uma classe TypeScript decorada com @Component. O
-  "selector" é a tag HTML que o representa (app-root é a raiz, já usada no index.html) e "template"
-  é o HTML. O projeto gerado traz um componente de boas-vindas enorme: este arquivo o substitui por
-  um bem simples. Rode o comando antes para apagar os arquivos de template que não serão mais
-  usados.'
+title:
+  en: Standalone component
+  pt-BR: Componente standalone
+why:
+  en: "Angular comes in: the component is the basic unit of any screen. This step puts the store's first page online."
+  pt-BR: "O Angular entra em cena: o componente é a unidade básica de qualquer tela. Esta etapa põe a primeira página da loja no ar."
+explain:
+  en: "The component is Angular's basic building block: a TypeScript class decorated with @Component. The \"selector\" is the HTML tag that represents it (app-root is the root, already used in index.html) and \"template\" is the HTML. The generated project ships a huge welcome component: this file replaces it with a very simple one. Run the command first to delete the template files that will not be used anymore."
+  pt-BR: 'O componente é o bloco básico do Angular: uma classe TypeScript decorada com @Component. O "selector" é a tag HTML que o representa (app-root é a raiz, já usada no index.html) e "template" é o HTML. O projeto gerado traz um componente de boas-vindas enorme: este arquivo o substitui por um bem simples. Rode o comando antes para apagar os arquivos de template que não serão mais usados.'
 run: rm -f web/src/app/app.html web/src/app/app.css
-checkpoint: Com "ng serve" em web/, a página mostra o título da loja.
+checkpoint:
+  en: With "ng serve" in web/, the page shows the store title.
+  pt-BR: Com "ng serve" em web/, a página mostra o título da loja.
 syntax:
   - term: import { Component } from "@angular/core";
-    text: Importa o decorator Component, o bloco básico do Angular.
+    text:
+      en: Imports the Component decorator, Angular's basic building block.
+      pt-BR: Importa o decorator Component, o bloco básico do Angular.
   - term: "@Component({ ... })"
-    text: "Decorator: anexa metadados à classe logo abaixo, dizendo que ela é um componente."
+    text:
+      en: "Decorator: attaches metadata to the class right below it, saying it is a component."
+      pt-BR: "Decorator: anexa metadados à classe logo abaixo, dizendo que ela é um componente."
   - term: 'selector: "app-root"'
-    text: Nome da tag HTML do componente. app-root já está no index.html.
+    text:
+      en: The component's HTML tag name. app-root is already in index.html.
+      pt-BR: Nome da tag HTML do componente. app-root já está no index.html.
   - term: 'template: "..."'
-    text: HTML do componente, escrito em uma string.
+    text:
+      en: The component's HTML, written in a string.
+      pt-BR: HTML do componente, escrito em uma string.
   - term: export class App {}
-    text: A classe guarda os dados e a lógica do componente. Aqui está vazia.
+    text:
+      en: The class holds the component's data and logic. Here it is empty.
+      pt-BR: A classe guarda os dados e a lógica do componente. Aqui está vazia.
   - term: rm -f ...
-    text: Apaga os arquivos de template do projeto gerado, que não são mais usados.
+    text:
+      en: Deletes the generated project's template files, which are no longer used.
+      pt-BR: Apaga os arquivos de template do projeto gerado, que não são mais usados.
 files:
   - web/src/app/app.ts

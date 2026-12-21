@@ -1,29 +1,44 @@
-title: Consultando dados
-why: Listar, filtrar por preço e buscar por nome é o que a vitrine usa o tempo todo. Consultar bem
-  significa um site rápido.
-explain: Você escreve consultas com LINQ sobre o DbSet e o EF traduz para SQL. AsQueryable permite
-  montar a consulta aos poucos, adicionando o Where só se houver filtro. OrderBy ordena e
-  ToListAsync executa a consulta de fato. FirstOrDefaultAsync devolve o primeiro resultado ou null,
-  e CountAsync faz um COUNT no banco, sem trazer registros. As consultas ficam no ProdutoRepository
-  (o contrato ganha as assinaturas na interface) e o ProdutoService só as repassa para os endpoints,
-  ponto onde regras entrarão depois.
-checkpoint: O ProdutoRepository lista (com filtro de preço opcional), busca por nome e conta
-  produtos, e o ProdutoService repassa essas consultas.
+title:
+  en: Querying data
+  pt-BR: Consultando dados
+why:
+  en: Listing, filtering by price and searching by name is what the storefront does all the time. Querying well means a fast site.
+  pt-BR: Listar, filtrar por preço e buscar por nome é o que a vitrine usa o tempo todo. Consultar bem significa um site rápido.
+explain:
+  en: You write queries with LINQ over the DbSet and EF translates them to SQL. AsQueryable lets you build the query step by step, adding the Where only if there is a filter. OrderBy sorts and ToListAsync actually runs the query. FirstOrDefaultAsync returns the first result or null, and CountAsync runs a COUNT in the database without fetching rows. The queries live in ProdutoRepository (the contract gets the signatures in the interface) and ProdutoService only forwards them to the endpoints, the place where rules will come in later.
+  pt-BR: Você escreve consultas com LINQ sobre o DbSet e o EF traduz para SQL. AsQueryable permite montar a consulta aos poucos, adicionando o Where só se houver filtro. OrderBy ordena e ToListAsync executa a consulta de fato. FirstOrDefaultAsync devolve o primeiro resultado ou null, e CountAsync faz um COUNT no banco, sem trazer registros. As consultas ficam no ProdutoRepository (o contrato ganha as assinaturas na interface) e o ProdutoService só as repassa para os endpoints, ponto onde regras entrarão depois.
+checkpoint:
+  en: ProdutoRepository lists (with an optional price filter), searches by name and counts products, and ProdutoService forwards these queries.
+  pt-BR: O ProdutoRepository lista (com filtro de preço opcional), busca por nome e conta produtos, e o ProdutoService repassa essas consultas.
 syntax:
   - term: _context.Produtos.AsQueryable()
-    text: Começa uma consulta que ainda não executou, para você ir adicionando filtros.
+    text:
+      en: Starts a query that has not run yet, so you can keep adding filters.
+      pt-BR: Começa uma consulta que ainda não executou, para você ir adicionando filtros.
   - term: precoMax is not null
-    text: Verifica se o decimal? tem valor, ou seja, se o filtro foi informado.
+    text:
+      en: Checks whether the decimal? has a value, that is, whether the filter was given.
+      pt-BR: Verifica se o decimal? tem valor, ou seja, se o filtro foi informado.
   - term: Where(p => p.Preco <= precoMax)
-    text: Vira um WHERE no SQL, e o filtro é aplicado no banco.
+    text:
+      en: Becomes a WHERE in SQL, and the filter runs in the database.
+      pt-BR: Vira um WHERE no SQL, e o filtro é aplicado no banco.
   - term: OrderBy(...).ToListAsync()
-    text: OrderBy vira ORDER BY. ToListAsync executa a consulta e traz o resultado.
+    text:
+      en: OrderBy becomes ORDER BY. ToListAsync runs the query and brings the result.
+      pt-BR: OrderBy vira ORDER BY. ToListAsync executa a consulta e traz o resultado.
   - term: Task<Produto?> ... FirstOrDefaultAsync
-    text: Devolve o primeiro resultado ou null se nada combinar. O ? no tipo avisa disso.
+    text:
+      en: Returns the first result or null if nothing matches. The ? in the type warns about that.
+      pt-BR: Devolve o primeiro resultado ou null se nada combinar. O ? no tipo avisa disso.
   - term: CountAsync()
-    text: Faz um COUNT no banco, sem trazer os registros.
+    text:
+      en: Runs a COUNT in the database, without fetching the rows.
+      pt-BR: Faz um COUNT no banco, sem trazer os registros.
   - term: Task<List<Produto>> ListarAsync(decimal? precoMax = null);
-    text: Na interface vai só a assinatura; o corpo fica no Repository. O = null torna o filtro opcional.
+    text:
+      en: The interface only holds the signature; the body lives in the Repository. = null makes the filter optional.
+      pt-BR: Na interface vai só a assinatura; o corpo fica no Repository. O = null torna o filtro opcional.
 files:
   - api/Repositories/IProdutoRepository.cs
   - api/Repositories/ProdutoRepository.cs

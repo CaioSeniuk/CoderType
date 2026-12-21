@@ -1,7 +1,10 @@
 id: loja
-name: Loja Tecla
-resumo: "Loja de periféricos completa: API, banco de dados e site."
-description: "Uma loja de periféricos completa (requer .NET SDK 10 e Angular CLI 22): API em .NET
-  com Entity Framework e SQLite, e um site em Angular com TypeScript. Cada etapa de cada stack
-  acrescenta uma peça ao mesmo projeto. Para tudo se encaixar, faça a etapa N de todas as stacks
-  antes de passar para a N+1, na ordem: .NET, Entity Framework, TypeScript, Angular."
+name:
+  en: Tecla Store
+  pt-BR: Loja Tecla
+resumo:
+  en: "A complete peripherals store: API, database and website."
+  pt-BR: "Loja de periféricos completa: API, banco de dados e site."
+description:
+  en: "A complete peripherals store (requires .NET SDK 10 and Angular CLI 22): a .NET API with Entity Framework and SQLite, and an Angular website with TypeScript. Each step of each stack adds a piece to the same project. For everything to fit, do step N of every stack before moving to N+1, in this order: .NET, Entity Framework, TypeScript, Angular."
+  pt-BR: "Uma loja de periféricos completa (requer .NET SDK 10 e Angular CLI 22): API em .NET com Entity Framework e SQLite, e um site em Angular com TypeScript. Cada etapa de cada stack acrescenta uma peça ao mesmo projeto. Para tudo se encaixar, faça a etapa N de todas as stacks antes de passar para a N+1, na ordem: .NET, Entity Framework, TypeScript, Angular."

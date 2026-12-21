@@ -1,25 +1,41 @@
 title: Fluent API
-why: "Regras como nome obrigatório e preço com 2 casas protegem os dados na origem: nenhum produto
-  inválido entra no banco, venha de onde vier."
-explain: "Quando as convenções não bastam, você configura o modelo com a Fluent API: nome da tabela,
-  chave, colunas obrigatórias, tamanho máximo, precisão decimal e índices únicos. Cada entidade
-  ganha uma classe IEntityTypeConfiguration; o ApplyConfigurationsFromAssembly do contexto encontra
-  essa classe sozinho."
-checkpoint: "A tabela de produtos tem regras: nome obrigatório e único, até 100 caracteres, preço com 2 casas."
+why:
+  en: "Rules like a required name and a price with 2 decimal places protect the data at the source: no invalid product enters the database, wherever it comes from."
+  pt-BR: "Regras como nome obrigatório e preço com 2 casas protegem os dados na origem: nenhum produto inválido entra no banco, venha de onde vier."
+explain:
+  en: "When conventions are not enough, you configure the model with the Fluent API: table name, key, required columns, max length, decimal precision and unique indexes. Each entity gets an IEntityTypeConfiguration class; the context's ApplyConfigurationsFromAssembly finds that class by itself."
+  pt-BR: "Quando as convenções não bastam, você configura o modelo com a Fluent API: nome da tabela, chave, colunas obrigatórias, tamanho máximo, precisão decimal e índices únicos. Cada entidade ganha uma classe IEntityTypeConfiguration; o ApplyConfigurationsFromAssembly do contexto encontra essa classe sozinho."
+checkpoint:
+  en: "The products table has rules: required and unique name, up to 100 characters, price with 2 decimal places."
+  pt-BR: "A tabela de produtos tem regras: nome obrigatório e único, até 100 caracteres, preço com 2 casas."
 syntax:
   - term: IEntityTypeConfiguration<Produto>
-    text: Interface com um método Configure, onde você descreve a tabela de Produto.
+    text:
+      en: Interface with a Configure method, where you describe the Produto table.
+      pt-BR: Interface com um método Configure, onde você descreve a tabela de Produto.
   - term: EntityTypeBuilder<Produto> e
-    text: Objeto que oferece os métodos de configuração (e é só o nome do parâmetro).
+    text:
+      en: Object that offers the configuration methods (e is just the parameter name).
+      pt-BR: Objeto que oferece os métodos de configuração (e é só o nome do parâmetro).
   - term: e.ToTable("produtos")
-    text: Define o nome da tabela no banco.
+    text:
+      en: Sets the table name in the database.
+      pt-BR: Define o nome da tabela no banco.
   - term: e.HasKey(p => p.Id)
-    text: Define a chave primária usando uma lambda.
+    text:
+      en: Sets the primary key using a lambda.
+      pt-BR: Define a chave primária usando uma lambda.
   - term: .IsRequired().HasMaxLength(100)
-    text: Coluna obrigatória (NOT NULL) com no máximo 100 caracteres. Os métodos se encadeiam.
+    text:
+      en: Required column (NOT NULL) with at most 100 characters. The methods chain.
+      pt-BR: Coluna obrigatória (NOT NULL) com no máximo 100 caracteres. Os métodos se encadeiam.
   - term: HasPrecision(10, 2)
-    text: Decimal com até 10 dígitos, 2 deles depois da vírgula.
+    text:
+      en: Decimal with up to 10 digits, 2 of them after the decimal point.
+      pt-BR: Decimal com até 10 dígitos, 2 deles depois da vírgula.
   - term: HasIndex(...).IsUnique()
-    text: "Cria um índice único: não permite dois produtos com o mesmo nome."
+    text:
+      en: "Creates a unique index: two products cannot have the same name."
+      pt-BR: "Cria um índice único: não permite dois produtos com o mesmo nome."
 files:
   - api/Data/Configurations/ProdutoConfig.cs

@@ -1,26 +1,40 @@
-title: Atualizando e removendo
-why: Uma loja real muda preços e retira produtos. Esta etapa fecha o ciclo completo de dados (criar,
-  ler, alterar e apagar).
-explain: "Para atualizar, carregue a entidade, altere as propriedades e chame SaveChangesAsync: o EF
-  detecta o que mudou e gera só o UPDATE necessário. Remove marca para exclusão. FindAsync busca
-  pela chave primária. ExecuteDeleteAsync apaga direto no banco, em lote, sem carregar as entidades
-  na memória. A alteração e a remoção ficam no ProdutoRepository; o ProdutoService as expõe,
-  fechando o CRUD completo."
-checkpoint: O ProdutoRepository altera preço, remove um produto e remove em lote os mais caros que
-  um limite, e o ProdutoService expõe essas operações.
+title:
+  en: Updating and deleting
+  pt-BR: Atualizando e removendo
+why:
+  en: A real store changes prices and removes products. This step closes the full data cycle (create, read, update and delete).
+  pt-BR: Uma loja real muda preços e retira produtos. Esta etapa fecha o ciclo completo de dados (criar, ler, alterar e apagar).
+explain:
+  en: "To update, load the entity, change its properties and call SaveChangesAsync: EF detects what changed and generates only the needed UPDATE. Remove marks it for deletion. FindAsync searches by primary key. ExecuteDeleteAsync deletes straight in the database, in bulk, without loading the entities into memory. Updating and deleting live in ProdutoRepository; ProdutoService exposes them, closing the full CRUD."
+  pt-BR: "Para atualizar, carregue a entidade, altere as propriedades e chame SaveChangesAsync: o EF detecta o que mudou e gera só o UPDATE necessário. Remove marca para exclusão. FindAsync busca pela chave primária. ExecuteDeleteAsync apaga direto no banco, em lote, sem carregar as entidades na memória. A alteração e a remoção ficam no ProdutoRepository; o ProdutoService as expõe, fechando o CRUD completo."
+checkpoint:
+  en: ProdutoRepository changes the price, removes a product and bulk-removes the ones above a price limit, and ProdutoService exposes these operations.
+  pt-BR: O ProdutoRepository altera preço, remove um produto e remove em lote os mais caros que um limite, e o ProdutoService expõe essas operações.
 syntax:
   - term: FindAsync(id)
-    text: Busca pela chave primária. Devolve null se não achar.
+    text:
+      en: Searches by primary key. Returns null if it finds nothing.
+      pt-BR: Busca pela chave primária. Devolve null se não achar.
   - term: if (produto is null) return false;
-    text: Sai cedo quando o produto não existe, e o chamador entende pelo false.
+    text:
+      en: Leaves early when the product does not exist, and the caller understands from the false.
+      pt-BR: Sai cedo quando o produto não existe, e o chamador entende pelo false.
   - term: produto.Preco = preco; SaveChangesAsync()
-    text: O EF detecta o que mudou e gera só o UPDATE necessário.
+    text:
+      en: EF detects what changed and generates only the needed UPDATE.
+      pt-BR: O EF detecta o que mudou e gera só o UPDATE necessário.
   - term: _context.Produtos.Remove(produto)
-    text: Marca para exclusão. O DELETE só acontece no SaveChangesAsync.
+    text:
+      en: Marks it for deletion. The DELETE only happens in SaveChangesAsync.
+      pt-BR: Marca para exclusão. O DELETE só acontece no SaveChangesAsync.
   - term: ExecuteDeleteAsync()
-    text: Apaga direto no banco, em lote, sem carregar os objetos na memória.
+    text:
+      en: Deletes straight in the database, in bulk, without loading the objects into memory.
+      pt-BR: Apaga direto no banco, em lote, sem carregar os objetos na memória.
   - term: Task<bool>
-    text: "Tarefa que resulta em true ou false: indica se a operação aconteceu."
+    text:
+      en: "A task that results in true or false: tells whether the operation happened."
+      pt-BR: "Tarefa que resulta em true ou false: indica se a operação aconteceu."
 files:
   - api/Repositories/IProdutoRepository.cs
   - api/Repositories/ProdutoRepository.cs

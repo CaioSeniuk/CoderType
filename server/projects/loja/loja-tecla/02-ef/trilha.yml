@@ -1,3 +1,5 @@
 id: ef
-area: Banco de dados
+area:
+  en: Database
+  pt-BR: Banco de dados
 name: Entity Framework

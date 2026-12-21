@@ -1,54 +1,57 @@
-title: Proteger endpoints
-why: "Qualquer pessoa vê a URL de /api/produtos no DevTools ou chama a API com curl. Esconder a rota
-  não protege nada: o que protege é o servidor recusar o que não deve entrar e limitar quem pede
-  demais."
-explain: 'Não dá para esconder o endereço de um endpoint que o navegador chama; o que se protege é
-  quem consegue ler ou alterar o dado. Aqui o servidor passa a validar tudo que chega: o formato
-  (nome, preço, estoque) no endpoint, que é a fronteira com o mundo externo, e as regras da loja
-  (categoria existente, nome não repetido) no ProdutoService, e devolve 400 com a lista de erros por
-  Results.ValidationProblem, em vez de aceitar lixo ou estourar um 500. Também limita cada IP a 100
-  chamadas por minuto com o Rate Limiter do ASP.NET Core (429 ao passar do limite), e
-  MapGroup("/api") aplica a regra a todas as rotas de uma vez. Esta etapa reescreve três arquivos:
-  ProdutoService, LojaEndpoints e Program.cs. O que esta etapa não faz, e uma API real com usuários
-  precisa: login com cookie de sessão HttpOnly, Secure e SameSite, conferido no servidor (401 sem
-  ele); HTTPS por um proxy reverso (nginx ou Caddy); e nenhum segredo na URL, pois um ?token=...
-  fica em histórico e logs (use cabeçalho ou cookie). O que não protege: chave de API dentro do
-  Angular (vai no bundle e qualquer um lê), renomear ou ofuscar a rota, e CORS sozinho (só limita
-  outros sites no navegador; o curl ignora).'
-run: >-
-  # A API precisa estar rodando (dotnet run --project api --urls http://localhost:5080)
-
-  # Dados inválidos: responde 400 com a lista de erros
-
-  curl -i -X POST http://localhost:5080/api/produtos -H "Content-Type: application/json" -d
-  '{"nome":"","preco":-1,"estoque":-5,"categoriaId":999}'
-
-  # Preço inválido na atualização: também 400
-
-  curl -i -X PUT "http://localhost:5080/api/produtos/1/preco?preco=-10"
-checkpoint: O POST com nome vazio, preço -1 e estoque -5 responde 400 com os erros de cada campo, o
-  PUT com preço -10 responde 400, e a chamada 101 no mesmo minuto responde 429.
+title:
+  en: Protecting endpoints
+  pt-BR: Proteger endpoints
+why:
+  en: "Anyone can see the /api/produtos URL in DevTools or call the API with curl. Hiding the route protects nothing: what protects is the server refusing what should not get in and limiting whoever asks too much."
+  pt-BR: "Qualquer pessoa vê a URL de /api/produtos no DevTools ou chama a API com curl. Esconder a rota não protege nada: o que protege é o servidor recusar o que não deve entrar e limitar quem pede demais."
+explain:
+  en: "You cannot hide the address of an endpoint the browser calls; what you protect is who can read or change the data. Here the server starts validating everything that arrives: the format (name, price, stock) at the endpoint, which is the boundary with the outside world, and the store rules (existing category, no repeated name) in ProdutoService, and it returns 400 with the list of errors through Results.ValidationProblem, instead of accepting garbage or blowing up with a 500. It also limits each IP to 100 calls per minute with ASP.NET Core's Rate Limiter (429 when over the limit), and MapGroup(\"/api\") applies the rule to every route at once. This step rewrites three files: ProdutoService, LojaEndpoints and Program.cs. What this step does not do, and a real API with users needs: login with an HttpOnly, Secure and SameSite session cookie, checked on the server (401 without it); HTTPS through a reverse proxy (nginx or Caddy); and no secrets in the URL, because a ?token=... ends up in history and logs (use a header or a cookie). What does not protect: an API key inside Angular (it ships in the bundle and anyone can read it), renaming or obfuscating the route, and CORS alone (it only limits other sites in the browser; curl ignores it)."
+  pt-BR: 'Não dá para esconder o endereço de um endpoint que o navegador chama; o que se protege é quem consegue ler ou alterar o dado. Aqui o servidor passa a validar tudo que chega: o formato (nome, preço, estoque) no endpoint, que é a fronteira com o mundo externo, e as regras da loja (categoria existente, nome não repetido) no ProdutoService, e devolve 400 com a lista de erros por Results.ValidationProblem, em vez de aceitar lixo ou estourar um 500. Também limita cada IP a 100 chamadas por minuto com o Rate Limiter do ASP.NET Core (429 ao passar do limite), e MapGroup("/api") aplica a regra a todas as rotas de uma vez. Esta etapa reescreve três arquivos: ProdutoService, LojaEndpoints e Program.cs. O que esta etapa não faz, e uma API real com usuários precisa: login com cookie de sessão HttpOnly, Secure e SameSite, conferido no servidor (401 sem ele); HTTPS por um proxy reverso (nginx ou Caddy); e nenhum segredo na URL, pois um ?token=... fica em histórico e logs (use cabeçalho ou cookie). O que não protege: chave de API dentro do Angular (vai no bundle e qualquer um lê), renomear ou ofuscar a rota, e CORS sozinho (só limita outros sites no navegador; o curl ignora).'
+run:
+  en: |-
+    # The API must be running (dotnet run --project api --urls http://localhost:5080)
+    # Invalid data: answers 400 with the list of errors
+    curl -i -X POST http://localhost:5080/api/produtos -H "Content-Type: application/json" -d '{"nome":"","preco":-1,"estoque":-5,"categoriaId":999}'
+    # Invalid price on update: also 400
+    curl -i -X PUT "http://localhost:5080/api/produtos/1/preco?preco=-10"
+  pt-BR: |-
+    # A API precisa estar rodando (dotnet run --project api --urls http://localhost:5080)
+    # Dados inválidos: responde 400 com a lista de erros
+    curl -i -X POST http://localhost:5080/api/produtos -H "Content-Type: application/json" -d '{"nome":"","preco":-1,"estoque":-5,"categoriaId":999}'
+    # Preço inválido na atualização: também 400
+    curl -i -X PUT "http://localhost:5080/api/produtos/1/preco?preco=-10"
+checkpoint:
+  en: A POST with an empty name, price -1 and stock -5 answers 400 with the errors of each field, a PUT with price -10 answers 400, and call 101 within the same minute answers 429.
+  pt-BR: O POST com nome vazio, preço -1 e estoque -5 responde 400 com os erros de cada campo, o PUT com preço -10 responde 400, e a chamada 101 no mesmo minuto responde 429.
 syntax:
   - term: app.MapGroup("/api")
-    text: Agrupa rotas com o mesmo prefixo e deixa aplicar uma regra ao grupo inteiro de uma vez; dentro
-      dele as rotas viram "/produtos", "/catalogo"...
+    text:
+      en: Groups routes with the same prefix and lets you apply a rule to the whole group at once; inside it the routes become "/produtos", "/catalogo"...
+      pt-BR: Agrupa rotas com o mesmo prefixo e deixa aplicar uma regra ao grupo inteiro de uma vez; dentro dele as rotas viram "/produtos", "/catalogo"...
   - term: .RequireRateLimiting("por-ip")
-    text: Liga a política de limite ao grupo. Sem esta chamada a política existe, mas não vale para
-      nenhuma rota.
+    text:
+      en: Attaches the limit policy to the group. Without this call the policy exists but applies to no route.
+      pt-BR: Liga a política de limite ao grupo. Sem esta chamada a política existe, mas não vale para nenhuma rota.
   - term: RateLimitPartition.GetFixedWindowLimiter(ip, ...)
-    text: "Cria um contador separado por IP: 100 chamadas por janela de 1 minuto. Acima disso o servidor
-      responde 429 (Too Many Requests)."
+    text:
+      en: "Creates a separate counter per IP: 100 calls per 1-minute window. Above that the server answers 429 (Too Many Requests)."
+      pt-BR: "Cria um contador separado por IP: 100 chamadas por janela de 1 minuto. Acima disso o servidor responde 429 (Too Many Requests)."
   - term: Results.ValidationProblem(erros)
-    text: Responde 400 com um JSON padrão (ProblemDetails) que lista cada campo e sua mensagem de erro.
+    text:
+      en: Answers 400 with a standard JSON (ProblemDetails) listing each field and its error message.
+      pt-BR: Responde 400 com um JSON padrão (ProblemDetails) que lista cada campo e sua mensagem de erro.
   - term: await _categorias.ExisteAsync(categoriaId)
-    text: O Service pergunta ao Repository se a categoria existe (ele usa AnyAsync). Evita o 500 de
-      chave estrangeira com categoria inexistente.
+    text:
+      en: The Service asks the Repository whether the category exists (it uses AnyAsync). Avoids the foreign-key 500 with a missing category.
+      pt-BR: O Service pergunta ao Repository se a categoria existe (ele usa AnyAsync). Evita o 500 de chave estrangeira com categoria inexistente.
   - term: private static Dictionary<string, string[]> Validar(...)
-    text: Método privado de LojaEndpoints que junta os erros de formato por campo, para as rotas não
-      repetirem as mesmas regras.
+    text:
+      en: A private method of LojaEndpoints that collects the format errors per field, so the routes do not repeat the same rules.
+      pt-BR: Método privado de LojaEndpoints que junta os erros de formato por campo, para as rotas não repetirem as mesmas regras.
   - term: var (produto, regras) = await ...
-    text: "Desconstrução de tupla: o Service devolve o produto criado (ou null) e os erros de regra, e a
-      rota decide entre 201 e 400."
+    text:
+      en: "Tuple deconstruction: the Service returns the created product (or null) and the rule errors, and the route picks between 201 and 400."
+      pt-BR: "Desconstrução de tupla: o Service devolve o produto criado (ou null) e os erros de regra, e a rota decide entre 201 e 400."
 files:
   - api/Services/ProdutoService.cs
   - api/Endpoints/LojaEndpoints.cs

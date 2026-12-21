@@ -1,24 +1,36 @@
-title: Entidades
-why: Produto e Categoria deixam de ser só código e viram o modelo do banco de dados. Tudo que a loja
-  guarda parte destas duas classes.
-explain: "No Entity Framework Core, uma entidade é uma classe C# comum que representa uma tabela:
-  cada propriedade vira uma coluna. Por convenção, uma propriedade chamada Id (ou ClasseId) vira a
-  chave primária. O valor inicial em string.Empty evita avisos de null. Aqui nascem as duas tabelas
-  da loja: Produto e Categoria. Cada classe fica no seu próprio arquivo, dentro de Models, a pasta
-  das entidades."
-checkpoint: O projeto tem as entidades Produto e Categoria (ainda sem ligação entre elas).
+title:
+  en: Entities
+  pt-BR: Entidades
+why:
+  en: Produto and Categoria stop being just code and become the database model. Everything the store stores starts from these two classes.
+  pt-BR: Produto e Categoria deixam de ser só código e viram o modelo do banco de dados. Tudo que a loja guarda parte destas duas classes.
+explain:
+  en: "In Entity Framework Core, an entity is a plain C# class that represents a table: each property becomes a column. By convention, a property called Id (or ClassNameId) becomes the primary key. The initial value string.Empty avoids null warnings. Here the store's two tables are born: Produto and Categoria. Each class lives in its own file, inside Models, the entities folder."
+  pt-BR: "No Entity Framework Core, uma entidade é uma classe C# comum que representa uma tabela: cada propriedade vira uma coluna. Por convenção, uma propriedade chamada Id (ou ClasseId) vira a chave primária. O valor inicial em string.Empty evita avisos de null. Aqui nascem as duas tabelas da loja: Produto e Categoria. Cada classe fica no seu próprio arquivo, dentro de Models, a pasta das entidades."
+checkpoint:
+  en: The project has the Produto and Categoria entities (not linked to each other yet).
+  pt-BR: O projeto tem as entidades Produto e Categoria (ainda sem ligação entre elas).
 syntax:
   - term: public int Id { get; set; }
-    text: Por convenção, Id (ou ClasseId) vira a chave primária da tabela.
+    text:
+      en: By convention, Id (or ClassNameId) becomes the table's primary key.
+      pt-BR: Por convenção, Id (ou ClasseId) vira a chave primária da tabela.
   - term: string Nome { get; set; } = string.Empty;
-    text: Cada propriedade vira uma coluna. O valor inicial evita nulos.
+    text:
+      en: Each property becomes a column. The initial value avoids nulls.
+      pt-BR: Cada propriedade vira uma coluna. O valor inicial evita nulos.
   - term: decimal Preco
-    text: decimal é o tipo certo para dinheiro e vira uma coluna numérica.
+    text:
+      en: decimal is the right type for money and becomes a numeric column.
+      pt-BR: decimal é o tipo certo para dinheiro e vira uma coluna numérica.
   - term: DateTime.UtcNow
-    text: Data e hora atuais em UTC, usadas como valor inicial de CriadoEm.
+    text:
+      en: Current date and time in UTC, used as the initial value of CriadoEm.
+      pt-BR: Data e hora atuais em UTC, usadas como valor inicial de CriadoEm.
   - term: public class Produto / Categoria
-    text: Cada classe que o contexto conhece vira uma tabela do banco. Uma classe por arquivo, com o
-      nome da classe no nome do arquivo.
+    text:
+      en: Each class the context knows becomes a database table. One class per file, with the class name as the file name.
+      pt-BR: Cada classe que o contexto conhece vira uma tabela do banco. Uma classe por arquivo, com o nome da classe no nome do arquivo.
 files:
   - api/Models/Produto.cs
   - api/Models/Categoria.cs

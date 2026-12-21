@@ -1,23 +1,35 @@
-title: Tipos básicos
-why: Começa o front-end. Os tipos guardam as configurações da loja em um lugar só, e o compilador
-  avisa se alguém usar um valor errado.
-explain: 'TypeScript é JavaScript com tipos. Você anota o tipo depois do nome: nome: string. Os
-  tipos básicos são string, number e boolean. "const" cria um valor que não muda, e "export" o torna
-  disponível para outros arquivos. "unknown" é o tipo seguro para valores desconhecidos: você
-  precisa verificar antes de usar.'
-checkpoint: "A pasta core/ do front-end nasce com as configurações da loja: nome, URL da API e frete grátis."
+title:
+  en: Basic types
+  pt-BR: Tipos básicos
+why:
+  en: The front-end starts here. Types keep the store's settings in one place, and the compiler warns if someone uses a wrong value.
+  pt-BR: Começa o front-end. Os tipos guardam as configurações da loja em um lugar só, e o compilador avisa se alguém usar um valor errado.
+explain:
+  en: 'TypeScript is JavaScript with types. You annotate the type after the name: nome: string. The basic types are string, number and boolean. "const" creates a value that does not change, and "export" makes it available to other files. "unknown" is the safe type for values you do not know yet: you must check it before using it.'
+  pt-BR: 'TypeScript é JavaScript com tipos. Você anota o tipo depois do nome: nome: string. Os tipos básicos são string, number e boolean. "const" cria um valor que não muda, e "export" o torna disponível para outros arquivos. "unknown" é o tipo seguro para valores desconhecidos: você precisa verificar antes de usar.'
+checkpoint:
+  en: "The front-end's core/ folder is born with the store settings: name, API URL and free shipping."
+  pt-BR: "A pasta core/ do front-end nasce com as configurações da loja: nome, URL da API e frete grátis."
 syntax:
   - term: "export const NOME_LOJA: string"
-    text: export torna o valor disponível para outros arquivos. const não permite reatribuir. O tipo vem
-      depois dos dois-pontos.
+    text:
+      en: export makes the value available to other files. const does not allow reassigning. The type comes after the colon.
+      pt-BR: export torna o valor disponível para outros arquivos. const não permite reatribuir. O tipo vem depois dos dois-pontos.
   - term: number / boolean
-    text: Números (inteiros e decimais juntos) e verdadeiro/falso.
+    text:
+      en: Numbers (integers and decimals together) and true/false.
+      pt-BR: Números (inteiros e decimais juntos) e verdadeiro/falso.
   - term: unknown
-    text: "Valor de tipo desconhecido: você precisa verificar o tipo antes de usá-lo. É a alternativa
-      segura ao any."
+    text:
+      en: "A value of unknown type: you must check its type before using it. It is the safe alternative to any."
+      pt-BR: "Valor de tipo desconhecido: você precisa verificar o tipo antes de usá-lo. É a alternativa segura ao any."
   - term: "function comoTexto(valor: unknown): string"
-    text: Parâmetro tipado e tipo de retorno depois dos parênteses.
+    text:
+      en: Typed parameter and return type after the parentheses.
+      pt-BR: Parâmetro tipado e tipo de retorno depois dos parênteses.
   - term: String(valor)
-    text: Converte qualquer valor em texto.
+    text:
+      en: Converts any value to text.
+      pt-BR: Converte qualquer valor em texto.
 files:
   - web/src/app/core/config.ts

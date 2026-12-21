@@ -13,26 +13,27 @@ test('linha faltando no fim: aponta a linha e diz que falta escrever', () => {
   const e = comparar('class A\n{\n    int x;', alvo);
   assert.equal(e.length, 1);
   assert.equal(e[0].linha, 4);
-  assert.match(e[0].dica, /Falta escrever/);
+  assert.equal(e[0].dica, 'diff.missingLine');
 });
 
 test('linha a mais: pede para apagar', () => {
   const e = comparar(alvo + '\nlixo', alvo);
   assert.equal(e.length, 1);
-  assert.match(e[0].dica, /não existe/);
+  assert.equal(e[0].dica, 'diff.extraLine');
 });
 
 test('recuo errado: avisa quantos espaços são esperados', () => {
   const e = comparar('class A\n{\n  int x;\n}', alvo);
   assert.equal(e.length, 1);
   assert.equal(e[0].linha, 3);
-  assert.match(e[0].dica, /4 espaços/);
+  assert.equal(e[0].dica, 'diff.indent');
+  assert.deepEqual(e[0].params, { want: 4, have: 2 });
 });
 
 test('maiúscula errada: dica de maiúscula/minúscula', () => {
   const e = comparar('Class A\n{\n    int x;\n}', alvo);
   assert.equal(e[0].linha, 1);
-  assert.match(e[0].dica, /maiúscul/i);
+  assert.equal(e[0].dica, 'diff.case');
 });
 
 test('nada digitado: todas as linhas faltam', () => {

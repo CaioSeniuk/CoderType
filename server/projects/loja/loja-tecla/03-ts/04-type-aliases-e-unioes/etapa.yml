@@ -1,21 +1,37 @@
-title: Type aliases e uniões
-why: "Estoque disponível, últimas unidades ou esgotado: uniões garantem que a tela só aceite estes
-  estados e que nenhum seja esquecido."
-explain: 'Com "type" você dá nome a um tipo. A união (|) diz "um ou outro": Situacao só aceita três
-  textos exatos (tipos literais). Uma união discriminada usa uma propriedade em comum (ok) para o
-  compilador saber qual formato você tem em cada ramo do if: dentro de if (r.ok), r tem quantidade;
-  fora, tem mensagem.'
-checkpoint: "Tipos da vitrine: situação do estoque, ordenação e resultado de busca."
+title:
+  en: Type aliases and unions
+  pt-BR: Type aliases e uniões
+why:
+  en: "In stock, last units or sold out: unions make sure the screen only accepts these states and that none is forgotten."
+  pt-BR: "Estoque disponível, últimas unidades ou esgotado: uniões garantem que a tela só aceite estes estados e que nenhum seja esquecido."
+explain:
+  en: 'With "type" you give a type a name. A union (|) says "one or the other": Situacao only accepts three exact strings (literal types). A discriminated union uses a shared property (ok) so the compiler knows which shape you have in each branch of the if: inside if (r.ok), r has quantidade; outside, it has mensagem.'
+  pt-BR: 'Com "type" você dá nome a um tipo. A união (|) diz "um ou outro": Situacao só aceita três textos exatos (tipos literais). Uma união discriminada usa uma propriedade em comum (ok) para o compilador saber qual formato você tem em cada ramo do if: dentro de if (r.ok), r tem quantidade; fora, tem mensagem.'
+checkpoint:
+  en: "Storefront types: stock status, sorting and search result."
+  pt-BR: "Tipos da vitrine: situação do estoque, ordenação e resultado de busca."
 syntax:
   - term: type Situacao = "a" | "b" | "c"
-    text: 'Tipo literal: só aceita um desses textos exatos. O | significa "ou".'
+    text:
+      en: 'Literal type: only accepts one of these exact strings. The | means "or".'
+      pt-BR: 'Tipo literal: só aceita um desses textos exatos. O | significa "ou".'
   - term: number | string
-    text: "União: o valor pode ser de um tipo ou de outro."
+    text:
+      en: "Union: the value can be one type or the other."
+      pt-BR: "União: o valor pode ser de um tipo ou de outro."
   - term: "{ ok: true; ... } | { ok: false; ... }"
-    text: "União discriminada: a propriedade ok diz qual dos dois formatos é."
+    text:
+      en: "Discriminated union: the ok property tells which of the two shapes it is."
+      pt-BR: "União discriminada: a propriedade ok diz qual dos dois formatos é."
   - term: if (r.ok)
-    text: "Narrowing: dentro do if o compilador sabe que r tem quantidade; fora dele, tem mensagem."
-  - term: "| no começo da linha"
-    text: Permitido para alinhar uniões em várias linhas. Não muda o significado.
+    text:
+      en: "Narrowing: inside the if the compiler knows r has quantidade; outside it, it has mensagem."
+      pt-BR: "Narrowing: dentro do if o compilador sabe que r tem quantidade; fora dele, tem mensagem."
+  - term:
+      en: "| at the start of the line"
+      pt-BR: "| no começo da linha"
+    text:
+      en: Allowed to align unions across several lines. It does not change the meaning.
+      pt-BR: Permitido para alinhar uniões em várias linhas. Não muda o significado.
 files:
   - web/src/app/core/situacao.ts

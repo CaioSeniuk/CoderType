@@ -1,26 +1,43 @@
-title: Classes e propriedades
-why: "O ItemCarrinho é o primeiro objeto real do domínio: transforma dados soltos em uma peça com
-  comportamento. O carrinho inteiro será construído em cima dele."
-explain: Uma classe modela um conceito com dados e comportamento. Propriedades ({ get; }) expõem
-  dados; sem set, só o construtor consegue atribuir, e "private set" permite alterar de dentro da
-  classe. Uma propriedade com => (Subtotal) é calculada a cada leitura. Aqui o ItemCarrinho usa o
-  Produto criado na etapa 1 do Entity Framework.
-checkpoint: "Existe o ItemCarrinho: um produto, uma quantidade e o subtotal."
+title:
+  en: Classes and properties
+  pt-BR: Classes e propriedades
+why:
+  en: "ItemCarrinho is the first real domain object: it turns loose data into a piece with behavior. The whole cart will be built on top of it."
+  pt-BR: "O ItemCarrinho é o primeiro objeto real do domínio: transforma dados soltos em uma peça com comportamento. O carrinho inteiro será construído em cima dele."
+explain:
+  en: A class models a concept with data and behavior. Properties ({ get; }) expose data; without set, only the constructor can assign them, and "private set" allows changes from inside the class. A property with => (Subtotal) is computed on every read. Here ItemCarrinho uses the Produto created in step 1 of Entity Framework.
+  pt-BR: Uma classe modela um conceito com dados e comportamento. Propriedades ({ get; }) expõem dados; sem set, só o construtor consegue atribuir, e "private set" permite alterar de dentro da classe. Uma propriedade com => (Subtotal) é calculada a cada leitura. Aqui o ItemCarrinho usa o Produto criado na etapa 1 do Entity Framework.
+checkpoint:
+  en: "ItemCarrinho exists: a product, a quantity and the subtotal."
+  pt-BR: "Existe o ItemCarrinho: um produto, uma quantidade e o subtotal."
 syntax:
   - term: public class ItemCarrinho
-    text: "Uma classe modela um conceito: guarda dados (propriedades) e comportamento (métodos)."
+    text:
+      en: "A class models a concept: it holds data (properties) and behavior (methods)."
+      pt-BR: "Uma classe modela um conceito: guarda dados (propriedades) e comportamento (métodos)."
   - term: "{ get; }"
-    text: "Propriedade somente leitura: só pode receber valor dentro do construtor."
+    text:
+      en: "Read-only property: it can only get a value inside the constructor."
+      pt-BR: "Propriedade somente leitura: só pode receber valor dentro do construtor."
   - term: "{ get; private set; }"
-    text: Qualquer um lê, mas só a própria classe altera o valor.
+    text:
+      en: Anyone can read it, but only the class itself changes the value.
+      pt-BR: Qualquer um lê, mas só a própria classe altera o valor.
   - term: public ItemCarrinho(Produto produto, int quantidade)
-    text: "Construtor: tem o nome da classe, não tem tipo de retorno e inicializa o objeto."
+    text:
+      en: "Constructor: it has the class name, no return type, and initializes the object."
+      pt-BR: "Construtor: tem o nome da classe, não tem tipo de retorno e inicializa o objeto."
   - term: public decimal Subtotal => ...
-    text: "Propriedade calculada: o valor é recalculado a cada leitura, sem guardar nada."
+    text:
+      en: "Computed property: the value is recalculated on every read, nothing is stored."
+      pt-BR: "Propriedade calculada: o valor é recalculado a cada leitura, sem guardar nada."
   - term: Quantidade += quantidade;
-    text: Soma ao valor atual. Dentro do método, quantidade (minúscula) é o parâmetro e Quantidade
-      (maiúscula) é a propriedade.
+    text:
+      en: Adds to the current value. Inside the method, quantidade (lowercase) is the parameter and Quantidade (uppercase) is the property.
+      pt-BR: Soma ao valor atual. Dentro do método, quantidade (minúscula) é o parâmetro e Quantidade (maiúscula) é a propriedade.
   - term: void
-    text: Indica que o método não devolve nenhum valor.
+    text:
+      en: Means the method returns no value.
+      pt-BR: Indica que o método não devolve nenhum valor.
 files:
   - api/Models/ItemCarrinho.cs

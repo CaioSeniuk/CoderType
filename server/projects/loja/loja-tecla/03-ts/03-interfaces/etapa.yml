@@ -1,21 +1,37 @@
 title: Interfaces
-why: O site precisa saber exatamente como a API descreve um produto. Esta interface espelha o
-  formato do backend e evita erros de digitação nos campos.
-explain: 'Uma interface descreve o formato de um objeto. O "?" torna uma propriedade opcional. O
-  TypeScript tem tipagem estrutural: qualquer objeto com esse formato serve, sem declarar que
-  "implementa" a interface. Estas interfaces espelham o JSON que a API em C# devolve: os nomes saem
-  em camelCase (preco, criadoEm).'
-checkpoint: O front-end conhece o formato de Produto e Categoria, igual ao da API.
+why:
+  en: The site has to know exactly how the API describes a product. This interface mirrors the backend's shape and avoids typos in the fields.
+  pt-BR: O site precisa saber exatamente como a API descreve um produto. Esta interface espelha o formato do backend e evita erros de digitação nos campos.
+explain:
+  en: 'An interface describes the shape of an object. "?" makes a property optional. TypeScript has structural typing: any object with this shape fits, without declaring that it "implements" the interface. These interfaces mirror the JSON the C# API returns: names come out in camelCase (preco, criadoEm).'
+  pt-BR: 'Uma interface descreve o formato de um objeto. O "?" torna uma propriedade opcional. O TypeScript tem tipagem estrutural: qualquer objeto com esse formato serve, sem declarar que "implementa" a interface. Estas interfaces espelham o JSON que a API em C# devolve: os nomes saem em camelCase (preco, criadoEm).'
+checkpoint:
+  en: The front-end knows the shape of Produto and Categoria, the same as the API's.
+  pt-BR: O front-end conhece o formato de Produto e Categoria, igual ao da API.
 syntax:
   - term: export interface Produto { ... }
-    text: Descreve o formato de um objeto. Não existe em tempo de execução, só ajuda o compilador.
+    text:
+      en: Describes the shape of an object. It does not exist at runtime, it only helps the compiler.
+      pt-BR: Descreve o formato de um objeto. Não existe em tempo de execução, só ajuda o compilador.
   - term: "nome: string;"
-    text: "Cada linha é nome: tipo. Os nomes aqui seguem o JSON da API (camelCase)."
+    text:
+      en: "Each line is name: type. The names here follow the API's JSON (camelCase)."
+      pt-BR: "Cada linha é nome: tipo. Os nomes aqui seguem o JSON da API (camelCase)."
   - term: "categoria?: Categoria"
-    text: O ? marca a propriedade como opcional (pode faltar ou ser undefined).
-  - term: Uma interface usando outra
-    text: "categoria?: Categoria reaproveita a interface declarada acima."
-  - term: Tipagem estrutural
-    text: Qualquer objeto com esse formato é aceito como Produto, sem declarar que implementa.
+    text:
+      en: The ? marks the property as optional (it may be missing or undefined).
+      pt-BR: O ? marca a propriedade como opcional (pode faltar ou ser undefined).
+  - term:
+      en: An interface using another
+      pt-BR: Uma interface usando outra
+    text:
+      en: "categoria?: Categoria reuses the interface declared above."
+      pt-BR: "categoria?: Categoria reaproveita a interface declarada acima."
+  - term:
+      en: Structural typing
+      pt-BR: Tipagem estrutural
+    text:
+      en: Any object with this shape is accepted as a Produto, without declaring that it implements it.
+      pt-BR: Qualquer objeto com esse formato é aceito como Produto, sem declarar que implementa.
 files:
   - web/src/app/core/produto.ts

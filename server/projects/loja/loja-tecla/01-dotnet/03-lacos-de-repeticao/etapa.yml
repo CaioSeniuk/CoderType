@@ -1,22 +1,39 @@
-title: Laços de repetição
-why: Uma loja trabalha com listas de produtos. Percorrê-las é o que permite exibir a vitrine inteira
-  e somar valores sem repetir código.
-explain: "O for repete um bloco com um contador: inicialização, condição e incremento. O foreach
-  percorre cada elemento de uma coleção sem índice, e é a forma mais comum de iterar em C#.
-  List<string> é uma lista que cresce; o <string> diz o tipo dos elementos."
-checkpoint: A Vitrine numera os nomes dos produtos e soma as letras deles, usando for e foreach.
+title:
+  en: Loops
+  pt-BR: Laços de repetição
+why:
+  en: A store works with lists of products. Walking through them is what lets you show the whole storefront and add up values without repeating code.
+  pt-BR: Uma loja trabalha com listas de produtos. Percorrê-las é o que permite exibir a vitrine inteira e somar valores sem repetir código.
+explain:
+  en: "for repeats a block with a counter: initialization, condition and increment. foreach goes through each element of a collection without an index, and it is the most common way to iterate in C#. List<string> is a list that grows; <string> tells the type of the elements."
+  pt-BR: "O for repete um bloco com um contador: inicialização, condição e incremento. O foreach percorre cada elemento de uma coleção sem índice, e é a forma mais comum de iterar em C#. List<string> é uma lista que cresce; o <string> diz o tipo dos elementos."
+checkpoint:
+  en: The Vitrine numbers the product names and adds up their letters, using for and foreach.
+  pt-BR: A Vitrine numera os nomes dos produtos e soma as letras deles, usando for e foreach.
 syntax:
   - term: new List<string>()
-    text: Cria uma lista vazia que cresce. O <string> define o tipo dos elementos (generics).
+    text:
+      en: Creates an empty list that grows. <string> defines the element type (generics).
+      pt-BR: Cria uma lista vazia que cresce. O <string> define o tipo dos elementos (generics).
   - term: for (int i = 0; i < n; i++)
-    text: "Três partes: começa em 0, repete enquanto i < n, e soma 1 a cada volta (i++)."
+    text:
+      en: "Three parts: start at 0, repeat while i < n, and add 1 each round (i++)."
+      pt-BR: "Três partes: começa em 0, repete enquanto i < n, e soma 1 a cada volta (i++)."
   - term: nomes.Length
-    text: Quantidade de elementos de um array. Em uma List, a propriedade se chama Count.
+    text:
+      en: Number of elements of an array. On a List, the property is called Count.
+      pt-BR: Quantidade de elementos de um array. Em uma List, a propriedade se chama Count.
   - term: foreach (var nome in nomes)
-    text: Percorre cada elemento da coleção, sem precisar de índice.
+    text:
+      en: Goes through each element of the collection, no index needed.
+      pt-BR: Percorre cada elemento da coleção, sem precisar de índice.
   - term: total += nome.Length;
-    text: Atalho para total = total + nome.Length.
+    text:
+      en: Shortcut for total = total + nome.Length.
+      pt-BR: Atalho para total = total + nome.Length.
   - term: string[] nomes
-    text: Array de textos. Os colchetes depois do tipo indicam um array.
+    text:
+      en: Array of strings. The brackets after the type mean an array.
+      pt-BR: Array de textos. Os colchetes depois do tipo indicam um array.
 files:
   - api/Services/Vitrine.cs
