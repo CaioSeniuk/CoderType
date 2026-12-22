@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { comparar, TypingError } from './comparar';
 import { nextStep, prevStep } from './navigation';
 import { TypingEditor } from './typing-editor';
+import { panelWidth } from './panel';
 import { SourceFile, Step } from '../core/models';
 import { LessonsService } from '../core/lessons.service';
 import { ProgressService } from '../core/progress.service';
@@ -109,7 +110,7 @@ export class ProjectPage {
   protected redimensionar(e: PointerEvent): void {
     if (!this.arrasto) return;
     const nova = this.arrasto.largura + e.clientX - this.arrasto.x;
-    this.largura.set(Math.min(Math.max(nova, 220), innerWidth - 600)); // deixa espaço para o código e a árvore
+    this.largura.set(panelWidth(nova, innerWidth));
     if (!e.buttons) this.arrasto = null;
   }
 
