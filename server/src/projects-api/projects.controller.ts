@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Header, HttpCode, NotFoundException, Post, Req, StreamableFile } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, HttpCode, NotFoundException, Post, Req, StreamableFile, UnsupportedMediaTypeException } from '@nestjs/common';
 import { LessonError, langFrom } from '../messages';
 import { ProjectsService } from './projects.service';
 
@@ -7,7 +7,7 @@ const JSON_TYPE = 'application/json; charset=utf-8';
 interface Request {
   path: string;
   body?: Buffer;
-  headers: { 'accept-language'?: string };
+  headers: { 'accept-language'?: string; 'content-type'?: string };
 }
 
 @Controller('api')
@@ -24,6 +24,10 @@ export class ProjectsController {
   @HttpCode(200)
   @Header('Content-Type', JSON_TYPE)
   import(@Req() req: Request): string {
+    // CSRF: another site cannot send this type without a CORS preflight, which this server never grants.
+    if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/octet-stream') {
+      throw new UnsupportedMediaTypeException('Content-Type must be application/octet-stream');
+    }
     try {
       return this.projects.import(req.body ?? Buffer.alloc(0));
     } catch (e) {
