@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { comparar, TypingError } from './comparar';
+import { nextStep, prevStep } from './navigation';
 import { TypingEditor } from './typing-editor';
 import { SourceFile, Step } from '../core/models';
 import { LessonsService } from '../core/lessons.service';
@@ -58,21 +59,8 @@ export class ProjectPage {
   protected mostrarErros = computed(() => this.erros().length > 0 || this.faltam().length > 0);
   protected abaAtiva = computed(() => (this.aba() === 'erros' && !this.mostrarErros() ? 'etapa' : this.aba()));
 
-  protected proximo = computed(() => {
-    const p = this.projeto(), st = this.stack();
-    if (!p || !st) return null;
-    if (this.s() < st.steps.length - 1) return ['/projeto', p.id, st.id, this.s() + 2];
-    const seguinte = p.stacks[this.t() + 1];
-    return seguinte ? ['/projeto', p.id, seguinte.id, 1] : null;
-  });
-
-  protected anterior = computed(() => {
-    const p = this.projeto(), st = this.stack();
-    if (!p || !st) return null;
-    if (this.s() > 0) return ['/projeto', p.id, st.id, this.s()];
-    const antes = p.stacks[this.t() - 1];
-    return antes ? ['/projeto', p.id, antes.id, antes.steps.length] : null;
-  });
+  protected proximo = computed(() => { const p = this.projeto(); return p?.stacks.length ? nextStep(p, this.t(), this.s()) : null; });
+  protected anterior = computed(() => { const p = this.projeto(); return p?.stacks.length ? prevStep(p, this.t(), this.s()) : null; });
 
   protected total = computed(() => this.projeto()?.stacks.reduce((n, st) => n + st.steps.length, 0) ?? 0);
   protected feitas = computed(() => this.projeto()?.stacks.reduce((n, st) => n + this.progresso.feitasDa(this.id(), st), 0) ?? 0);
