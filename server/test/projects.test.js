@@ -243,3 +243,13 @@ test('a long run of spaces does not freeze the loader (#2)', () => {
   assert.ok(Date.now() - inicio < 2000, 'took ' + (Date.now() - inicio) + ' ms');
   assert.equal(p.stacks[0].steps[0].files[0].code, linha);
 });
+
+test('at boot, an invalid project is reported and left out; the others still load (#7)', () => {
+  const raiz = um(() => {});
+  require('node:fs').mkdirSync(require('node:path').join(raiz, 'quebrado'));
+  const ignorados = [];
+  const ps = carregar(raiz, (pasta, erro) => ignorados.push([pasta, erro.message]));
+  assert.equal(ps.length, 1);
+  assert.deepEqual(ignorados.map(i => i[0]), ['quebrado']);
+  assert.throws(() => carregar(raiz), 'without the callback (import) it still refuses');
+});

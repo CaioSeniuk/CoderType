@@ -22,10 +22,13 @@ export function naPasta(raiz: string): ProjectSource {
   };
 }
 
-export const carregar = (pasta: string) => carregarDe(naPasta(pasta));
+export const carregar = (pasta: string, onInvalid?: (folder: string, error: Error) => void) =>
+  carregarDe(naPasta(pasta), onInvalid);
+
+const avisar = (pasta: string, erro: Error) => console.error(`Project "${pasta}" skipped: ${erro.message}`);
 
 const PASTA = join(__dirname, '..', 'projects');
-export const projects = carregar(PASTA);
+export const projects = carregar(PASTA, avisar);
 
 export const templateZip = () =>
   criarZip(listar(join(PASTA, '_template')).map(path => ({ path, conteudo: readFileSync(join(PASTA, '_template', path), 'utf8') })));
