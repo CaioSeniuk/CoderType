@@ -209,7 +209,7 @@ test('importar: aceita o projeto num YAML só e recusa caminho com ..', () => {
 });
 
 test('erros bilíngues: inglês por padrão, pt-BR sob pedido, e textos { en, pt-BR } nas lições', () => {
-  const { LessonError, langFrom } = require('../dist/messages');
+  const { LessonError, langFrom } = require('../dist/domain/messages');
   const sintaxe = [1, 2, 3].map(i => ({ term: 't' + i, text: { en: 'x', 'pt-BR': 'y' } }));
   const etapa = { title: { en: 'First', 'pt-BR': 'Primeira' }, why: 'w', explain: { en: 'e' }, checkpoint: { 'pt-BR': 'c' }, syntax: sintaxe, files: { 'src/a.py': 'x' } };
   const y = { id: 'bi', name: { en: 'Bilingual', 'pt-BR': 'Bilíngue' }, trilhas: [{ id: 't', name: 'T', area: { en: 'A', 'pt-BR': 'Á' }, etapas: [etapa] }] };
