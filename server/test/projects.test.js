@@ -6,7 +6,7 @@ const { mkdirSync, mkdtempSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
 const { stringify } = require('yaml');
-const { carregar, nomeDaPasta, importar, templateZip } = require('../dist/projects');
+const { carregar, carregarTodos, nomeDaPasta, importar, templateZip } = require('../dist/projects');
 const { criarZip, lerZip } = require('../dist/download');
 
 const etapa = n => ({ title: 'Etapa ' + n, why: 'w', explain: 'e', checkpoint: 'c', syntax: [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' })), files: { 'api/A.cs': 'linha 1\nlinha 2\n' } });
@@ -252,4 +252,16 @@ test('at boot, an invalid project is reported and left out; the others still loa
   assert.equal(ps.length, 1);
   assert.deepEqual(ignorados.map(i => i[0]), ['quebrado']);
   assert.throws(() => carregar(raiz), 'without the callback (import) it still refuses');
+});
+
+test('imported projects live apart, and a copy of a built-in one there does not replace it (#6)', () => {
+  const embutidos = um(() => {});
+  const importados = um(p => { p.name = 'Old copy'; }); // same id, as left in an existing volume
+  const novo = um(p => { p.id = 'novo'; });
+  const { cpSync, readdirSync } = require('node:fs'), { join } = require('node:path');
+  for (const d of readdirSync(novo)) cpSync(join(novo, d), join(importados, 'novo'), { recursive: true });
+  const ps = carregarTodos(embutidos, importados);
+  assert.deepEqual(ps.map(p => p.id), ['p', 'novo']);
+  assert.equal(ps[0].name, 'P', 'the built-in version wins');
+  assert.deepEqual(carregarTodos(embutidos, join(importados, 'missing')).map(p => p.id), ['p']);
 });
