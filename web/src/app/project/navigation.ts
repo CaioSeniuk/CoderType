@@ -17,3 +17,6 @@ export function prevStep(p: Project, t: number, s: number): Route | null {
   const prev = p.stacks[t - 1];
   return prev ? ['/projeto', p.id, prev.id, prev.steps.length] : null;
 }
+
+/** "Next step" needs the files typed right, now or when the step was marked done (its drafts are cleared then). */
+export const canAdvance = (stepDone: boolean, hasErrors: boolean): boolean => stepDone || !hasErrors;

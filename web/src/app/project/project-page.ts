@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { comparar, TypingError } from './comparar';
-import { nextStep, prevStep } from './navigation';
+import { canAdvance, nextStep, prevStep } from './navigation';
 import { TypingEditor } from './typing-editor';
 import { panelWidth } from './panel';
 import { SourceFile, Step } from '../core/models';
@@ -139,8 +139,10 @@ export class ProjectPage {
   }
 
   protected proxima(link: unknown[]): void {
-    this.verificar.set(true);
-    if (this.mostrarErros()) {
+    const st = this.stack(), e = this.etapa();
+    const done = !!st && !!e && this.progresso.concluida(this.id(), st.id, e.title);
+    this.verificar.set(!done);
+    if (!canAdvance(done, !done && this.mostrarErros())) {
       this.mensagem.set(this.i18n.t('project.hasErrors'));
       this.abrir('erros');
       return;

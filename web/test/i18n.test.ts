@@ -20,3 +20,11 @@ test('titleKey keeps the pt-BR title as identity so saved progress survives tran
   assert.equal(titleKey({ en: 'Variables', 'pt-BR': 'Variáveis' }), 'Variáveis');
   assert.equal(titleKey({ en: 'Variables' }), 'Variables');
 });
+
+test('the editor label for screen readers comes from the dictionary (#9)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const editor = readFileSync(new URL('../src/app/project/typing-editor.ts', import.meta.url), 'utf8');
+  assert.match(editor, /\[attr\.aria-label\]="i18n\.t\('editor\.label'\)"/);
+  const dictionary = readFileSync(new URL('../src/app/core/i18n.ts', import.meta.url), 'utf8');
+  assert.equal(dictionary.match(/'editor\.label':/g)?.length, 2, 'EN and pt-BR');
+});

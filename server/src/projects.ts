@@ -22,20 +22,33 @@ export function naPasta(raiz: string): ProjectSource {
   };
 }
 
-export const carregar = (pasta: string) => carregarDe(naPasta(pasta));
+export const carregar = (pasta: string, onInvalid?: (folder: string, error: Error) => void) =>
+  carregarDe(naPasta(pasta), onInvalid);
 
-const PASTA = join(__dirname, '..', 'projects');
-export const projects = carregar(PASTA);
+const avisar = (pasta: string, erro: Error) => console.error(`Project "${pasta}" skipped: ${erro.message}`);
+
+/** Built-in projects, then imported ones. An id already built in wins, so image updates reach old volumes. */
+export function carregarTodos(embutidos: string, importados: string) {
+  const fixos = carregar(embutidos, avisar);
+  const ids = new Set(fixos.map(p => p.id));
+  const outros = existsSync(importados) ? carregar(importados, avisar) : [];
+  return [...fixos, ...outros.filter(p => !ids.has(p.id))];
+}
+
+const PASTA = join(__dirname, '..', 'projects'); // shipped with the image
+const IMPORTADOS = join(__dirname, '..', 'imported'); // the only folder that needs a volume
+export const projects = carregarTodos(PASTA, IMPORTADOS);
 
 export const templateZip = () =>
   criarZip(listar(join(PASTA, '_template')).map(path => ({ path, conteudo: readFileSync(join(PASTA, '_template', path), 'utf8') })));
 
-// Valida o zip numa pasta temporária (mesmas regras do carregar) e só então move para projects/<id>.
-export function importar(arquivo: Buffer, pasta = PASTA, lista: any[] = projects) {
+// Valida o zip numa pasta temporária (mesmas regras do carregar) e só então move para imported/<id>.
+export function importar(arquivo: Buffer, pasta = IMPORTADOS, lista: any[] = projects) {
   // zip começa com "PK"; qualquer outra coisa é tratada como o projeto num YAML só
   const ehZip = arquivo.subarray(0, 2).toString() === 'PK';
   let entradas = ehZip ? lerZip(arquivo) : entradasDoYaml(arquivo.toString('utf8')); // lerZip já tira o lixo do Finder
   entradas = semPastaRaiz(entradas);
+  mkdirSync(pasta, { recursive: true });
   const tmp = mkdtempSync(join(pasta, '.importando-'));
   try {
     for (const e of entradas) {
