@@ -94,7 +94,8 @@ There is no lint script. If these commands changed, trust `package.json`, the co
 - `web/`: Angular with standalone components and signals, organized by feature under `src/app/`. `core/` holds the
   models, the lessons and progress services, and i18n. Progress, drafts and last position live in `localStorage`.
 - `server/`: NestJS. It serves the built front end and the API, validates projects at boot and on import, and reads and
-  writes ZIPs itself. **Read `docs/nestjs-migration.md` before changing the server.** Branches without
+  writes ZIPs itself. Rules live in `server/src/domain/` (no NestJS, no filesystem); `projects.ts`, `download.ts` and
+  `projects-api/` are adapters around it. **Read `docs/nestjs-migration.md` before changing the server.** Branches without
   `server/src/app.module.ts` predate the migration and use plain `node:http`.
 - Lessons are data, not code: `server/projects/<id>/`, YAML plus the real files to type.
 - API: list projects, import one (zip or single YAML), download the template, download a project. Routes are in
@@ -106,7 +107,7 @@ Invariants that cross files:
 - Import and boot apply the same validation rules. Imports are validated in a temporary folder before being moved.
 - Zip handling must keep its path checks and size limits.
 - Every UI string goes through `web/src/app/core/i18n.ts`, and every server message through
-  `server/src/messages.ts`, in both languages.
+  `server/src/domain/messages.ts`, in both languages.
 - Lesson text fields accept a string or `{ en, pt-BR }`, with a fallback to the other language. The progress key and
   duplicate-title check use the `pt-BR` title when present; changing that loses users' progress.
 
