@@ -64,3 +64,68 @@ test('download do projeto: ZIP com o nome certo, e 404 para projeto que não exi
     assert.equal((await fetch(`http://127.0.0.1:${porta}/api/projects/%E0%A4%A/download`)).status, 404);
   } finally { proc.kill(); }
 });
+
+// HTTP contract: these must hold whatever serves the API (the front end depends on them).
+const YAML_OK = `id: probe
+name: probe
+resumo: r
+description: d
+trilhas:
+  - id: t
+    name: t
+    area: a
+    etapas:
+      - title: x
+        why: w
+        explain: e
+        checkpoint: c
+        syntax: [{term: a, text: b}, {term: c, text: d}, {term: e, text: f}]
+        files: {src/a.txt: hello}
+`;
+
+test('import: 200 with the new list, 400 as translated plain text, size limit', async () => {
+  const porta = 5300 + Math.floor(Math.random() * 500);
+  const proc = subir(porta);
+  const url = `http://127.0.0.1:${porta}/api/projects`;
+  const enviar = (body, lang = 'en') => fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'application/octet-stream', 'Accept-Language': lang } });
+  const erro = async (r, padrao) => {
+    assert.equal(r.status, 400);
+    assert.equal(r.headers.get('content-type'), 'text/plain; charset=utf-8');
+    assert.match(await r.text(), padrao);
+  };
+  try {
+    await esperar(porta);
+    const ok = await enviar(YAML_OK);
+    assert.equal(ok.status, 200);
+    assert.match(ok.headers.get('content-type'), /application\/json/);
+    assert.ok((await ok.json()).some(p => p.id === 'probe'));
+    assert.ok((await (await fetch(url)).json()).some(p => p.id === 'probe'), 'list is refreshed');
+    assert.equal((await fetch(`${url}/probe/download`)).status, 200);
+    await erro(await enviar(YAML_OK, 'pt-BR'), /probe/);
+    await erro(await enviar('name: x'), /^yaml/);
+    await erro(await enviar(''), /yaml/);
+    await erro(await enviar(Buffer.alloc(5_000_001, 'a')), /^the file is over 5 MB$/);
+    await erro(await enviar(Buffer.alloc(5_000_001, 'a'), 'pt-BR'), /^o arquivo passa de 5 MB$/);
+  } finally { proc.kill(); }
+});
+
+test('template, app routes and unknown paths', async () => {
+  const porta = 5300 + Math.floor(Math.random() * 500);
+  const proc = subir(porta);
+  const base = `http://127.0.0.1:${porta}`;
+  try {
+    await esperar(porta);
+    const t = await fetch(`${base}/api/template`);
+    assert.equal(t.headers.get('content-type'), 'application/zip');
+    assert.equal(t.headers.get('content-disposition'), 'attachment; filename="template-desafio.zip"');
+    assert.equal(Buffer.from(await t.arrayBuffer()).readUInt32LE(0), 0x04034b50);
+    const spa = await fetch(`${base}/projeto/loja/angular/2?x=1`);
+    assert.equal(spa.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(await spa.text(), '<h1>ok</h1>');
+    for (const caminho of ['/api/outra', '/sumiu.js']) {
+      const r = await fetch(base + caminho);
+      assert.equal(r.status, 404);
+      assert.equal(await r.text(), 'Not found');
+    }
+  } finally { proc.kill(); }
+});
