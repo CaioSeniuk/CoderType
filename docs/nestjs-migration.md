@@ -24,7 +24,8 @@ plain TypeScript outside NestJS; controllers only translate HTTP.
 - Errors are **plain text**, not Nest's JSON: the front end shows the body as is.
 - Import answers 200 (not 201) with the whole project list. Any import failure is 400 in the `Accept-Language`
   language, including a body over 5 MB (the parser's 413 is converted).
-- Every body is read as raw bytes, whatever its `Content-Type`.
+- Import requires `Content-Type: application/octet-stream`, else 415. It blocks cross-site requests: do not enable CORS
+  without another protection. The body is read as raw bytes.
 - Unknown API paths, missing assets and malformed `%xx` answer 404 `Not found`. Other paths return `index.html`.
 
 ## Choices

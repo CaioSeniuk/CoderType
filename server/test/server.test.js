@@ -129,3 +129,19 @@ test('template, app routes and unknown paths', async () => {
     }
   } finally { proc.kill(); }
 });
+
+test('import is refused unless sent as application/octet-stream (cross-site requests cannot set it)', async () => {
+  const porta = 5300 + Math.floor(Math.random() * 500);
+  const proc = subir(porta);
+  const url = `http://127.0.0.1:${porta}/api/projects`;
+  try {
+    await esperar(porta);
+    // the content types another website can send without a CORS preflight, plus none at all
+    for (const tipo of ['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data; boundary=x', undefined]) {
+      const r = await fetch(url, { method: 'POST', body: Buffer.from(YAML_OK), headers: tipo ? { 'Content-Type': tipo } : {} });
+      assert.equal(r.status, 415, String(tipo));
+      assert.equal(r.headers.get('content-type'), 'text/plain; charset=utf-8');
+    }
+    assert.ok(!(await (await fetch(url)).json()).some(p => p.id === 'probe'), 'nothing was imported');
+  } finally { proc.kill(); }
+});

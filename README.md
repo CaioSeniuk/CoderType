@@ -42,7 +42,7 @@ docker compose up --build -d
 
 - Stop: `docker compose down`. Imported projects stay in the `projetos` volume. Adding `-v` deletes them.
 - Logs: `docker compose logs -f`.
-- Port 3000 is open to your local network. To keep it on your machine, change the port in `docker-compose.yml` to `127.0.0.1:3000:3000`.
+- The port is published on your machine only. Imports have no authentication, so do not expose it to a network.
 
 ## Develop
 

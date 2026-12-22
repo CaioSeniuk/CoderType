@@ -21,7 +21,7 @@ export class AllErrorsFilter implements ExceptionFilter {
     if (status === 413) { // the body parser's limit
       status = 400;
       texto = new LessonError('', 'tooBig', { mb: MAX_ZIP / 1_000_000 }).in(langFrom(http.getRequest().headers['accept-language']));
-    } else if (e instanceof NotFoundException || /^Failed to decode param/.test(texto)) {
+    } else if (e instanceof NotFoundException || texto.startsWith('Failed to decode param')) {
       status = 404; // unknown route, or a malformed %xx in the URL
       texto = 'Not found';
     }
