@@ -10,12 +10,12 @@ WORKDIR /server
 COPY server/package*.json ./
 RUN npm ci --ignore-scripts
 COPY server/ ./
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
-FROM node:22-alpine
+FROM alpine:3.22
+RUN apk add --no-cache nodejs && adduser -D node
 WORKDIR /app
-COPY server/package*.json ./
-RUN npm ci --omit=dev --ignore-scripts
+COPY --from=server /server/node_modules ./node_modules
 COPY --from=server /server/dist ./dist
 COPY --from=server --chown=node:node /server/projects ./projects
 COPY --from=web /web/dist/web/browser ./public
