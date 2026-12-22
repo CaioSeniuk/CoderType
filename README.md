@@ -28,6 +28,8 @@ Runs the compiled app. Code changes do not show up until you rebuild.
 docker run -d --name codertype -p 127.0.0.1:3000:3000 -v codertype-projects:/app/projects --restart unless-stopped caiohseniuk/codertype:1.0.0
 ```
 
+The `-v` path above is for image `1.0.0`. Later images keep imports in `/app/imported`: mount the same volume there.
+
 - The `codertype-projects` volume keeps your imported projects.
 - Update: `docker pull` the newer version, `docker rm -f codertype`, then `docker run` again with the new tag.
 - The image is arm64 only (Apple Silicon Macs). On Intel/AMD, use the cloned repository.
@@ -61,7 +63,7 @@ Open http://localhost:4200. Stop with `Ctrl+C`, or `docker compose -f docker-com
 | `server/projects/` | Run `docker compose -f docker-compose.dev.yml restart server`. |
 | A `package.json` | Run `docker compose -f docker-compose.dev.yml restart`. |
 
-Projects imported while developing are written to `server/projects/` in your folder. Do not commit them by accident.
+Projects imported while developing are written to `server/imported/` in your folder (git-ignored). Do not commit them by accident.
 
 ## Create lessons
 
@@ -96,7 +98,7 @@ trilhas:
 
 `resumo` is the short summary, `trilhas` are the tracks and `etapas` are the steps. Each step needs `title`, `why`, `explain`, `checkpoint` and at least 3 `syntax` items. Any text can be bilingual (`title: { en: First step, pt-BR: Primeira etapa }`); the **EN | PT** switch changes the language.
 
-Projects live in `server/projects/<id>/` (in the production container, in the `projetos` volume). To edit the folders directly, copy `server/projects/_template/`, an annotated example.
+Built-in projects live in `server/projects/<id>/`; imported ones in `server/imported/<id>/` (in the production container, the `projetos` volume). To edit the folders directly, copy `server/projects/_template/`, an annotated example.
 
 ## Tests
 
