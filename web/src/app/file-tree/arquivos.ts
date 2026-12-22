@@ -58,3 +58,10 @@ export function montarArquivos(p: Project, stackId: string, etapa: number): Tree
   andar(raiz, '', 0);
   return linhas;
 }
+
+/** Project, track and step named by a router URL. The URL is percent-encoded, project ids are not. */
+export function projectRoute(url: string): { id: string; stackId?: string; numero?: number } | null {
+  const m = /^\/projeto\/([^/?#]+)(?:\/([^/?#]+)\/(\d+))?/.exec(url);
+  if (!m) return null;
+  return { id: decodeURIComponent(m[1]), stackId: m[2] && decodeURIComponent(m[2]), numero: m[3] ? Number(m[3]) : undefined };
+}

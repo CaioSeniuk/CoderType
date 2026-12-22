@@ -7,7 +7,7 @@ import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
 import { Localized, titleKey } from '../core/i18n';
 import { Project, Stack } from '../core/models';
-import { TreeRow, montarArquivos } from './arquivos';
+import { TreeRow, montarArquivos, projectRoute } from './arquivos';
 
 @Component({
   selector: 'app-file-tree',
@@ -64,13 +64,12 @@ export class FileTree {
   private router = inject(Router);
   url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
 
-  private id = computed(() => this.url().match(/^\/projeto\/([^/?#]+)/)?.[1]);
-  private rota = computed(() => this.url().match(/^\/projeto\/([^/?#]+)\/([^/?#]+)\/(\d+)/));
-  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.id()));
+  private rota = computed(() => projectRoute(this.url()));
+  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.rota()?.id));
   download = (id: string) => '/api/projects/' + encodeURIComponent(id) + '/download';
   private arquivos = computed(() => {
     const m = this.rota(), p = this.atual();
-    return m && p ? montarArquivos(p, m[2], +m[3]) : [];
+    return m?.stackId && p ? montarArquivos(p, m.stackId, m.numero!) : [];
   });
 
   private invertidas = signal({ url: '', set: new Set<string>() });
