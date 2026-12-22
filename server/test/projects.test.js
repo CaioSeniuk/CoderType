@@ -6,7 +6,7 @@ const { mkdirSync, mkdtempSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
 const { stringify } = require('yaml');
-const { carregar, nomeDaPasta, importar, templateZip } = require('../dist/projects');
+const { carregar, carregarTodos, nomeDaPasta, importar, templateZip } = require('../dist/projects');
 const { criarZip, lerZip } = require('../dist/download');
 
 const etapa = n => ({ title: 'Etapa ' + n, why: 'w', explain: 'e', checkpoint: 'c', syntax: [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' })), files: { 'api/A.cs': 'linha 1\nlinha 2\n' } });
@@ -224,4 +224,44 @@ test('erros bilíngues: inglês por padrão, pt-BR sob pedido, e textos { en, pt
   assert.equal(langFrom('pt-BR,pt;q=0.9'), 'pt-BR');
   assert.equal(langFrom('en-US'), 'en');
   assert.equal(langFrom(undefined), 'en');
+});
+
+test('typed files lose what cannot be typed: BOM, tabs and trailing spaces (#2)', () => {
+  const [p] = carregar(um(p => {
+    p.stacks[0].steps[0].files = { 'api/A.cs': '\uFEFFif (x) {  \r\n\ty();\t\r\n}\r\n', 'build/Makefile': 'run: \n\techo ok\n' };
+  }));
+  const [cs, make] = p.stacks[0].steps[0].files;
+  assert.equal(cs.code, 'if (x) {\n    y();\n}');
+  assert.equal(make.code, 'run:\n\techo ok', 'make needs its tabs');
+});
+
+test('a long run of spaces does not freeze the loader (#2)', () => {
+  const linha = ' '.repeat(80_000) + 'x';
+  const raiz = um(p => { p.stacks[0].steps[0].files = { 'api/A.cs': linha + '  \n' }; });
+  const inicio = Date.now();
+  const [p] = carregar(raiz);
+  assert.ok(Date.now() - inicio < 2000, 'took ' + (Date.now() - inicio) + ' ms');
+  assert.equal(p.stacks[0].steps[0].files[0].code, linha);
+});
+
+test('at boot, an invalid project is reported and left out; the others still load (#7)', () => {
+  const raiz = um(() => {});
+  require('node:fs').mkdirSync(require('node:path').join(raiz, 'quebrado'));
+  const ignorados = [];
+  const ps = carregar(raiz, (pasta, erro) => ignorados.push([pasta, erro.message]));
+  assert.equal(ps.length, 1);
+  assert.deepEqual(ignorados.map(i => i[0]), ['quebrado']);
+  assert.throws(() => carregar(raiz), 'without the callback (import) it still refuses');
+});
+
+test('imported projects live apart, and a copy of a built-in one there does not replace it (#6)', () => {
+  const embutidos = um(() => {});
+  const importados = um(p => { p.name = 'Old copy'; }); // same id, as left in an existing volume
+  const novo = um(p => { p.id = 'novo'; });
+  const { cpSync, readdirSync } = require('node:fs'), { join } = require('node:path');
+  for (const d of readdirSync(novo)) cpSync(join(novo, d), join(importados, 'novo'), { recursive: true });
+  const ps = carregarTodos(embutidos, importados);
+  assert.deepEqual(ps.map(p => p.id), ['p', 'novo']);
+  assert.equal(ps[0].name, 'P', 'the built-in version wins');
+  assert.deepEqual(carregarTodos(embutidos, join(importados, 'missing')).map(p => p.id), ['p']);
 });

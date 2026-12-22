@@ -1,11 +1,12 @@
 import { Component, ElementRef, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
-import { aoFechar, aoQuebrar } from './indentar';
+import { aoFechar, aoQuebrar, blankLineLength } from './indentar';
 import { ProgressService } from '../core/progress.service';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-typing-editor',
   template: `<div class="editor-codigo" [style.--l]="linha()" (click)="clicar($event)"><div class="linha-atual"></div><div class="gutter" aria-hidden="true">@for (n of numeros(); track n) {<span [class.atual]="n - 1 === linha()">{{ n }}</span>}</div><pre class="codigo">@for (c of caracteres(); track $index) {<span [class]="classe($index)" [attr.data-i]="$index">{{ exibir(c, $index) }}</span>}@if (caret() >= texto().length) {<span class="cur"> </span>}</pre></div>
-    <textarea #entrada aria-label="Digite o código aqui. Esc sai do campo." spellcheck="false" autocomplete="off" autocapitalize="off"
+    <textarea #entrada [attr.aria-label]="i18n.t('editor.label')" spellcheck="false" autocomplete="off" autocapitalize="off"
       (input)="atualizar()" (keydown)="tecla($event)" (keyup)="atualizar()" (paste)="$event.preventDefault()"></textarea>`
 })
 export class TypingEditor {
@@ -16,6 +17,7 @@ export class TypingEditor {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly progresso = inject(ProgressService);
+  protected readonly i18n = inject(I18nService);
   private readonly entrada = viewChild<ElementRef<HTMLTextAreaElement>>('entrada');
   readonly digitado = signal('');
   protected caret = signal(0);
@@ -88,13 +90,16 @@ export class TypingEditor {
 
   tecla(e: KeyboardEvent): void {
     const campo = this.entrada()!.nativeElement;
+    // only Makefiles keep real tabs (see the server's loader)
+    const recuo = this.codigo().includes('\t') ? '\t' : '    ';
     if (e.key === 'Tab') {
       e.preventDefault();
-      campo.setRangeText('    ', campo.selectionStart, campo.selectionEnd, 'end');
+      campo.setRangeText(recuo, campo.selectionStart, campo.selectionEnd, 'end');
       this.atualizar();
     } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
       e.preventDefault();
-      campo.setRangeText(aoQuebrar(campo.value.slice(0, campo.selectionStart)), campo.selectionStart, campo.selectionEnd, 'end');
+      const antes = campo.value.slice(0, campo.selectionStart);
+      campo.setRangeText(aoQuebrar(antes, recuo), campo.selectionStart - blankLineLength(antes), campo.selectionEnd, 'end');
       this.atualizar();
     } else if (/^[})\]]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
       const n = aoFechar(campo.value.slice(0, campo.selectionStart));

@@ -134,10 +134,13 @@ The full authoring rules are in `server/projects/_template/LEIA-ME-IA.md`; keep 
 - Run `git fetch origin` before starting and before opening a PR, and base work on `origin/dev`. Use fetch, not pull:
   it never merges into the current branch or touches uncommitted work.
 - Every issue is assigned to the repository owner and has labels.
+- Every new issue has its Type filled: `Bug`, `Feature` or `Task` (`gh issue create --type <type>`).
 - One issue, one branch, one PR to `dev`. Create the branch from the issue so it is linked:
   `gh issue develop <n> --base dev --name <type>/<n>-<slug>`.
 - After opening the PR, confirm that the issue shows it as linked. Put `Closes #<n>` in the description.
-- Do not close an issue before its tests pass locally and in CI. `Closes` only acts when the change reaches `main`.
+- Do not close an issue before its tests pass locally and in CI.
+- GitHub closes issues only from the default branch (`main`), and ignores `Closes` in PRs to `dev`. A `dev` to `main`
+  PR must list `Closes #<n>` for every issue it delivers, repeating the keyword for each.
 
 ## Docker Hub
 

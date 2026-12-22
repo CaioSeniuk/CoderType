@@ -52,3 +52,10 @@ test('pastas vêm antes dos arquivos, com recuo, e só a pasta do arquivo atual 
   assert.equal(achar(ls, 'web').temAtual, false);
   assert.ok(ls.findIndex(l => l.nome === 'Models') < ls.findIndex(l => l.nome === 'Program.cs'));
 });
+
+test('projectRoute decodes the id, so projects with spaces or accents are found (#4)', async () => {
+  const { projectRoute } = await import('../src/app/file-tree/arquivos.ts');
+  assert.deepEqual(projectRoute('/projeto/Meu%20Projeto'), { id: 'Meu Projeto', stackId: undefined, numero: undefined });
+  assert.deepEqual(projectRoute('/projeto/l%C3%B3gica/b%20ase/2?x=1'), { id: 'lógica', stackId: 'b ase', numero: 2 });
+  assert.equal(projectRoute('/'), null);
+});
