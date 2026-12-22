@@ -1,10 +1,6 @@
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
-import { LessonError } from './messages';
-
-export interface ZipEntry {
-  path: string;
-  conteudo: string;
-}
+import type { ZipEntry } from './domain/project-files';
+import { LessonError } from './domain/messages';
 
 const MAX_ENTRADAS = 500;
 const MAX_TOTAL = 10_000_000; // descompactado; limita zip bomb (zip pequeno que vira GB)
@@ -45,20 +41,6 @@ export function lerZip(zip: Buffer): ZipEntry[] {
   } catch (e) {
     throw e instanceof LessonError ? e : new LessonError('zip', 'corrupt');
   }
-}
-
-export function arquivosDoProjeto(p: any): ZipEntry[] {
-  const arquivos = new Map<string, string>();
-  for (const f of p.base ?? []) arquivos.set(f.path, f.code);
-  const maior = Math.max(...p.stacks.map((s: any) => s.steps.length));
-  for (let i = 0; i < maior; i++) {
-    for (const s of p.stacks) {
-      for (const f of s.steps[i]?.files ?? []) {
-        if (f.path.includes('/')) arquivos.set(f.path, f.code + '\n');
-      }
-    }
-  }
-  return [...arquivos].map(([path, conteudo]) => ({ path, conteudo })).sort((a, b) => a.path.localeCompare(b.path));
 }
 
 type Campo = [deslocamento: number, bytes: 2 | 4, valor: number];

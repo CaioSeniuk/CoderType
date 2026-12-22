@@ -1,5 +1,5 @@
 import { BadRequestException, Controller, Get, Header, HttpCode, NotFoundException, Post, Req, StreamableFile, UnsupportedMediaTypeException } from '@nestjs/common';
-import { LessonError, langFrom } from '../messages';
+import { LessonError, langFrom } from '../domain/messages';
 import { ProjectsService } from './projects.service';
 
 const JSON_TYPE = 'application/json; charset=utf-8';

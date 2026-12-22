@@ -3,7 +3,8 @@ const test = require('node:test');
 const pt = re => e => (assert.match(typeof e.in === 'function' ? e.in('pt-BR') : e.message, re), true);
 const assert = require('node:assert');
 const { inflateRawSync, crc32 } = require('node:zlib');
-const { arquivosDoProjeto, criarZip, lerZip: lerZipDoServidor } = require('../dist/download');
+const { criarZip, lerZip: lerZipDoServidor } = require('../dist/download');
+const { arquivosDoProjeto } = require('../dist/domain/project-files');
 
 const etapa = (...files) => ({ files: files.map(([path, code]) => ({ path, code })) });
 const projeto = {
