@@ -225,3 +225,21 @@ test('erros bilíngues: inglês por padrão, pt-BR sob pedido, e textos { en, pt
   assert.equal(langFrom('en-US'), 'en');
   assert.equal(langFrom(undefined), 'en');
 });
+
+test('typed files lose what cannot be typed: BOM, tabs and trailing spaces (#2)', () => {
+  const [p] = carregar(um(p => {
+    p.stacks[0].steps[0].files = { 'api/A.cs': '\uFEFFif (x) {  \r\n\ty();\t\r\n}\r\n', 'build/Makefile': 'run: \n\techo ok\n' };
+  }));
+  const [cs, make] = p.stacks[0].steps[0].files;
+  assert.equal(cs.code, 'if (x) {\n    y();\n}');
+  assert.equal(make.code, 'run:\n\techo ok', 'make needs its tabs');
+});
+
+test('a long run of spaces does not freeze the loader (#2)', () => {
+  const linha = ' '.repeat(80_000) + 'x';
+  const raiz = um(p => { p.stacks[0].steps[0].files = { 'api/A.cs': linha + '  \n' }; });
+  const inicio = Date.now();
+  const [p] = carregar(raiz);
+  assert.ok(Date.now() - inicio < 2000, 'took ' + (Date.now() - inicio) + ' ms');
+  assert.equal(p.stacks[0].steps[0].files[0].code, linha);
+});

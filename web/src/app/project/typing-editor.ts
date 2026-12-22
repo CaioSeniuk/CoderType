@@ -1,5 +1,5 @@
 import { Component, ElementRef, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
-import { aoFechar, aoQuebrar } from './indentar';
+import { aoFechar, aoQuebrar, blankLineLength } from './indentar';
 import { ProgressService } from '../core/progress.service';
 
 @Component({
@@ -88,13 +88,16 @@ export class TypingEditor {
 
   tecla(e: KeyboardEvent): void {
     const campo = this.entrada()!.nativeElement;
+    // only Makefiles keep real tabs (see the server's loader)
+    const recuo = this.codigo().includes('\t') ? '\t' : '    ';
     if (e.key === 'Tab') {
       e.preventDefault();
-      campo.setRangeText('    ', campo.selectionStart, campo.selectionEnd, 'end');
+      campo.setRangeText(recuo, campo.selectionStart, campo.selectionEnd, 'end');
       this.atualizar();
     } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
       e.preventDefault();
-      campo.setRangeText(aoQuebrar(campo.value.slice(0, campo.selectionStart)), campo.selectionStart, campo.selectionEnd, 'end');
+      const antes = campo.value.slice(0, campo.selectionStart);
+      campo.setRangeText(aoQuebrar(antes, recuo), campo.selectionStart - blankLineLength(antes), campo.selectionEnd, 'end');
       this.atualizar();
     } else if (/^[})\]]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
       const n = aoFechar(campo.value.slice(0, campo.selectionStart));

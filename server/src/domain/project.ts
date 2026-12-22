@@ -30,6 +30,14 @@ export const titleKey = (t: any): string => (typeof t === 'string' ? t : t['pt-B
 
 export const SUFIXO = '.txt';
 
+// The learner types these files, so they cannot hold what the keyboard cannot produce. Only Makefiles keep tabs.
+function typeable(path: string, code: string): string {
+  const text = code.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+  const spaced = /(^|\/)([Mm]akefile|GNUmakefile)$|\.mk$/.test(path) ? text : text.replaceAll('\t', '    ');
+  // per line, not /[ \t]+$/gm: that regex is quadratic on long runs of spaces and froze the server on import
+  return spaced.split('\n').map(line => line.trimEnd()).join('\n').replace(/\n$/, '');
+}
+
 export function carregar(fonte: ProjectSource) {
   const subpastas = (pasta: string) => fonte.dirs(pasta).filter(nome => !/^[_.]/.test(nome)).sort((a, b) => a.localeCompare(b));
   const lerYaml = (arquivo: string, onde: string): any => {
@@ -82,7 +90,7 @@ export function carregar(fonte: ProjectSource) {
             'invalidFilePath', { path: JSON.stringify(caminho) });
           const arquivo = `${pastaEtapa}/files/${caminho + SUFIXO}`;
           exigir(fonte.exists(arquivo), ondeEtapa, 'missingFile', { file: caminho + SUFIXO });
-          return { path: caminho, code: fonte.read(arquivo).replaceAll('\r\n', '\n').replace(/\n$/, '') };
+          return { path: caminho, code: typeable(caminho as string, fonte.read(arquivo)) };
         });
         exigir(new Set(e.files).size === e.files.length, ondeEtapa, 'duplicateFiles');
         const solto = fonte.files(`${pastaEtapa}/files`).find(c => !c.endsWith(SUFIXO) || !e.files.includes(c.slice(0, -SUFIXO.length)));
