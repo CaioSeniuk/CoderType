@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { arquivosDoProjeto, criarZip } from '../download';
+import { arquivosDoProjeto } from '../domain/project-files';
+import { criarZip } from '../download';
 import { importar, projects, templateZip } from '../projects';
 
 // Nest adapter over the domain (projects.ts, download.ts): caching only, no rules of its own.

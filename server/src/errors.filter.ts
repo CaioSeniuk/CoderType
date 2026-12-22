@@ -1,5 +1,5 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, NotFoundException } from '@nestjs/common';
-import { LessonError, langFrom } from './messages';
+import { LessonError, langFrom } from './domain/messages';
 
 export const MAX_ZIP = 5_000_000;
 

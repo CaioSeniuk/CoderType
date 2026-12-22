@@ -12,12 +12,21 @@ Only the HTTP layer changed: lesson loading, import rules, ZIP handling and mess
 | `projects-api/` | `ProjectsModule`: controller (routes) and service (list and ZIP caches). |
 | `errors.filter.ts` | Turns every error into plain text. |
 | `static.ts` | Built front end and SPA fallback. |
-| `projects.ts`, `download.ts`, `messages.ts` | Domain. No NestJS imports here. |
+| `domain/` | The rules. No NestJS, no `node:fs`, no ZIP format. |
+| `domain/project.ts` | Validation and loading, reading through the `ProjectSource` interface; import rules. |
+| `domain/yaml-import.ts` | Single-YAML project to the same entries a ZIP has. |
+| `domain/project-files.ts` | `ZipEntry` and the final files of a project. |
+| `domain/messages.ts` | Error messages in both languages. |
+| `projects.ts` | Disk adapter: `ProjectSource` over a folder, boot loading, template, import. |
+| `download.ts` | ZIP format adapter (read and write, with its limits). |
+
+Dependencies point inwards: `projects-api/` → `projects.ts` / `download.ts` → `domain/`. `domain/` imports nothing outside
+itself (only `yaml` and `node:path`).
 
 ## Adding a feature
 
-Create a folder with its module, controller and service, and import the module in `app.module.ts`. Keep rules in
-plain TypeScript outside NestJS; controllers only translate HTTP.
+Create a folder with its module, controller and service, and import the module in `app.module.ts`. Put rules in
+`domain/`, tested without disk (`server/test/domain.test.js`); controllers only translate HTTP.
 
 ## HTTP contract (tested in `server/test/server.test.js`)
 
