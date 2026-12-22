@@ -1,19 +1,22 @@
 @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Lilex'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/lilex/files/lilex-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
 
 :root {
-  /* Rosé Pine */
-  --bg: #191724; --barra: #1f1d2e; --titulo: #26233a; --borda: #403d52; --sel: #21202e; --hover: #403d52;
-  --texto: #e0def4; --mudo: #908caa; --linha: #6e6a86;
-  --acento: #c4a7e7; --erro: #eb6f92; --amarelo: #f6c177; --verde: #9ccfd8; --roxo: #ebbcba;
+  /* design tokens, dark theme */
+  --bg: #1a1826; --barra: #211e31; --titulo: #2e2a42; --borda: #35314a; --sel: #211e31; --hover: #2e2a42;
+  --texto: #e6e3f0; --mudo: #a8a4c0; --linha: #8a86a0;
+  --acento: #c4a7e7; --acento-hover: #d6c2f0; --foco: #ab91ca;
+  --erro: #ff6257; --amarelo: #f6c177; --verde: #9ccfa0; --roxo: #ebbcba;
+  --tecla: inset 0 -3px 0 rgb(0 0 0 / .3); /* bottom edge that makes a button look like a key */
   --ui: 'Inter', system-ui, sans-serif;
-  --mono: 'Lilex', ui-monospace, Menlo, Consolas, monospace;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
 body { margin: 0; background: var(--bg); color: var(--texto); font: 14px/1.5 var(--ui); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 pre { font-family: var(--mono); }
 
 .layout { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -31,7 +34,7 @@ app-language-toggle { margin-left: auto; } /* pushes the switch (and ☰) to the
 .idioma button.on { background: var(--acento); color: var(--bg); font-weight: 600; }
 .hero app-language-toggle { position: absolute; top: 24px; right: 32px; }
 .hero .idioma { backdrop-filter: blur(10px); }
-.icone { background: none; border: 1px solid var(--borda); border-radius: 4px; padding: 2px 8px; }
+.icone { background: none; border: 1px solid var(--borda); border-radius: 8px; padding: 2px 8px; }
 .icone:hover { border-color: var(--acento); color: var(--acento); }
 .corpo { grid-row: -2; display: flex; min-height: 0; min-width: 0; } /* última linha: ocupa tudo mesmo sem a barra de título (tela inicial) */
 main, app-home, app-project-page { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
@@ -57,10 +60,11 @@ main, app-home, app-project-page { flex: 1; min-width: 0; display: flex; flex-di
 details.bloco > summary { cursor: pointer; }
 .dica { color: var(--mudo); font-size: 13px; margin: 8px 0 0; }
 .status .dir { display: flex; gap: 16px; } .status .msg { font-weight: 600; color: var(--verde); }
-.btn { background: var(--barra); border: 1px solid var(--borda); border-radius: 4px; padding: 2px 12px; }
-.btn:hover { border-color: var(--acento); color: var(--acento); }
-.btn.primario { border-color: var(--acento); color: var(--acento); }
-.btn.primario:hover { background: var(--acento); color: var(--bg); }
+.btn { background: var(--titulo); border: 0; border-radius: 8px; padding: 4px 12px; font-weight: 600; box-shadow: var(--tecla); }
+.btn:hover { background: var(--borda); }
+.btn.primario { background: var(--acento); color: var(--bg); }
+.btn.primario:hover { background: var(--acento-hover); }
+.btn:active { transform: translateY(1px); }
 
 app-typing-editor { position: relative; display: block; min-height: 100%; }
 app-typing-editor textarea { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -84,7 +88,7 @@ app-typing-editor textarea { position: absolute; opacity: 0; width: 1px; height:
 .painel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); }
 .painel-abas { flex: none; display: flex; background: var(--barra); border-bottom: 1px solid var(--borda); }
 .painel > .acoes { flex: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; background: var(--barra); border-top: 1px solid var(--borda); }
-.painel > .acoes .btn { padding: 10px 20px; font-size: 16px; border-radius: 6px; }
+.painel > .acoes .btn { padding: 12px 20px; font-size: 13px; line-height: 20px; }
 .painel-abas > button { background: none; border: 0; border-right: 1px solid var(--borda); padding: 6px 16px; color: var(--mudo); }
 .painel-abas > button.on { background: var(--bg); color: var(--texto); }
 .painel-corpo { flex: 1; overflow: auto; padding: 10px 16px; font: 14px/1.5 var(--ui); }
@@ -167,10 +171,10 @@ app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
 @keyframes piscar { 50% { opacity: 0; } }
 .hero p { margin: 0 0 20px; max-width: 60ch; font-size: 16px; color: var(--mudo); }
 .hero .acoes { display: flex; flex-wrap: wrap; gap: 10px 12px; }
-.botao { padding: 8px 18px; background: none; border: 1px solid var(--borda); border-radius: 8px; color: var(--texto); }
-.botao:hover { border-color: var(--acento); color: var(--acento); }
-.botao.primario { background: var(--acento); border-color: var(--acento); color: var(--bg); font-weight: 600; }
-.botao.primario:hover { filter: brightness(1.1); color: var(--bg); }
+.botao { padding: 8px 18px; background: var(--titulo); border: 0; border-radius: 8px; color: var(--texto); font-weight: 600; box-shadow: var(--tecla); }
+.botao:hover { background: var(--borda); }
+.botao.primario { background: var(--acento); color: var(--bg); }
+.botao.primario:hover { background: var(--acento-hover); }
 .secao-titulo { margin-block: 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); }
 .aviso { margin-block: 0 12px; color: var(--erro); }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
@@ -180,7 +184,7 @@ app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
 .cartao .continuar { margin-bottom: 6px; color: var(--amarelo); font-size: 13px; }
 .cartao .barra { height: 4px; margin-bottom: 14px; border-radius: 2px; background: var(--borda); overflow: hidden; } .cartao .barra i { display: block; height: 100%; background: var(--amarelo); }
 .cartao h3 { margin: 0 0 6px; font-size: 17px; color: var(--acento); font-weight: 600; } .cartao p { margin: 0 0 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { padding: 1px 10px; border: 1px solid var(--roxo); color: var(--roxo); border-radius: 10px; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { padding: 4px 12px; background: var(--titulo); border: 1px solid var(--borda); border-radius: 999px; font-size: 12px; }
 
 @media (max-width: 899px) {
   .arvore { position: fixed; top: 38px; right: 0; bottom: 0; z-index: 2; }
@@ -203,3 +207,6 @@ app-home .cartao:active, app-home .hero .botao:active { transform: scale(.98); }
 @keyframes vt-surgir { from { opacity: 0; } }
 @keyframes vt-afastar { to { opacity: 0; transform: scale(.96); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* last on purpose: every `font:` shorthand resets this, and the learner types "=>" or "<=" one character at a time */
+body :is(.editor-codigo, pre, code) { font-variant-ligatures: none; }
