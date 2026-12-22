@@ -13,7 +13,7 @@ services:
         - action: rebuild
           path: ./server/projects
     volumes:
-      - projetos:/app/projects
+      - projetos:/app/imported # imported projects only
 
 volumes:
   projetos:
