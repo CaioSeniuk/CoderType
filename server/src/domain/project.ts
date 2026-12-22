@@ -38,7 +38,8 @@ function typeable(path: string, code: string): string {
   return spaced.split('\n').map(line => line.trimEnd()).join('\n').replace(/\n$/, '');
 }
 
-export function carregar(fonte: ProjectSource) {
+/** Throws on the first invalid project; with `onInvalid`, reports it and loads the others. */
+export function carregar(fonte: ProjectSource, onInvalid?: (folder: string, error: Error) => void) {
   const subpastas = (pasta: string) => fonte.dirs(pasta).filter(nome => !/^[_.]/.test(nome)).sort((a, b) => a.localeCompare(b));
   const lerYaml = (arquivo: string, onde: string): any => {
     exigir(fonte.exists(arquivo), onde, 'fileNotFound');
@@ -50,7 +51,7 @@ export function carregar(fonte: ProjectSource) {
   };
 
   const ids = new Set<string>();
-  return subpastas('').map(dirProjeto => {
+  const um = (dirProjeto: string) => {
     const base = dirProjeto;
     const p = lerYaml(`${base}/desafio.yml`, dirProjeto + '/desafio.yml');
     exigir(texto(p?.id) && localized(p?.name) && [p.resumo, p.description].every(v => v === undefined || localized(v)), dirProjeto, 'projectFields');
@@ -108,6 +109,15 @@ export function carregar(fonte: ProjectSource) {
         })
       : [];
     return Object.defineProperty({ ...p, stacks }, 'base', { value: arquivosBase });
+  };
+  return subpastas('').flatMap(pasta => {
+    if (!onInvalid) return [um(pasta)];
+    try {
+      return [um(pasta)];
+    } catch (e) {
+      onInvalid(pasta, e as Error);
+      return [];
+    }
   });
 }
 

@@ -4,3 +4,4 @@ web/.angular/
 .DS_Store
 archive-gfonnd
 .claude
+server/imported/
