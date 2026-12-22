@@ -128,6 +128,8 @@ The full authoring rules are in `server/projects/_template/LEIA-ME-IA.md`; keep 
 - Known problems are tracked in GitHub Issues. Check there before reporting one as new.
 - The repository is public. Never commit secrets, local agent files or `archive-gfonnd/`.
 - Legacy Portuguese identifiers are translated only when the code around them is touched.
+- Never stack PRs from `dev` to `main`: GitHub rewrites the upper commits and the branches diverge. Release with one
+  `dev` to `main` PR, or with `release/N` branches opened one at a time. Always use a merge commit.
 
 ## Working on issues
 
