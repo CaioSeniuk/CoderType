@@ -3,3 +3,4 @@ dist/
 web/.angular/
 .DS_Store
 archive-gfonnd
+.claude
