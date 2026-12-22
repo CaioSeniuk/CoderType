@@ -1,21 +1,37 @@
 # CoderType
 
-> Treine digitação de código montando um projeto de verdade, etapa por etapa, sem banco de dados e sem limite de tempo.
+> Practice typing code by building a real project, step by step, with no database and no time limit.
 
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-Front em Angular (`web/`) e backend em Node + TypeScript (`server/`).
 
-![CoderType: etapa à esquerda, editor de digitação no meio e árvore do projeto à direita](docs/screenshot.png)
+![CoderType: the step on the left, the typing editor in the middle and the project tree on the right](docs/screenshot.png)
 
-## Rodar
+All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 
-Precisa só do [Docker](https://docs.docker.com/get-docker/) (Docker Desktop no Mac e no Windows). Nos dois jeitos o app abre em http://localhost:3000.
+| You want to | Go to | Address |
+|---|---|---|
+| Use the platform | [Use the platform](#use-the-platform) | http://localhost:3000 |
+| Change the code and see it live | [Develop](#develop) | http://localhost:4200 |
 
-### Com o repositório clonado (Docker Compose)
+## Use the platform
+
+Runs the compiled app. Code changes do not show up until you rebuild.
+
+### From the Docker Hub image (no clone)
+
+```sh
+docker run -d --name codertype -p 127.0.0.1:3000:3000 -v codertype-projects:/app/projects --restart unless-stopped caiohseniuk/codertype:1.0.0
+```
+
+- The `codertype-projects` volume keeps your imported projects.
+- Update: `docker pull` the newer version, `docker rm -f codertype`, then `docker run` again with the new tag.
+- The image is arm64 only (Apple Silicon Macs). On Intel/AMD, use the cloned repository.
+
+### From the cloned repository
 
 ```sh
 git clone https://github.com/CaioSeniuk/CoderType.git
@@ -23,57 +39,70 @@ cd CoderType
 docker compose up --build -d
 ```
 
-- Parar: `docker compose down` (os projetos importados ficam guardados no volume `projetos`).
-- Ver os logs: `docker compose logs -f`.
-- Para reconstruir sozinho ao editar o código: `docker compose watch`.
+- Stop: `docker compose down`. Imported projects stay in the `projetos` volume. Adding `-v` deletes them.
+- Logs: `docker compose logs -f`.
+- Port 3000 is open to your local network. To keep it on your machine, change the port in `docker-compose.yml` to `127.0.0.1:3000:3000`.
 
-### Só com a imagem do Docker Hub (sem clonar)
+## Develop
+
+Runs the source code from your folder inside the containers, with live reload. From the cloned repository:
 
 ```sh
-docker run -d --name codertype -p 3000:3000 -v codertype-projetos:/app/projects --restart unless-stopped caiohseniuk/codertype:dev
+docker compose -f docker-compose.dev.yml up
 ```
 
-- O volume `codertype-projetos` guarda os projetos importados.
-- Atualizar: `docker pull caiohseniuk/codertype:dev`, `docker rm -f codertype` e o mesmo `docker run`.
-- A imagem é arm64 (Mac Apple Silicon). Em Intel/AMD, use o repositório clonado.
+Open http://localhost:4200. Stop with `Ctrl+C`, or `docker compose -f docker-compose.dev.yml down`.
 
-## Criar lições
+| You changed | What happens |
+|---|---|
+| `web/src/` | The browser reloads. |
+| `server/src/` | The server recompiles and restarts. |
+| `server/projects/` | Run `docker compose -f docker-compose.dev.yml restart server`. |
+| A `package.json` | Run `docker compose -f docker-compose.dev.yml restart`. |
 
-Na tela inicial, **Adicionar projeto** aceita um `.zip` ou um único `.yml`. O servidor valida e, se algo estiver errado, mostra onde e o motivo.
+Projects imported while developing are written to `server/projects/` in your folder. Do not commit them by accident.
 
-- **Pelo zip:** clique em **Baixar template**, adapte (à mão ou com uma IA; o `LEIA-ME-IA.md` explica as regras) e importe.
-- **Por um `.yml`:** o projeto inteiro num arquivo só:
+## Create lessons
+
+On the home page, **Add project** accepts a `.zip` or a single `.yml`. The server validates it and, if something is wrong, says where and why.
+
+- **From a zip:** click **Download template**, adapt it (by hand or with an AI; `LEIA-ME-IA.md` explains the rules, in Portuguese) and import it.
+- **From one `.yml`:** the whole project in a single file:
 
 ```yaml
-id: ola-python
-name: Olá Python
-resumo: Um script pequeno, passo a passo.
-description: Você escreve um script em Python do zero.
+id: hello-python
+name: Hello Python
+resumo: A small script, step by step.
+description: You write a Python script from scratch.
 trilhas:
   - id: python
     name: Python
     area: Script
     etapas:
-      - title: Primeira função
-        why: Funções organizam o código.
-        explain: Crie a função que mostra a mensagem.
-        checkpoint: A função existe.
+      - title: First function
+        why: Functions organize code.
+        explain: Create the function that shows the message.
+        checkpoint: The function exists.
         syntax:
-          - { term: def, text: Cria uma função. }
-          - { term: print, text: Mostra um texto. }
-          - { term: '"Olá"', text: Um texto. }
+          - { term: def, text: Creates a function. }
+          - { term: print, text: Shows a text. }
+          - { term: '"Hello"', text: A text. }
         files:
-          src/ola.py: |
-            def ola():
-                print("Olá")
+          src/hello.py: |
+            def hello():
+                print("Hello")
 ```
 
-Cada etapa precisa de `title`, `why`, `explain`, `checkpoint` e ao menos 3 itens em `syntax`. Qualquer texto pode ser bilíngue (`title: { en: First step, pt-BR: Primeira etapa }`); o app troca entre inglês e português pelo seletor **EN | PT**. Os projetos ficam em `server/projects/<id>/` (no Docker, no volume `projetos`). Para editar direto nas pastas, copie `server/projects/_template/`, que é um exemplo comentado.
+`resumo` is the short summary, `trilhas` are the tracks and `etapas` are the steps. Each step needs `title`, `why`, `explain`, `checkpoint` and at least 3 `syntax` items. Any text can be bilingual (`title: { en: First step, pt-BR: Primeira etapa }`); the **EN | PT** switch changes the language.
 
-## Testes
+Projects live in `server/projects/<id>/` (in the production container, in the `projetos` volume). To edit the folders directly, copy `server/projects/_template/`, an annotated example.
 
-```
-cd server && npm test            # carregador das lições, template e servidor
-cd server && npm run test:dotnet # compila o C# das lições (precisa do .NET SDK)
-cd web && npm test               # comparação, árvore e indentação
+## Tests
+
+With Node 22 on your machine:
+
+```sh
+cd server && npm test            # lesson loader, template and server
+cd server && npm run test:dotnet # compiles the C# lessons (needs the .NET SDK)
+cd web && npm test               # line diff, file tree, indentation, navigation, i18n
 ```
