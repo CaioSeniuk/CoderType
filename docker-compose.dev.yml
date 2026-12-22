@@ -1,0 +1,28 @@
+# Development: docker compose -f docker-compose.dev.yml up  ->  http://localhost:4200
+# Own project name, so it never replaces the production container.
+name: codertype-dev
+
+services:
+  server:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./server:/app
+      - server_modules:/app/node_modules # Linux binaries, kept apart from the host's
+    command: sh -c "npm ci --ignore-scripts && npx tsc && (npx tsc --watch --preserveWatchOutput & node --watch dist/server.js)"
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./web:/app
+      - web_modules:/app/node_modules
+    command: sh -c "npm ci --ignore-scripts && npx ng serve --host 0.0.0.0 --proxy-config proxy.docker.json"
+    ports:
+      - "127.0.0.1:4200:4200"
+    depends_on:
+      - server
+
+volumes:
+  server_modules:
+  web_modules:
