@@ -22,3 +22,10 @@ test('prevStep: same track, then last step of the previous track, then start', (
   assert.deepEqual(prevStep(p, 1, 0), ['/projeto', 'loja', 'a', 2]);
   assert.equal(prevStep(p, 0, 0), null);
 });
+
+test('a step already done can be left even with empty editors (#5)', async () => {
+  const { canAdvance } = await import('../src/app/project/navigation.ts');
+  assert.equal(canAdvance(true, true), true);
+  assert.equal(canAdvance(false, true), false);
+  assert.equal(canAdvance(false, false), true);
+});
