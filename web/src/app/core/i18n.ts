@@ -173,8 +173,10 @@ export function translate(lang: Lang, key: MessageKey, params: Record<string, st
 
 // Lesson text: plain string, or { en, pt-BR } falling back to the other language.
 export function pickIn(lang: Lang, v: Localized | undefined): string {
-  if (v === undefined || typeof v === 'string') return v ?? '';
-  return (lang === 'pt-BR' ? v['pt-BR'] ?? v.en : v.en ?? v['pt-BR']) ?? '';
+  if (v === undefined) return '';
+  if (typeof v === 'string') return v;
+  const other: Lang = lang === 'en' ? 'pt-BR' : 'en';
+  return v[lang] ?? v[other] ?? '';
 }
 
 // The pt-BR title (or the only one) identifies a step in saved progress, same rule as the server.
