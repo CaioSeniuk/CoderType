@@ -31,7 +31,7 @@ export const titleKey = (t: any): string => (typeof t === 'string' ? t : t['pt-B
 export const SUFIXO = '.txt';
 
 export function carregar(fonte: ProjectSource) {
-  const subpastas = (pasta: string) => fonte.dirs(pasta).filter(nome => !/^[_.]/.test(nome)).sort();
+  const subpastas = (pasta: string) => fonte.dirs(pasta).filter(nome => !/^[_.]/.test(nome)).sort((a, b) => a.localeCompare(b));
   const lerYaml = (arquivo: string, onde: string): any => {
     exigir(fonte.exists(arquivo), onde, 'fileNotFound');
     try {
