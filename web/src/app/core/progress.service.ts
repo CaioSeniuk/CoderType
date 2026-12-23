@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Project, Stack } from './models';
 import { Localized, titleKey } from './i18n';
+import { lembrarPorUltimo, recentes } from './recentes';
 
 const chave = (projeto: string, stack: string, titulo: Localized) => [projeto, stack, titleKey(titulo)].join('|');
 
@@ -62,13 +63,25 @@ export class ProgressService {
     return stack && +n >= 1 && +n <= stack.steps.length ? { stack, etapa: +n } : null;
   }
 
+  /** The project opened last, if it is still in the list. */
+  maisRecente(ps: Project[]): Project | undefined {
+    return recentes(this.ultimas()).map(id => ps.find(p => p.id === id)).find(p => p && this.ondeParou(p));
+  }
+
+  andamento(p: Project): { feitas: number; total: number } {
+    return {
+      feitas: p.stacks.reduce((n, st) => n + this.feitasDa(p.id, st), 0),
+      total: p.stacks.reduce((n, st) => n + st.steps.length, 0)
+    };
+  }
+
   retomar(p: Project): (string | number)[] {
     const o = this.ondeParou(p);
     return ['/projeto', p.id, o?.stack.id ?? p.stacks[0].id, o?.etapa ?? 1];
   }
 
   lembrar(projeto: string, stack: string, etapa: number): void {
-    this.ultimas.update(m => ({ ...m, [projeto]: stack + '/' + etapa }));
+    this.ultimas.update(m => lembrarPorUltimo(m, projeto, stack + '/' + etapa));
     gravar('ultima', this.ultimas());
   }
 

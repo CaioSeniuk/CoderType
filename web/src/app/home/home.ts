@@ -1,57 +1,111 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LessonsService } from '../core/lessons.service';
 import { fundo3d } from './fundo3d';
 import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
-import { LanguageToggle } from '../core/language-toggle';
+import { Icon } from '../core/icon';
+import { Project } from '../core/models';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, LanguageToggle],
+  imports: [RouterLink, Icon],
   template: `
     <canvas #fundo class="fundo" aria-hidden="true"></canvas>
-    <!-- refração do vidro: desloca o que está atrás do elemento (só Chromium aplica url() em backdrop-filter) -->
-    <svg class="filtros" aria-hidden="true"><filter id="vidro" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="ruido" />
-      <feGaussianBlur in="ruido" stdDeviation="2" result="mapa" />
-      <feDisplacementMap in="SourceGraphic" in2="mapa" scale="38" xChannelSelector="R" yChannelSelector="G" />
-    </filter></svg>
-    <div class="editor pagina" [class.refrata]="refrata">
+    <div class="editor pagina">
       <header class="hero">
-        <app-language-toggle />
         <h1 [attr.aria-label]="i18n.t('home.title') + ' ' + i18n.t('home.word')">{{ i18n.t('home.title') }} <b aria-hidden="true" [class.parado]="parado()"><span class="fantasma">{{ i18n.t('home.word') }}</span><span class="vivo">{{ estatico() ? i18n.t('home.word') : texto() }}</span></b></h1>
         <p>{{ i18n.t('home.subtitle') }}</p>
-        <div class="acoes">
-          <button class="botao primario" (click)="zip.click()" [title]="i18n.t('home.addTitle')">{{ i18n.t('home.addProject') }}</button>
-          <input #zip type="file" accept=".zip,.yml,.yaml" hidden (change)="importar(zip)">
-          <a class="botao" href="/api/template" download [title]="i18n.t('home.templateTitle')">{{ i18n.t('home.template') }}</a>
-        </div>
       </header>
-      @if (mensagem()) { <p class="aviso" role="alert">{{ mensagem() }}</p> }
-      @if (licoes.projetos(); as projetos) {
-        <h2 class="secao-titulo">{{ i18n.t('home.projects') }}</h2>
-        <div class="cartoes">
-          @for (p of projetos; track p.id) {
-            <a class="cartao" [routerLink]="progresso.retomar(p)" (click)="$any($event.currentTarget).style.viewTransitionName = 'projeto'">
-              <h3>{{ i18n.pick(p.name) }}</h3>
-              <p>{{ i18n.pick(p.resumo) }}</p>
-              @if (progresso.ondeParou(p); as o) {
-                <p class="continuar">{{ i18n.t('home.resume', { stack: i18n.pick(o.stack.name), n: o.etapa, title: i18n.pick(o.stack.steps[o.etapa - 1].title) }) }}</p>
-                <div class="barra"><i [style.width.%]="o.etapa / o.stack.steps.length * 100"></i></div>
-              }
-              <div class="chips">
-                @for (s of p.stacks; track s.id) { <span>{{ i18n.pick(s.name) }}</span> }
+      @if (licoes.projetos()) {
+        <div class="colunas">
+          <section>
+            @if (destaque(); as p) {
+              @let o = progresso.ondeParou(p);
+              @let a = progresso.andamento(p);
+              <h2 class="rotulo">{{ i18n.t(o ? 'home.resumeLabel' : 'home.startLabel') }}</h2>
+              <a class="cartao destaque" [class.feito]="a.feitas === a.total" [routerLink]="progresso.retomar(p)" (click)="crescer($event)">
+                <h3>{{ i18n.pick(p.name) }}</h3>
+                <p>{{ i18n.pick(p.resumo) }}</p>
+                <p class="continuar">{{ a.feitas === a.total ? i18n.t('home.finished') : o ? i18n.t('home.resume', { stack: i18n.pick(o.stack.name), n: o.etapa, title: i18n.pick(o.stack.steps[o.etapa - 1].title) }) : proxima(p) }}</p>
+                <div class="barra"><i [style.width.%]="a.feitas / a.total * 100"></i></div>
+                <p class="etapas">{{ i18n.t('home.steps', { n: a.feitas, total: a.total }) }}</p>
+                <div class="chips">@for (s of p.stacks; track s.id) { <span>{{ i18n.pick(s.name) }}</span> }</div>
+                <span class="botao primario">{{ i18n.t(a.feitas === a.total ? 'home.review' : o ? 'home.continue' : 'home.start') }}</span>
+              </a>
+            } @else {
+              <h2 class="rotulo">{{ i18n.t('home.startLabel') }}</h2>
+              <div class="cartao destaque vazio">
+                <h3>{{ i18n.t('home.first') }}</h3>
+                <ol><li>{{ i18n.t('home.first1') }}</li><li>{{ i18n.t('home.first2') }}</li><li>{{ i18n.t('home.first3') }}</li></ol>
+                <button class="botao primario" (click)="abrir()">{{ i18n.t('home.addProject') }}</button>
+                <a class="botao" href="/api/template" download [title]="i18n.t('home.templateTitle')">{{ i18n.t('home.template') }}</a>
               </div>
-            </a>
-          }
+            }
+          </section>
+          <section class="previa" aria-hidden="true">
+            <h2 class="rotulo">{{ i18n.t('home.previewLabel') }}</h2>
+            <div class="ide">
+              <div class="ide-abas"><span class="aba"><app-icon name="code" />Desconto.cs</span></div>
+              <pre>@for (l of previa; track $index) {<span class="l" [class.atual]="$index === 8" [class.falta]="$index > 8"><i>{{ $index + 1 }}</i>{{ l }}@if ($index === 8) {<b></b><em> >= 5)</em>}
+</span>}</pre>
+            </div>
+          </section>
         </div>
-      } @else if (licoes.erro()) {
-        <p>{{ i18n.t('home.loadError') }}</p>
+        @if (destaque()) {
+          <section class="outros">
+            <header>
+              <h2>{{ i18n.t('home.others') }}</h2>@if (outros().length) { <small>{{ outros().length }}</small> }
+              <span class="acoes">
+                <button class="botao" (click)="abrir()">{{ i18n.t('home.addProject') }}</button>
+                <a class="botao" href="/api/template" download [title]="i18n.t('home.templateTitle')">{{ i18n.t('home.template') }}</a>
+              </span>
+            </header>
+            <div class="cartoes">
+              @for (p of outros(); track p.id) {
+                @let a = progresso.andamento(p);
+                <a class="cartao" [class.feito]="a.feitas === a.total" [class.novo]="!progresso.ondeParou(p)" [routerLink]="progresso.retomar(p)" (click)="crescer($event)">
+                  <h3>{{ i18n.pick(p.name) }}<app-icon name="next" /></h3>
+                  <p class="continuar">{{ a.feitas === a.total ? i18n.t('home.finished') : proxima(p) }}</p>
+                  <div class="chips">@for (s of p.stacks; track s.id) { <span>{{ i18n.pick(s.name) }}</span> }</div>
+                  <div class="barra"><i [style.width.%]="a.feitas / a.total * 100"></i></div>
+                  <p class="etapas">{{ i18n.t('home.steps', { n: a.feitas, total: a.total }) }}</p>
+                </a>
+              }
+            </div>
+          </section>
+        }
       } @else {
-        <p>{{ i18n.t('home.loadingProjects') }}</p>
+        <p>{{ i18n.t(licoes.erro() ? 'home.loadError' : 'home.loadingProjects') }}</p>
       }
     </div>
+
+    <dialog #janela class="importar" aria-labelledby="importar-titulo">
+      <header>
+        <div>
+          <h2 id="importar-titulo">{{ i18n.t(lendo() ? 'home.reading' : mensagem() ? 'home.failed' : 'home.addProject') }}</h2>
+          <p>{{ i18n.t(lendo() ? 'home.readingHint' : mensagem() ? 'home.failedHint' : 'home.importHint') }}</p>
+        </div>
+        <button class="icone" (click)="janela.close()" [attr.aria-label]="i18n.t('home.cancel')"><app-icon name="close" /></button>
+      </header>
+      @if (lendo() || mensagem()) {
+        <p class="arquivo" [class.falhou]="mensagem()"><app-icon [name]="mensagem() ? 'error' : 'file'" />{{ nomeArquivo() }}</p>
+      }
+      @if (lendo()) { <progress [attr.aria-label]="i18n.t('home.reading')"></progress> }
+      @if (mensagem()) { <p class="aviso" role="alert">{{ mensagem() }}</p> }
+      <!-- the input covers the whole area, so the browser itself handles both the click and the dropped file -->
+      <label class="envio" [hidden]="lendo()">
+        <app-icon name="upload" />
+        <strong>{{ i18n.t('home.drop') }}</strong>
+        <small>{{ i18n.t('home.format') }}</small>
+        <span class="botao primario">{{ i18n.t(mensagem() ? 'home.chooseOther' : 'home.choose') }}</span>
+        <input #zip type="file" accept=".zip,.yml,.yaml" (change)="importar(zip)">
+      </label>
+      <footer>
+        <a class="botao" href="/api/template" download [title]="i18n.t('home.templateTitle')">{{ i18n.t('home.template') }}</a>
+        <button class="botao" (click)="janela.close()">{{ i18n.t('home.cancel') }}</button>
+      </footer>
+    </dialog>
   `
 })
 export class Home {
@@ -63,7 +117,24 @@ export class Home {
   protected texto = signal('');
   protected estatico = signal(false); // reduced motion: show the whole word, no animation
   protected parado = signal(false);
-  protected refrata = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.some(b => b.brand === 'Chromium') ?? false;
+  protected lendo = signal(false);
+  protected nomeArquivo = signal('');
+  private janela = viewChild.required<ElementRef<HTMLDialogElement>>('janela');
+  protected destaque = computed(() => { const ps = this.licoes.projetos(); return ps && (this.progresso.maisRecente(ps) ?? ps[0]); });
+  protected outros = computed(() => this.licoes.projetos()?.filter(p => p !== this.destaque()) ?? []);
+  // typed lines, then the one being typed, then the guide
+  protected previa = `public static class Desconto
+{
+    public static decimal Calcular(decimal preco, int quantidade)
+    {
+        if (quantidade >= 10)
+        {
+            return preco * 0.90m;
+        }
+        else if (quantidade
+        {
+            return preco * 0.95m;
+        }`.split('\n');
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -93,13 +164,38 @@ export class Home {
     }
   }
 
+  protected proxima(p: Project): string {
+    const o = this.progresso.ondeParou(p);
+    return o
+      ? this.i18n.t('home.next', { title: this.i18n.pick(o.stack.steps[o.etapa - 1].title) })
+      : this.i18n.t('home.startsWith', { title: this.i18n.pick(p.stacks[0].steps[0].title) });
+  }
+
+  // the clicked card grows into the project page (view transition)
+  protected crescer(e: Event): void {
+    (e.currentTarget as HTMLElement).style.viewTransitionName = 'projeto';
+  }
+
+  protected abrir(): void {
+    if (!this.lendo()) this.mensagem.set('');
+    this.janela().nativeElement.showModal();
+  }
+
   importar(campo: HTMLInputElement) {
     const zip = campo.files?.[0];
     campo.value = ''; // deixa escolher o mesmo arquivo de novo
     if (!zip) return;
     this.mensagem.set('');
+    this.nomeArquivo.set(zip.name);
+    this.lendo.set(true);
+    const janela = this.janela().nativeElement;
     this.licoes.importar(zip).subscribe({
-      error: e => this.mensagem.set(typeof e.error === 'string' ? e.error : this.i18n.t('home.importError'))
+      next: () => { this.lendo.set(false); janela.close(); },
+      error: e => {
+        this.lendo.set(false);
+        this.mensagem.set(typeof e.error === 'string' ? e.error : this.i18n.t('home.importError'));
+        if (!janela.open) janela.showModal(); // closed while reading: the reason must still be seen
+      }
     });
   }
 }
