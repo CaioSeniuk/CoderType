@@ -1,7 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { Project, Stack } from './models';
 import { Localized, titleKey } from './i18n';
-import { lembrarPorUltimo, recentes } from './recentes';
+import { openStep, stepNumber } from './etapas';
+import { lastPosition, lembrarPorUltimo, recentes } from './recentes';
 
 const chave = (projeto: string, stack: string, titulo: Localized) => [projeto, stack, titleKey(titulo)].join('|');
 
@@ -14,10 +15,14 @@ function lerObjeto(nome: string): Record<string, string> {
   }
 }
 
-function gravar(nome: string, valor: unknown): void {
+/** False when the browser refuses to save (storage full or blocked): the value lasts this session only. */
+function gravar(nome: string, valor: string): boolean {
   try {
-    localStorage.setItem(nome, JSON.stringify(valor));
-  } catch { /* sem armazenamento: vale só nesta sessão */ }
+    localStorage.setItem(nome, valor);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,13 +31,17 @@ export class ProgressService {
   private readonly ultimas = signal<Record<string, string>>(lerObjeto('ultima'));
   private comRascunho = signal<Set<string>>(this.lerChavesDeRascunho());
 
+  readonly salvo = signal(true); // whether the learner's last change is in the browser's storage
+
   concluida(projeto: string, stack: string, titulo: Localized): boolean {
     return !!this.feitas()[chave(projeto, stack, titulo)];
   }
 
-  concluir(projeto: string, stack: string, titulo: Localized): void {
-    this.feitas.update(m => ({ ...m, [chave(projeto, stack, titulo)]: true }));
-    gravar('done', this.feitas());
+  /** Returns whether it was saved: until then, the drafts are the only copy of the learner's work. */
+  concluir(projeto: string, stack: string, titulo: Localized): boolean {
+    this.feitas.update(m => ({ ...m, ...lerObjeto('done'), [chave(projeto, stack, titulo)]: true })); // other tabs save too
+    this.salvo.set(gravar('done', JSON.stringify(this.feitas())));
+    return this.salvo();
   }
 
   feitasDa(projeto: string, stack: Stack): number {
@@ -53,14 +62,20 @@ export class ProgressService {
     }
     if (mudou) {
       this.feitas.set(m);
-      gravar('done', m);
+      gravar('done', JSON.stringify(m));
     }
   }
 
   ondeParou(p: Project): { stack: Stack; etapa: number } | null {
-    const [id, n] = (this.ultimas()[p.id] ?? '').split('/');
+    const [id, n] = lastPosition(this.ultimas(), p.id);
     const stack = p.stacks.find(s => s.id === id);
-    return stack && +n >= 1 && +n <= stack.steps.length ? { stack, etapa: +n } : null;
+    return stack && n >= 1 && n <= stack.steps.length ? { stack, etapa: this.etapaAberta(p.id, stack, stepNumber(String(n), stack.steps.length)) } : null;
+  }
+
+  /** Step n if the learner may open it, else the first unfinished step of the track. */
+  etapaAberta(projeto: string, stack: Stack, n: number): number {
+    const titulo = (i: number) => stack.steps[i - 1].title;
+    return openStep(n, i => this.concluida(projeto, stack.id, titulo(i)), i => this.temRascunho(projeto, stack.id, titulo(i)));
   }
 
   /** The project opened last, if it is still in the list. */
@@ -81,12 +96,12 @@ export class ProgressService {
   }
 
   lembrar(projeto: string, stack: string, etapa: number): void {
-    this.ultimas.update(m => lembrarPorUltimo(m, projeto, stack + '/' + etapa));
-    gravar('ultima', this.ultimas());
+    this.ultimas.update(m => lembrarPorUltimo({ ...m, ...lerObjeto('ultima') }, projeto, stack + '/' + etapa));
+    gravar('ultima', JSON.stringify(this.ultimas()));
   }
 
   chaveRascunho(projeto: string, stack: string, titulo: Localized, caminho: string): string {
-    return [projeto, stack, titleKey(titulo), caminho].join('|');
+    return chave(projeto, stack, titulo) + '|' + caminho;
   }
 
   rascunho(arquivo: string): string {
@@ -98,10 +113,8 @@ export class ProgressService {
   }
 
   guardar(arquivo: string, texto: string): void {
-    try {
-      if (texto) localStorage.setItem('rascunho:' + arquivo, texto);
-      else localStorage.removeItem('rascunho:' + arquivo);
-    } catch { /* sem armazenamento: o rascunho vale só nesta sessão */ }
+    if (texto) this.salvo.set(gravar('rascunho:' + arquivo, texto));
+    else try { localStorage.removeItem('rascunho:' + arquivo); } catch { /* storage blocked: there is no draft to remove */ }
     const tem = this.comRascunho().has(arquivo);
     if (!!texto !== tem) {
       this.comRascunho.update(s => {

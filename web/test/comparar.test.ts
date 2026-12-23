@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { comparar } from '../src/app/project/comparar.ts';
+import { comparar, resumo, wrongRange } from '../src/app/project/comparar.ts';
 
 const alvo = 'class A\n{\n    int x;\n}';
 
@@ -38,4 +38,31 @@ test('maiúscula errada: dica de maiúscula/minúscula', () => {
 
 test('nada digitado: todas as linhas faltam', () => {
   assert.equal(comparar('', alvo).length, 4);
+});
+
+test('resumo: a line still being typed is not an error', () => {
+  assert.deepEqual(resumo('', alvo), { certas: 0, faltam: [1, 4] });
+  assert.deepEqual(resumo('class A\n{\n    in', alvo), { certas: 2, faltam: [3, 4] });
+  assert.deepEqual(resumo('class A\n{\n    ', alvo), { certas: 2, faltam: [3, 4] }); // only the indentation
+  assert.deepEqual(resumo('class A\n', alvo), { certas: 1, faltam: [2, 4] });
+});
+
+test('resumo: wrong text shows at once, a half line only after moving on', () => {
+  const now = resumo('class A\n{\n    imt', alvo);
+  assert.equal(now.certas, 2);
+  assert.deepEqual([now.erro?.linha, now.erro?.dica, now.faltam], [3, 'diff.column', undefined]);
+  assert.equal(resumo('class A\n{\n    in\n}', alvo).erro?.dica, 'diff.incomplete');
+  assert.equal(resumo(alvo + '\nlixo', alvo).erro?.dica, 'diff.extraLine');
+});
+
+test('resumo: complete file has nothing left', () => {
+  assert.deepEqual(resumo(alvo + '\n', alvo), { certas: 4 });
+});
+
+test('wrongRange: from the first different character to the end of that line', () => {
+  const marked = (typed: string) => typed.slice(...wrongRange(typed, resumo(typed, alvo).erro));
+  assert.equal(marked('class A\n{\n    imt x'), 'mt x');
+  assert.equal(marked('clasz A\n{'), 'z A');
+  assert.equal(marked(alvo + '\nlixo'), 'lixo');
+  assert.equal(marked('class A\n{'), '');
 });

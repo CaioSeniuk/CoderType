@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { nextStep, prevStep } from '../src/app/project/navigation.ts';
+import { markFile, nextStep, prevStep } from '../src/app/project/navigation.ts';
 
 const step = { title: 't' };
 const p = {
@@ -11,15 +11,16 @@ const p = {
   ]
 } as never;
 
-test('nextStep: same track, then first step of the next track, then end', () => {
-  assert.deepEqual(nextStep(p, 0, 0), ['/projeto', 'loja', 'a', 2]);
-  assert.deepEqual(nextStep(p, 0, 1), ['/projeto', 'loja', 'b', 1]);
-  assert.equal(nextStep(p, 1, 2), null);
+test('nextStep: step N of every track, then step N + 1; a shorter track is skipped; then the end', () => {
+  const walk = [];
+  for (let r: any = ['/projeto', 'loja', 'a', 1]; r; r = nextStep(p, r[2] === 'a' ? 0 : 1, r[3] - 1)) walk.push(r[2] + r[3]);
+  assert.deepEqual(walk, ['a1', 'b1', 'a2', 'b2', 'b3']);
+  assert.deepEqual(nextStep(p, 0, 0), ['/projeto', 'loja', 'b', 1]);
 });
 
-test('prevStep: same track, then last step of the previous track, then start', () => {
-  assert.deepEqual(prevStep(p, 1, 1), ['/projeto', 'loja', 'b', 1]);
-  assert.deepEqual(prevStep(p, 1, 0), ['/projeto', 'loja', 'a', 2]);
+test('prevStep: the same way back, then the start', () => {
+  assert.deepEqual(prevStep(p, 0, 1), ['/projeto', 'loja', 'b', 1]);
+  assert.deepEqual(prevStep(p, 1, 2), ['/projeto', 'loja', 'b', 2]);
   assert.equal(prevStep(p, 0, 0), null);
 });
 
@@ -28,4 +29,10 @@ test('a step already done can be left even with empty editors (#5)', async () =>
   assert.equal(canAdvance(true, true), true);
   assert.equal(canAdvance(false, true), false);
   assert.equal(canAdvance(false, false), true);
+});
+
+test('a file broken after being right no longer counts for finishing the step', () => {
+  const done = markFile(markFile([], 0, true), 0, false); // file 0 right, then broken
+  assert.deepEqual(markFile(done, 1, true), [1]); // finishing file 1 leaves file 0 pending
+  assert.deepEqual(markFile([0], 0, true), [0]); // no duplicates
 });
