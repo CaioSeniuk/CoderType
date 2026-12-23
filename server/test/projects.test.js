@@ -2,7 +2,7 @@ const test = require('node:test');
 // validation errors are bilingual; these tests check the pt-BR text
 const pt = re => e => (assert.match(typeof e.in === 'function' ? e.in('pt-BR') : e.message, re), true);
 const assert = require('node:assert');
-const { mkdirSync, mkdtempSync, writeFileSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, readdirSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { dirname, join } = require('node:path');
 const { stringify } = require('yaml');
@@ -258,10 +258,51 @@ test('imported projects live apart, and a copy of a built-in one there does not 
   const embutidos = um(() => {});
   const importados = um(p => { p.name = 'Old copy'; }); // same id, as left in an existing volume
   const novo = um(p => { p.id = 'novo'; });
-  const { cpSync, readdirSync } = require('node:fs'), { join } = require('node:path');
+  const { cpSync } = require('node:fs');
   for (const d of readdirSync(novo)) cpSync(join(novo, d), join(importados, 'novo'), { recursive: true });
   const ps = carregarTodos(embutidos, importados);
   assert.deepEqual(ps.map(p => p.id), ['p', 'novo']);
   assert.equal(ps[0].name, 'P', 'the built-in version wins');
   assert.deepEqual(carregarTodos(embutidos, join(importados, 'missing')).map(p => p.id), ['p']);
+});
+
+const umYaml = (extra = {}, etapaExtra = {}) => ({ id: 'y', name: 'Y', trilhas: [{ id: 't', name: 'T', area: 'A',
+  etapas: [{ title: 'a', why: 'w', explain: 'e', checkpoint: 'c', syntax: [1, 2, 3].map(i => ({ term: 't' + i, text: 'x' })), files: { 'src/a.py': 'x' }, ...etapaExtra }] }], ...extra });
+
+test('a small YAML that grows through aliases is refused, and nothing is left on disk or in the list', () => {
+  const pasta = mkdtempSync(join(tmpdir(), 'coder-imp-')), lista = [];
+  const recusa = (texto, re) => assert.throws(() => importar(Buffer.from(texto), pasta, lista), e => (assert.match(e.message, re), true));
+  const muitos = (n, valor) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['src/' + i + '.txt', valor]));
+  const comAlias = campo => stringify(umYaml(campo)).replace(/GRANDE/, '&x "' + 'a'.repeat(1_000_000) + '"').replaceAll('GRANDE', '*x');
+  recusa(comAlias({ base: muitos(12, 'GRANDE') }), /^yaml: .*10 MB/);
+  recusa(stringify(umYaml({}, { files: muitos(501, 'x') })), /^yaml: .*500/);
+  // the same object repeated: small on disk, huge in the list the site downloads
+  const itens = Array.from({ length: 90 }, () => 'ITEM');
+  recusa(stringify(umYaml({}, { syntax: itens })).replace(/ITEM/, '&i {term: a, text: "' + 'a'.repeat(1_000_000) + '"}').replaceAll('ITEM', '*i'), /MB/);
+  assert.deepEqual([lista, readdirSync(pasta)], [[], []]);
+});
+
+test('a broken imported project can be replaced by importing it again; its files are kept aside', () => {
+  const pasta = mkdtempSync(join(tmpdir(), 'coder-imp-')), arquivo = Buffer.from(stringify(umYaml()));
+  mkdirSync(join(pasta, 'y'));
+  writeFileSync(join(pasta, 'y', 'desafio.yml'), 'id: y');
+  assert.equal(importar(arquivo, pasta, []).id, 'y');
+  assert.deepEqual(carregar(pasta).map(p => p.id), ['y']);
+  assert.equal(readdirSync(pasta).filter(n => n.startsWith('.y-')).length, 1);
+  assert.throws(() => importar(arquivo, pasta, []), pt(/já existe/), 'a valid one is never replaced');
+});
+
+test('accents stored in two pieces become the single letter a keyboard types', () => {
+  const [p] = carregar(um(p => { p.stacks[0].steps[0].files['api/A.cs'] = 'voce\u0302'; }));
+  assert.equal(p.stacks[0].steps[0].files[0].code, 'voc\u00ea');
+});
+
+test('an unsafe path is refused the same way from a folder, a YAML and a ZIP', () => {
+  for (const c of ['../x', '/x', 'a\\b', 'a\0b']) {
+    const raiz = um(() => {});
+    writeFileSync(join(raiz, 'a', 'p', '01-s', '01-e', 'etapa.yml'), stringify({ ...etapa(1), files: [c] }));
+    assert.throws(() => carregar(raiz), pt(/caminho de arquivo inválido/), c);
+    assert.throws(() => importar(Buffer.from(stringify(umYaml({}, { files: { [c]: 'x' } }))), raiz, []), pt(/caminho inválido/), c);
+    assert.throws(() => lerZip(criarZip([{ path: c, conteudo: 'x' }])), pt(/caminho inválido/), c);
+  }
 });

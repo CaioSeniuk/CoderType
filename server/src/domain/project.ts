@@ -1,7 +1,6 @@
-import { isAbsolute } from 'node:path';
 import { parse } from 'yaml';
 import { LessonError, MessageKey } from './messages';
-import type { ZipEntry } from './project-files';
+import { caminhoSeguro, type ZipEntry } from './project-files';
 
 // What the rules need from wherever the lessons are stored. Paths are relative, '/'-separated; '' is the root.
 export interface ProjectSource {
@@ -32,7 +31,7 @@ export const SUFIXO = '.txt';
 
 // The learner types these files, so they cannot hold what the keyboard cannot produce. Only Makefiles keep tabs.
 function typeable(path: string, code: string): string {
-  const text = code.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+  const text = code.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n').normalize('NFC'); // "e" + accent mark -> "é"
   const spaced = /(^|\/)([Mm]akefile|GNUmakefile)$|\.mk$/.test(path) ? text : text.replaceAll('\t', '    ');
   // per line, not /[ \t]+$/gm: that regex is quadratic on long runs of spaces and froze the server on import
   return spaced.split('\n').map(line => line.trimEnd()).join('\n').replace(/\n$/, '');
@@ -58,7 +57,7 @@ export function carregar(fonte: ProjectSource, onInvalid?: (folder: string, erro
     exigir(!ids.has(p.id), dirProjeto, 'duplicateProjectId', { id: p.id });
     ids.add(p.id);
 
-    const desafio = nomeDaPasta(typeof p.name === 'string' ? p.name : p.name['pt-BR'] ?? p.name.en);
+    const desafio = nomeDaPasta(titleKey(p.name));
     exigir(subpastas(base).includes(desafio), dirProjeto, 'missingChallengeFolder', { folder: desafio });
     exigir(desafio !== 'base', dirProjeto, 'reservedBase');
     const outra = subpastas(base).find(d => d !== desafio && d !== 'base');
@@ -87,8 +86,7 @@ export function carregar(fonte: ProjectSource, onInvalid?: (folder: string, erro
         exigir(Array.isArray(e.files) && e.files.length, ondeEtapa, 'needsFile');
 
         const files = e.files.map((caminho: unknown) => {
-          exigir(typeof caminho === 'string' && caminho && !isAbsolute(caminho) && !caminho.split('/').includes('..'), ondeEtapa,
-            'invalidFilePath', { path: JSON.stringify(caminho) });
+          exigir(typeof caminho === 'string' && caminhoSeguro(caminho), ondeEtapa, 'invalidFilePath', { path: JSON.stringify(caminho) });
           const arquivo = `${pastaEtapa}/files/${caminho + SUFIXO}`;
           exigir(fonte.exists(arquivo), ondeEtapa, 'missingFile', { file: caminho + SUFIXO });
           return { path: caminho, code: typeable(caminho as string, fonte.read(arquivo)) };

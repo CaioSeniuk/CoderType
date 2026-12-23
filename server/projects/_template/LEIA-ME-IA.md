@@ -31,9 +31,10 @@ O importador recusa o zip se qualquer regra abaixo for quebrada:
 7. Título de etapa não se repete dentro da trilha, e o `id` de trilha não se repete dentro do desafio.
 8. Arquivos extras (API, site, README) vão em `base/`, com `.txt` no fim, não em `extras/`.
 9. Nenhum caminho com `..`, começando com `/` ou com `\`.
+10. No máximo 500 arquivos e 10 MB no total, já descompactado.
 
 Nos arquivos de `files/`, o importador não recusa, mas ajusta o que o aluno não consegue digitar: remove o BOM e os
-espaços no fim das linhas e troca tab por 4 espaços (só `Makefile` e `*.mk` mantêm o tab).
+espaços no fim das linhas, junta letra e acento gravados separados e troca tab por 4 espaços (só `Makefile` e `*.mk` mantêm o tab).
 
 Antes de entregar, mostre a árvore de arquivos (uma lista de caminhos) e confira cada regra. Este arquivo
 (`LEIA-ME-IA.md`) pode ficar no zip: o importador o ignora.
