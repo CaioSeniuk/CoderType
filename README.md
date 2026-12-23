@@ -9,7 +9,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 
-![CoderType: the step on the left, the typing editor in the middle and the project tree on the right](docs/screenshot.png)
+![CoderType: the step on the left; on the right, the editor with the project files, the code to type and the live check](docs/screenshot.png)
 
 All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 
@@ -107,5 +107,7 @@ With Node 22 on your machine:
 ```sh
 cd server && npm test            # lesson loader, template and server
 cd server && npm run test:dotnet # compiles the C# lessons (needs the .NET SDK)
+cd server && npm run test:finished # builds the finished project, API and site (needs the .NET SDK)
 cd web && npm test               # line diff, file tree, indentation, navigation, i18n
+cd web && npm run build && npm run test:browser # the lab in Chrome (set CHROME if it is not found)
 ```

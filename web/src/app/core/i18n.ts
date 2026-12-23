@@ -100,24 +100,7 @@ const en = {
   'diff.case': 'Upper and lower case differ.',
   'diff.incomplete': 'The line is incomplete.',
   'diff.extraEnd': 'There is extra text at the end of the line.',
-  'diff.column': 'Different from column {col} on: compare with the expected line.',
-  'tree.project': 'Project · {name}',
-  'tree.steps': 'Steps · {name}',
-  'project.tabErrors': 'Errors ({n})',
-  'project.run': '// run it',
-  'project.noErrors': 'No errors.',
-  'project.missingFile': '{file}: not typed yet.',
-  'project.line': '{file}, line {n}',
-  'project.typed': 'typed',
-  'project.finish': 'Finish track',
-  'project.nextStep': 'Next step',
-  'project.addProject': 'Choose another project',
-  'project.zoom': 'Focus mode',
-  'project.crumb': '{project} › {stack} › step {n} · {title}',
-  'project.status': 'step {s}/{total} · file {f}/{files}',
-  'project.done': '✓ {n}/{total} steps',
-  'project.moreDiffs': '… and {n} more lines with differences.',
-  'tree.futureFile': 'Step not reached yet: open',
+  'diff.column': 'Different from column {col} on: compare with the expected line.'
 };
 
 export type MessageKey = keyof typeof en;
@@ -221,24 +204,7 @@ const ptBR: Record<MessageKey, string> = {
   'diff.case': 'Maiúsculas e minúsculas diferentes.',
   'diff.incomplete': 'A linha está incompleta.',
   'diff.extraEnd': 'Há texto a mais no fim da linha.',
-  'diff.column': 'Diferente a partir da coluna {col}: compare com a linha esperada.',
-  'tree.project': 'Projeto · {name}',
-  'tree.steps': 'Etapas · {name}',
-  'project.tabErrors': 'Erros ({n})',
-  'project.run': '// rode',
-  'project.noErrors': 'Sem erros.',
-  'project.missingFile': '{file}: ainda não digitado.',
-  'project.line': '{file}, linha {n}',
-  'project.typed': 'digitado',
-  'project.finish': 'Concluir trilha',
-  'project.nextStep': 'Próxima etapa',
-  'project.addProject': 'Escolher outro projeto',
-  'project.zoom': 'Modo foco',
-  'project.crumb': '{project} › {stack} › etapa {n} · {title}',
-  'project.status': 'etapa {s}/{total} · arquivo {f}/{files}',
-  'project.done': '✓ {n}/{total} etapas',
-  'project.moreDiffs': '… e mais {n} linhas com diferenças.',
-  'tree.futureFile': 'Ainda não chegou nesta etapa: abrir',
+  'diff.column': 'Diferente a partir da coluna {col}: compare com a linha esperada.'
 };
 
 const dictionaries: Record<Lang, Record<MessageKey, string>> = { en, 'pt-BR': ptBR };

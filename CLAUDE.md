@@ -50,7 +50,7 @@ The developer drives; you navigate and help build.
 ## What the product is
 
 CoderType teaches programming by **typing real projects step by step**. A project has tracks (called `stacks` in code),
-each track has steps. A step shows an explanation (Step, Syntax, Errors) and files to type over a grey guide, next to
+each track has steps. A step shows an explanation (Step, Syntax), a live check and files to type over a grey guide, next to
 an IDE-like project tree.
 
 Direction: practice in the style of KodeKloud (short concept, hands-on task, automatic check, next task). Judge new
@@ -59,6 +59,9 @@ features by whether they increase hands-on practice.
 Behavior that must survive any redesign:
 
 - Pasting is blocked, and "next step" requires every file of the step to be typed correctly.
+- Within a track, a step opens only after the previous one is finished (`openStep`): files, menu and typed URLs alike.
+  Finished or started steps stay open.
+- "Next step" follows the course order: step N of every track, then step N + 1. Lessons depend on it.
 - Progress stays on the learner's side. Saved progress and saved links keep working across releases
   (routes are in Portuguese for that reason: `/projeto/:id/:stackId/:numero`).
 - The finished project can be downloaded as a ZIP that builds in an IDE.
@@ -69,8 +72,10 @@ Behavior that must survive any redesign:
 ```sh
 cd server && npm ci && npm test                  # compile and run server tests
 cd server && npm run test:dotnet                 # compile the C# lessons step by step (needs the .NET SDK)
+cd server && npm run test:finished               # build the finished project, API and site (needs the .NET SDK)
 cd web && npm ci && npm test                     # front-end unit tests
 cd web && npm run build                          # production build
+cd web && npm run test:browser                   # the lab in Chrome; needs the build above
 docker compose up -d --build                     # run the app: http://localhost:3000
 docker compose -f docker-compose.dev.yml up      # develop with live reload: http://localhost:4200
 ```
@@ -124,7 +129,8 @@ The full authoring rules are in `server/projects/_template/LEIA-ME-IA.md`; keep 
 ## Git and delivery
 
 - `dev` is the integration branch: branch from it, open PRs to it, then `dev` to `main`. Never force push.
-- CI runs on pull requests to `main` or `dev`, in separate back-end and front-end workflows.
+- CI runs on pull requests to `main` or `dev`, in separate back-end and front-end workflows. A third one compiles the
+  lessons when they, or the server code, change.
 - Known problems are tracked in GitHub Issues. Check there before reporting one as new.
 - The repository is public. Never commit secrets, local agent files or `archive-gfonnd/`.
 - Legacy Portuguese identifiers are translated only when the code around them is touched.
