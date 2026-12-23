@@ -5,7 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "test:browser": "node --test e2e/lab.test.ts"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
