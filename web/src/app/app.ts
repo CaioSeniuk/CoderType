@@ -1,28 +1,24 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
+import { projectRoute } from './file-tree/arquivos';
 import { FileTree } from './file-tree/file-tree';
 import { LanguageToggle } from './core/language-toggle';
 import { I18nService } from './core/i18n.service';
+import { LessonsService } from './core/lessons.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, FileTree, LanguageToggle],
   template: `
     <div class="layout">
-      @if (!naHome()) {
       <header class="titulo">
-        <span class="semaforo">
-          <button class="fechar" (click)="fechar()" [title]="i18n.t('app.close')" [attr.aria-label]="i18n.t('app.closeTab')"><svg viewBox="0 0 10 10" fill="none"><path d="M2.5 2.5l5 5m0-5l-5 5"/></svg></button>
-          <a class="inicio" routerLink="/" [title]="i18n.t('app.home')" [attr.aria-label]="i18n.t('app.backHome')"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5h6"/></svg></a>
-          <button class="tela" (click)="telaCheia()" [title]="i18n.t('app.fullscreen')" [attr.aria-label]="i18n.t('app.toggleFullscreen')"><svg viewBox="0 0 10 10" fill="none"><path d="M2 2h6v6H2z"/><path d="M2 2l6 6H2z" fill="currentColor"/></svg></button>
-        </span>
-        <a class="marca" routerLink="/">Coder<b>Type</b></a>
+        @if (projeto()) { <button class="icone" (click)="arvore.set(!arvore())" [title]="i18n.t('app.toggleTree')" [attr.aria-label]="i18n.t('app.toggleTree')" [attr.aria-expanded]="arvore()"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.25" y="2.25" width="13.5" height="13.5" rx="1.5"/><path d="M6.75 2.25v13.5"/></svg></button> }
+        <a class="marca" routerLink="/"><span aria-hidden="true">C_</span>CoderType</a>
+        @if (projeto(); as p) { <span class="nome">{{ i18n.pick(p.name) }}</span> }
         <app-language-toggle />
-        <button class="icone" (click)="arvore.set(!arvore())" [attr.aria-label]="i18n.t('app.toggleTree')" [attr.aria-expanded]="arvore()">☰</button>
       </header>
-      }
       <div class="corpo">
         <main><router-outlet /></main>
         @if (arvore() && !naHome()) { <app-file-tree /> }
@@ -33,17 +29,12 @@ import { I18nService } from './core/i18n.service';
 export class App {
   private readonly router = inject(Router);
   protected readonly i18n = inject(I18nService);
-  naHome = toSignal(this.router.events.pipe(map(() => this.router.url === '/')), { initialValue: true });
+  private licoes = inject(LessonsService);
+  private url = toSignal(this.router.events.pipe(map(() => this.router.url)), { initialValue: '/' });
+  naHome = computed(() => this.url() === '/');
+  projeto = computed(() => {
+    const id = projectRoute(this.url())?.id;
+    return this.licoes.projetos()?.find(p => p.id === id);
+  });
   arvore = signal(matchMedia('(min-width: 900px)').matches);
-
-  fechar(): void {
-    window.close();
-    location.replace('about:blank');
-  }
-
-  telaCheia(): void {
-    // o navegador pode recusar (ex.: sem gesto do usuário); nada a fazer além de não quebrar
-    const pedido = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    pedido.catch(() => {});
-  }
 }

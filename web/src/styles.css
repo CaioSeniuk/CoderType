@@ -22,23 +22,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 pre { font-family: var(--mono); }
 
 .layout { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.titulo { height: 38px; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--titulo); border-bottom: 1px solid var(--borda); }
-.semaforo { display: flex; gap: 8px; }
-.semaforo > * { width: 14px; height: 14px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: rgba(0, 0, 0, .6); }
-.semaforo svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.semaforo .fechar { background: var(--erro); } .semaforo .inicio { background: var(--amarelo); } .semaforo .tela { background: var(--verde); }
-.semaforo > *:hover { filter: brightness(1.2); } .semaforo > *:active { transform: scale(.9); }
-.marca { font-weight: 600; } .marca b { color: var(--acento); }
-/* EN | PT language switch: in the title bar (pushed right) and at the top of the home hero */
-app-language-toggle { margin-left: auto; } /* pushes the switch (and ☰) to the right of the title bar */
+.titulo { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--barra); border-bottom: 1px solid var(--borda); font-size: 13px; }
+.marca { display: flex; align-items: center; gap: 12px; color: var(--texto); text-decoration: none; font-weight: 600; }
+.marca span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--acento); color: var(--bg); font-family: var(--mono); }
+.nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-left: 12px; border-left: 1px solid var(--borda); line-height: 24px; color: var(--mudo); font-weight: 600; }
+app-language-toggle { margin-left: auto; } /* pushes the EN | PT switch to the right of the top bar */
 .idioma { display: inline-flex; border: 1px solid var(--borda); border-radius: 999px; overflow: hidden; font-size: 12px; }
 .idioma button { padding: 2px 10px; border: 0; background: none; color: var(--mudo); cursor: pointer; }
 .idioma button.on { background: var(--acento); color: var(--bg); font-weight: 600; }
-.hero app-language-toggle { position: absolute; top: 24px; right: 32px; }
-.hero .idioma { backdrop-filter: blur(10px); }
-.icone { background: none; border: 1px solid var(--borda); border-radius: 8px; padding: 2px 8px; }
-.icone:hover { border-color: var(--acento); color: var(--acento); }
-.corpo { grid-row: -2; display: flex; min-height: 0; min-width: 0; } /* última linha: ocupa tudo mesmo sem a barra de título (tela inicial) */
+.icone { width: 32px; height: 32px; display: grid; place-items: center; flex: none; background: none; border: 0; border-radius: 8px; padding: 0; color: var(--mudo); }
+.icone:hover { background: var(--hover); color: var(--texto); }
+.icone svg { width: 18px; height: 18px; }
+.corpo { grid-row: -2; display: flex; min-height: 0; min-width: 0; } /* last row: fills everything in focus mode, where the top bar is hidden */
 main, app-home, app-project-page { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 
 .abas, .crumbs, .status { flex: none; }

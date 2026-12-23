@@ -2,12 +2,7 @@ export type Lang = 'en' | 'pt-BR';
 export type Localized = string | { en?: string; 'pt-BR'?: string };
 
 const en = {
-  'app.close': 'Close',
-  'app.closeTab': 'Close the tab',
   'app.home': 'Home',
-  'app.backHome': 'Back to home',
-  'app.fullscreen': 'Full screen',
-  'app.toggleFullscreen': 'Toggle full screen',
   'app.toggleTree': 'Projects and steps',
   'app.language': 'Language',
   'home.title': 'Learn to code by',
@@ -86,12 +81,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ptBR: Record<MessageKey, string> = {
-  'app.close': 'Fechar',
-  'app.closeTab': 'Fechar a aba',
   'app.home': 'Início',
-  'app.backHome': 'Voltar ao início',
-  'app.fullscreen': 'Tela cheia',
-  'app.toggleFullscreen': 'Alternar tela cheia',
   'app.toggleTree': 'Projetos e etapas',
   'app.language': 'Idioma',
   'home.title': 'Aprenda código',

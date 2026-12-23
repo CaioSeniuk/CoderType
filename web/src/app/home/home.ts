@@ -4,11 +4,10 @@ import { LessonsService } from '../core/lessons.service';
 import { fundo3d } from './fundo3d';
 import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
-import { LanguageToggle } from '../core/language-toggle';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, LanguageToggle],
+  imports: [RouterLink],
   template: `
     <canvas #fundo class="fundo" aria-hidden="true"></canvas>
     <!-- refração do vidro: desloca o que está atrás do elemento (só Chromium aplica url() em backdrop-filter) -->
@@ -19,7 +18,6 @@ import { LanguageToggle } from '../core/language-toggle';
     </filter></svg>
     <div class="editor pagina" [class.refrata]="refrata">
       <header class="hero">
-        <app-language-toggle />
         <h1 [attr.aria-label]="i18n.t('home.title') + ' ' + i18n.t('home.word')">{{ i18n.t('home.title') }} <b aria-hidden="true" [class.parado]="parado()"><span class="fantasma">{{ i18n.t('home.word') }}</span><span class="vivo">{{ estatico() ? i18n.t('home.word') : texto() }}</span></b></h1>
         <p>{{ i18n.t('home.subtitle') }}</p>
         <div class="acoes">
