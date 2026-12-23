@@ -1,86 +1,57 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter, map } from 'rxjs';
-import { LessonsService } from '../core/lessons.service';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
-import { Localized, titleKey } from '../core/i18n';
-import { Project, Stack } from '../core/models';
-import { TreeRow, montarArquivos, projectRoute } from './arquivos';
+import { Icon } from '../core/icon';
+import { Project } from '../core/models';
+import { TreeRow, montarArquivos } from './arquivos';
 
 @Component({
   selector: 'app-file-tree',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, Icon],
   template: `
     <nav class="arvore" [attr.aria-label]="i18n.t('tree.label')">
-      <div class="lista">
-      <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">⌂ {{ i18n.t('app.home') }}</a>
-      @if (visiveis().length) {
-        <p class="secao">{{ i18n.t('tree.project', { name: i18n.pick(atual()?.name) }) }}</p>
-        @for (l of visiveis(); track l.caminho) {
-          @if (l.dir) {
-            <button type="button" class="arq" [style.padding-left.px]="12 + l.nivel * 14" [attr.aria-expanded]="aberta(l)" (click)="alternar(l)">
-              {{ aberta(l) ? '▾' : '▸' }} {{ l.nome }}
-            </button>
-          } @else {
-            <a class="arq" [class.atual]="l.estado === 'atual'" [class.futuro]="l.estado === 'futuro'" [class.feito]="l.estado === 'feito'"
-               [style.padding-left.px]="26 + l.nivel * 14" [routerLink]="l.link"
-               [title]="i18n.t(l.estado === 'futuro' ? 'tree.futureFile' : 'tree.openFile')">
-              <span class="ext" [attr.data-ext]="extensao(l.nome)">{{ rotulo[extensao(l.nome)] ?? '·' }}</span>{{ l.nome }}
-            </a>
-          }
+      @for (l of visiveis(); track l.caminho) {
+        @if (l.dir) {
+          <button type="button" class="arq" [style.padding-left.px]="8 + l.nivel * 16" [title]="l.nome" [attr.aria-expanded]="aberta(l)" (click)="alternar(l)">
+            <app-icon [name]="aberta(l) ? 'folderOpen' : 'folder'" /><span>{{ l.nome }}</span>
+          </button>
+        } @else {
+          <a class="arq" [class.atual]="l.caminho === arquivo()" [class.futuro]="l.estado === 'futuro' || !liberada(l)" [style.padding-left.px]="8 + l.nivel * 16"
+             [class.fechada]="!liberada(l)" [routerLink]="liberada(l) ? l.link : null" [attr.aria-disabled]="!liberada(l) || null" [attr.aria-current]="l.caminho === arquivo() ? 'true' : null" (click)="l.estado === 'atual' && escolhido.emit(l.caminho)"
+             [title]="l.nome + ' · ' + i18n.t(liberada(l) ? 'tree.openFile' : 'tree.locked')"><span>{{ l.nome }}</span></a>
         }
-      }
-      @if (atual(); as p) {
-        <p class="secao">{{ i18n.t('tree.steps', { name: i18n.pick(p.name) }) }}</p>
-        @for (a of areas(p); track $index) {
-          <p class="area">{{ i18n.pick(a.nome) }}</p>
-          @for (st of a.stacks; track st.id) {
-            <details [open]="url().startsWith('/projeto/' + p.id + '/' + st.id + '/')">
-              <summary>{{ i18n.pick(st.name) }} <small>{{ progresso.feitasDa(p.id, st) }}/{{ st.steps.length }}</small></summary>
-              <div class="filhos">
-                @for (e of st.steps; track $index; let i = $index) {
-                  <a routerLinkActive="ativo" [routerLink]="['/projeto', p.id, st.id, i + 1]">
-                    {{ progresso.concluida(p.id, st.id, e.title) ? '✓' : progresso.temRascunho(p.id, st.id, e.title) ? '✎' : '·' }} {{ i + 1 }}. {{ i18n.pick(e.title) }}
-                  </a>
-                }
-              </div>
-            </details>
-          }
-        }
-      }
-      </div>
-      @if (atual(); as p) {
-        <a class="baixar" [href]="download(p.id)" download [title]="i18n.t('tree.downloadTitle')">{{ i18n.t('tree.download') }}</a>
       }
     </nav>
   `
 })
 export class FileTree {
-  readonly licoes = inject(LessonsService);
-  readonly progresso = inject(ProgressService);
-  readonly i18n = inject(I18nService);
-  private router = inject(Router);
-  url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
+  protected readonly i18n = inject(I18nService);
+  private readonly progresso = inject(ProgressService);
+  projeto = input.required<Project>();
+  stackId = input.required<string>();
+  numero = input.required<number>();
+  arquivo = input<string>(); // path of the file in the editor
+  escolhido = output<string>();
 
-  private rota = computed(() => projectRoute(this.url()));
-  atual = computed(() => this.licoes.projetos()?.find(p => p.id === this.rota()?.id));
-  download = (id: string) => '/api/projects/' + encodeURIComponent(id) + '/download';
-  private arquivos = computed(() => {
-    const m = this.rota(), p = this.atual();
-    return m?.stackId && p ? montarArquivos(p, m.stackId, m.numero!) : [];
-  });
+  private arquivos = computed(() => montarArquivos(this.projeto(), this.stackId(), this.numero()));
 
-  private invertidas = signal({ url: '', set: new Set<string>() });
+  protected liberada(l: TreeRow): boolean {
+    const [, , stack, n] = l.link!, st = this.projeto().stacks.find(s => s.id === stack)!;
+    return this.progresso.etapaAberta(this.projeto().id, st, +n) === +n;
+  }
+
+  // folders toggled by hand, forgotten when the step changes
+  private etapa = computed(() => [this.projeto().id, this.stackId(), this.numero()].join('/'));
+  private invertidas = signal({ etapa: '', set: new Set<string>() });
   aberta(l: TreeRow): boolean {
     const i = this.invertidas();
-    return l.temAtual !== (i.url === this.url() && i.set.has(l.caminho));
+    return l.temAtual !== (i.etapa === this.etapa() && i.set.has(l.caminho));
   }
   alternar(l: TreeRow): void {
-    const i = this.invertidas(), set = new Set(i.url === this.url() ? i.set : []);
+    const i = this.invertidas(), set = new Set(i.etapa === this.etapa() ? i.set : []);
     if (!set.delete(l.caminho)) set.add(l.caminho);
-    this.invertidas.set({ url: this.url(), set });
+    this.invertidas.set({ etapa: this.etapa(), set });
   }
   visiveis = computed(() => {
     const out: TreeRow[] = [];
@@ -93,17 +64,4 @@ export class FileTree {
     }
     return out;
   });
-
-  rotulo: Record<string, string> = { cs: 'C#', ts: 'TS', html: '<>', css: '#', json: '{}', csproj: '▣' };
-  extensao = (nome: string) => nome.split('.').pop() ?? '';
-
-  areas(p: Project) {
-    const grupos: { nome: Localized; stacks: Stack[] }[] = [];
-    for (const s of p.stacks) {
-      const ultimo = grupos.at(-1);
-      if (ultimo && titleKey(ultimo.nome) === titleKey(s.area)) ultimo.stacks.push(s);
-      else grupos.push({ nome: s.area, stacks: [s] });
-    }
-    return grupos;
-  }
 }

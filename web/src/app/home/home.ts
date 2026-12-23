@@ -6,10 +6,11 @@ import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
 import { Icon } from '../core/icon';
 import { Project } from '../core/models';
+import { TypingEditor } from '../project/typing-editor';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, TypingEditor],
   template: `
     <canvas #fundo class="fundo" aria-hidden="true"></canvas>
     <div class="editor pagina">
@@ -43,12 +44,14 @@ import { Project } from '../core/models';
               </div>
             }
           </section>
-          <section class="previa" aria-hidden="true">
+          <section class="previa">
             <h2 class="rotulo">{{ i18n.t('home.previewLabel') }}</h2>
             <div class="ide">
-              <div class="ide-abas"><span class="aba"><app-icon name="code" />Desconto.cs</span></div>
-              <pre>@for (l of previa; track $index) {<span class="l" [class.atual]="$index === 8" [class.falta]="$index > 8"><i>{{ $index + 1 }}</i>{{ l }}@if ($index === 8) {<b></b><em> >= 5)</em>}
-</span>}</pre>
+              <div class="ide-abas">
+                <span class="aba"><app-icon name="code" />{{ amostra().arquivo }}</span>
+                <small role="status" [class.ok]="pronto()">{{ i18n.t(pronto() ? 'project.fileOk' : 'home.tryIt') }}</small>
+              </div>
+              <div class="previa-codigo"><app-typing-editor #ed chave="" [codigo]="amostra().codigo" [demo]="amostra().inicio" (cursor)="pronto.set(!ed.resumo().erro && !ed.resumo().faltam)" /></div>
             </div>
           </section>
         </div>
@@ -114,7 +117,8 @@ export class Home {
   protected readonly i18n = inject(I18nService);
   mensagem = signal('');
   fundo = viewChild.required<ElementRef<HTMLCanvasElement>>('fundo');
-  protected texto = signal('');
+  private letras = signal(0);
+  protected texto = computed(() => this.i18n.t('home.word').slice(0, this.letras())); // follows a language switch at once
   protected estatico = signal(false); // reduced motion: show the whole word, no animation
   protected parado = signal(false);
   protected lendo = signal(false);
@@ -122,19 +126,28 @@ export class Home {
   private janela = viewChild.required<ElementRef<HTMLDialogElement>>('janela');
   protected destaque = computed(() => { const ps = this.licoes.projetos(); return ps && (this.progresso.maisRecente(ps) ?? ps[0]); });
   protected outros = computed(() => this.licoes.projetos()?.filter(p => p !== this.destaque()) ?? []);
-  // typed lines, then the one being typed, then the guide
-  protected previa = `public static class Desconto
+  protected pronto = signal(false);
+  protected amostra = computed(() => {
+    const [classe, metodo, preco, qtd] = this.i18n.t('home.sampleNames').split(' ');
+    const inicio = `public static class ${classe}
 {
-    public static decimal Calcular(decimal preco, int quantidade)
+    public static decimal ${metodo}(decimal ${preco}, int ${qtd})
     {
-        if (quantidade >= 10)
+        if (${qtd} >= 10)
         {
-            return preco * 0.90m;
+            return ${preco} * 0.90m;
         }
-        else if (quantidade
+        else if (${qtd}`;
+    const codigo = `${inicio} >= 5)
         {
-            return preco * 0.95m;
-        }`.split('\n');
+            return ${preco} * 0.95m;
+        }
+
+        return ${preco};
+    }
+}`;
+    return { arquivo: classe + '.cs', inicio, codigo };
+  });
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -152,14 +165,14 @@ export class Home {
     const sono = (ms: number) => new Promise(r => setTimeout(r, ms));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.parado.set(true); this.estatico.set(true); return; }
     while (vivo()) {
-      const palavra = this.i18n.t('home.word'); // re-read each cycle: follows a language switch
       this.parado.set(false);
-      for (let i = 1; i <= palavra.length && vivo(); i++) {
-        this.texto.set(palavra.slice(0, i));
+      for (let i = 1; i <= this.i18n.t('home.word').length && vivo(); i++) {
+        this.letras.set(i);
         await sono(60 + Math.random() * 110);
       }
+      this.letras.set(Infinity);
       this.parado.set(true); await sono(2600); this.parado.set(false);
-      for (let i = palavra.length - 1; i >= 0 && vivo(); i--) { this.texto.set(palavra.slice(0, i)); await sono(35); }
+      for (let i = this.texto().length - 1; i >= 0 && vivo(); i--) { this.letras.set(i); await sono(35); }
       await sono(450);
     }
   }
