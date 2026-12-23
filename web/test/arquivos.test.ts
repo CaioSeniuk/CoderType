@@ -7,7 +7,7 @@ const proj: any = {
   id: 'p', name: 'P', description: '', resumo: '',
   stacks: [
     st('a', ['api/Models/X.cs'], ['api/Program.cs'], ['api/Program.cs', 'api/Services/S.cs']),
-    st('b', ['Terminal (na pasta x/)'], ['web/src/app.ts'], [])
+    st('b', ['terminal.sh', 'app/[id]/página.tsx'], ['web/src/app.ts'], [])
   ]
 };
 const achar = (ls: any[], c: string) => ls.find(l => l.caminho === c);
@@ -40,13 +40,15 @@ test('a ordem do curso vale entre stacks: b/2 ainda não chegou em a/3', () => {
   assert.equal(achar(montarArquivos(proj, 'b', 2), 'web/src/app.ts').estado, 'atual');
 });
 
-test('ignora caminhos que não são arquivos (Terminal)', () => {
-  assert.equal(montarArquivos(proj, 'a', 1).some(l => l.nome.includes('Terminal')), false);
+test('shows the same files as the download: any name inside a folder, nothing without one', () => {
+  const ls = montarArquivos(proj, 'a', 1);
+  assert.equal(achar(ls, 'terminal.sh'), undefined);
+  assert.equal(achar(ls, 'app/[id]/página.tsx').nivel, 2);
 });
 
 test('pastas vêm antes dos arquivos, com recuo, e só a pasta do arquivo atual abre sozinha', () => {
   const ls = montarArquivos(proj, 'a', 2);
-  assert.deepEqual(ls.filter(l => l.nivel === 1).map(l => l.nome), ['Models', 'Services', 'Program.cs', 'src']);
+  assert.deepEqual(ls.filter(l => l.nivel === 1).map(l => l.nome), ['Models', 'Services', 'Program.cs', '[id]', 'src']);
   assert.equal(achar(ls, 'api').temAtual, true);
   assert.equal(achar(ls, 'api/Models').temAtual, false);
   assert.equal(achar(ls, 'web').temAtual, false);

@@ -10,14 +10,12 @@ export interface TreeRow {
   link?: (string | number)[];
 }
 
-const ehArquivo = (c: string) => /^[\w.-]+(\/[\w.-]+)+$/.test(c);
-
 export function montarArquivos(p: Project, stackId: string, etapa: number): TreeRow[] {
   const pos = (e: number, t: number) => e * p.stacks.length + t;
   const atual = pos(etapa - 1, p.stacks.findIndex(s => s.id === stackId));
   const donos = new Map<string, { pos: number; link: (string | number)[] }[]>();
   p.stacks.forEach((st, t) => st.steps.forEach((e, i) => e.files.forEach(f => {
-    if (!ehArquivo(f.path)) return;
+    if (!f.path.includes('/')) return; // not part of the project: the download leaves it out too
     if (!donos.has(f.path)) donos.set(f.path, []);
     donos.get(f.path)!.push({ pos: pos(i, t), link: ['/projeto', p.id, st.id, i + 1] });
   })));
