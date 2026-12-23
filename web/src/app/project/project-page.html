@@ -1,99 +1,95 @@
 @if (etapa(); as e) {
   @let p = projeto()!;
   @let st = stack()!;
+  @let r = resumo();
 
   <div class="projeto" [class.sem-painel]="!aberto()" [style]="'--painel: ' + largura() + 'px'">
     @if (aberto()) {
-      <div class="painel">
-        <div class="painel-abas">
-          <button [class.on]="abaAtiva() === 'etapa'" (click)="abrir('etapa')">{{ i18n.t('project.tabStep') }}</button>
-          <button [class.on]="abaAtiva() === 'sintaxe'" (click)="abrir('sintaxe')">{{ i18n.t('project.tabSyntax') }}</button>
-          @if (mostrarErros()) {
-            <button class="com-erros" [class.on]="abaAtiva() === 'erros'" (click)="abrir('erros')">{{ i18n.t('project.tabErrors', { n: erros().length + faltam().length }) }}</button>
-          }
-        </div>
+      <section class="painel">
         <div class="painel-corpo">
-          @if (abaAtiva() === 'etapa') {
-            <h2>{{ i18n.pick(e.title) }}</h2>
+          <div class="passo" [class.feito]="concluida()">
+            <span>{{ i18n.t(concluida() ? 'project.stepOfDone' : 'project.stepOf', { n: s() + 1, total: st.steps.length }) }}</span>
+            <div class="teclas" aria-hidden="true">
+              @for (x of st.steps; track $index) { <i [class.on]="feita(x)" [class.atual]="$index === s() && !feita(x)"></i> }
+            </div>
+          </div>
+          <h2>{{ i18n.pick(e.title) }}</h2>
+          <div class="painel-abas">
+            <button [class.on]="aba() === 'etapa'" [attr.aria-pressed]="aba() === 'etapa'" (click)="aba.set('etapa')">{{ i18n.t('project.tabStep') }}</button>
+            <button [class.on]="aba() === 'sintaxe'" [attr.aria-pressed]="aba() === 'sintaxe'" (click)="aba.set('sintaxe')">{{ i18n.t('project.tabSyntax') }}</button>
+          </div>
+          @if (aba() === 'etapa') {
             <p class="bloco"><span>{{ i18n.t('project.goal') }}</span>{{ i18n.pick(e.checkpoint) }}</p>
             <p class="bloco"><span>{{ i18n.t('project.why') }}</span>{{ i18n.pick(e.why) }}</p>
             <p class="bloco"><span>{{ i18n.t('project.concept') }}</span>{{ i18n.pick(e.explain) }}</p>
-            <details class="bloco"><summary>{{ i18n.t('project.about') }}</summary>{{ i18n.pick(p.description) }}</details>
             @if (e.run) {
-              <p class="bloco"><span>{{ i18n.t('project.runFirst') }}</span></p>
-              <pre class="run">{{ i18n.pick(e.run) }}</pre>
+              <div class="bloco"><span>{{ i18n.t('project.runFirst') }}</span><pre class="run">{{ i18n.pick(e.run) }}</pre></div>
             }
-            <p class="dica">{{ i18n.t('project.hint') }}</p>
-          } @else if (abaAtiva() === 'sintaxe') {
+            <details class="bloco"><summary>{{ i18n.t('project.about') }}</summary>{{ i18n.pick(p.description) }}</details>
+            <p class="dica"><app-icon name="tip" />{{ i18n.t('project.hint') }}</p>
+          } @else {
             @for (item of e.syntax; track $index) {
               <dl><dt>{{ i18n.pick(item.term) }}</dt><dd>{{ i18n.pick(item.text) }}</dd></dl>
             }
-          } @else {
-            @if (faltam().length) {
-              <p class="bloco">{{ i18n.t('project.pending', { files: faltam().join(', ') }) }}</p>
-            }
-            @for (x of erros().slice(0, 8); track x.linha) {
-              <dl>
-                <dt>{{ i18n.t('project.lineHint', { n: x.linha, hint: i18n.t(x.dica, x.params) }) }}</dt>
-                <dd>
-                  @if (x.esperado !== undefined) { <div>{{ i18n.t('project.expected') }}: <code>{{ x.esperado }}</code></div> }
-                  @if (x.digitou !== undefined) { <div>{{ i18n.t('project.youTyped') }}: <code>{{ x.digitou }}</code></div> }
-                </dd>
-              </dl>
-            }
-            @if (erros().length > 8) { <p class="dica">{{ i18n.t('project.moreDiffs', { n: erros().length - 8 }) }}</p> }
           }
         </div>
-        <span class="acoes">
-          @if (anterior(); as voltar) {
-            <a class="btn" [routerLink]="voltar">← {{ i18n.t('project.prevStep') }}</a>
-          }
-          <button class="btn" (click)="repetir()">{{ i18n.t('project.repeat') }}</button>
-          @if (e.files.length > 1) {
-            <button class="btn primario" (click)="proximoArquivo()">{{ i18n.t('project.nextFile') }}</button>
-          }
-          @if (proximo(); as link) {
-            <button class="btn primario" (click)="proxima(link)">{{ i18n.t('project.next') }}</button>
-          }
-        </span>
-      </div>
+        <div class="acoes">
+          @if (anterior(); as voltar) { <a class="botao" [routerLink]="voltar">← {{ i18n.t('project.prevStep') }}</a> }
+          @if (e.files.length > 1) { <button class="botao" (click)="proximoArquivo()">{{ i18n.t('project.nextFile') }}</button> }
+          @if (proximo(); as link) { <button class="botao primario" (click)="proxima(link)">{{ i18n.t('project.next') }}</button> }
+        </div>
+      </section>
       <hr class="divisor" (pointerdown)="comecarRedimensionar($event)" (pointermove)="redimensionar($event)" aria-orientation="vertical" [attr.aria-label]="i18n.t('project.resize')">
     }
 
-    <div class="centro">
-      <div class="abas">
-        <span class="nav">
-          @if (anterior(); as l) { <a [routerLink]="l" [attr.aria-label]="i18n.t('project.prevStep')">←</a> } @else { <span class="off">←</span> }
-          @if (proximo(); as l) { <a [routerLink]="l" [attr.aria-label]="i18n.t('project.nextStep')">→</a> } @else { <span class="off">→</span> }
-        </span>
-        @if (arquivo(); as a) { <span class="aba on">{{ nome(a.path) }}</span> }
+    <section class="ide">
+      <div class="ide-abas">
+        <span class="aba"><app-icon name="code" /><span [title]="arquivo()?.path">{{ nome(arquivo()?.path ?? '') }}</span></span>
         <span class="icones">
-          <a routerLink="/" [title]="i18n.t('project.addProject')" [attr.aria-label]="i18n.t('project.addProject')">+</a>
-          <button (click)="guia.update(v => !v)" [title]="i18n.t('project.toggleGuide')" [attr.aria-label]="i18n.t('project.toggleGuide')" [attr.aria-pressed]="!guia()">
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>@if (!guia()) { <path d="M2.5 13.5l11-11"/> }</svg>
-          </button>
-          <button (click)="aberto.update(v => !v)" [title]="i18n.t('project.panelTitle')" [attr.aria-label]="i18n.t('project.togglePanel')" [attr.aria-expanded]="aberto()">▤</button>
-          <button (click)="zoom()" [title]="i18n.t('project.zoomTitle')" [attr.aria-label]="i18n.t('project.zoomLabel')">⤢</button>
+          <button class="chave" role="switch" [attr.aria-checked]="guia()" [title]="i18n.t('project.toggleGuide')" (click)="guia.update(v => !v)"><span>{{ i18n.t('project.guide') }}</span><i></i></button>
+          <button class="icone" (click)="repetir()" [title]="i18n.t('project.repeat')" [attr.aria-label]="i18n.t('project.repeat')"><app-icon name="restart" /></button>
+          <button class="icone" (click)="aberto.update(v => !v)" [title]="i18n.t('project.panelTitle')" [attr.aria-label]="i18n.t('project.togglePanel')" [attr.aria-expanded]="aberto()"><app-icon name="file" /></button>
+          <button class="icone" (click)="zoom()" [title]="i18n.t('project.zoomTitle')" [attr.aria-label]="i18n.t('project.zoomLabel')"><app-icon name="expand" /></button>
         </span>
       </div>
-      <div class="crumbs">
-        <span class="caminho">{{ arquivo()?.path }}</span>
-        <span class="contexto">{{ i18n.t('project.crumb', { project: i18n.pick(p.name), stack: i18n.pick(st.name), n: s() + 1, title: i18n.pick(e.title) }) }}</span>
+      <div class="ide-meio">
+        <app-file-tree [projeto]="p" [stackId]="st.id" [numero]="s() + 1" [arquivo]="arquivo()?.path" (escolhido)="escolherArquivo($event)" />
+        <div class="editor" [class.sem-guia]="!guia()">
+          @if (arquivo(); as a) {
+            <app-typing-editor [codigo]="a.code" [chave]="chave()" (concluido)="aoConcluirArquivo()" (cursor)="aoMudar($event)" />
+          }
+        </div>
       </div>
-      <div class="editor" [class.sem-guia]="!guia()">
-        @if (arquivo(); as a) {
-          <app-typing-editor [codigo]="a.code" [chave]="chave()" (concluido)="aoConcluirArquivo()" (cursor)="pos.set($event)" />
+      <section class="verificacao" [attr.aria-label]="i18n.t('project.check')">
+        <h3>{{ i18n.t('project.check') }} <span role="status">{{ mensagem() }}</span></h3>
+        <!-- only the hint is announced: the text typed changes at every key -->
+        <p class="so-leitor" aria-live="polite">@if (r?.erro; as x) { {{ i18n.t('project.lineHint', { n: x.linha, hint: i18n.t(x.dica, x.params) }) }} }</p>
+        @if (r) {
+          @if (r.certas) {
+            <p class="ok"><app-icon name="check" />{{ !r.erro && !r.faltam ? i18n.t('project.fileOk') : r.certas === 1 ? i18n.t('project.lineOk') : i18n.t('project.linesOk', { n: r.certas }) }}</p>
+          }
+          @if (r.erro; as x) {
+            <p class="erro"><app-icon name="error" /><span>{{ i18n.t('project.lineHint', { n: x.linha, hint: i18n.t(x.dica, x.params) }) }}
+              @if (x.esperado) { <br>{{ i18n.t('project.expected') }}: <code>{{ x.esperado.trim() }}</code> }
+              @if (x.digitou) { <br>{{ i18n.t('project.youTyped') }}: <code>{{ x.digitou.trim() }}</code> }
+            </span></p>
+          }
+          @if (r.faltam; as x) {
+            <p><app-icon name="pending" />{{ x[0] === x[1] ? i18n.t('project.lineLeft', { n: x[0] }) : i18n.t('project.linesLeft', { from: x[0], to: x[1] }) }}</p>
+          }
+          @if (faltam().length) { <p><app-icon name="pending" />{{ i18n.t('project.pending', { files: faltam().join(', ') }) }}</p> }
         }
-      </div>
-    </div>
-
-    <footer class="status">
-      <span>{{ i18n.t('project.status', { s: s() + 1, total: st.steps.length, f: f() + 1, files: e.files.length }) }}</span>
-      <span class="msg">{{ mensagem() }}</span>
-      <span class="dir"><span>{{ pos() }}</span><span>{{ i18n.pick(st.name) }}</span><span>{{ i18n.t('project.done', { n: feitas(), total: total() }) }}</span></span>
-    </footer>
+      </section>
+      <footer class="status">
+        <span>{{ i18n.t('project.position', pos()) }}</span>
+        @if (e.files.length > 1) { <span>{{ i18n.t('project.fileOf', { f: f() + 1, files: e.files.length }) }}</span> }
+        <span class="dir">{{ i18n.pick(st.name) }}</span><span role="status" [class.falha]="!progresso.salvo()">{{ i18n.t(progresso.salvo() ? 'project.saved' : 'project.notSaved') }}</span>
+      </footer>
+    </section>
   </div>
 } @else {
-  <div class="abas"><a class="aba" routerLink="/">{{ i18n.t('app.home') }}</a></div>
-  <div class="editor pagina"><p>{{ i18n.t(licoes.erro() ? 'home.loadError' : licoes.projetos() ? 'project.notFound' : 'project.loading') }}</p></div>
+  <div class="editor pagina">
+    <p>{{ i18n.t(licoes.erro() ? 'home.loadError' : licoes.projetos() ? 'project.notFound' : 'project.loading') }}</p>
+    <p><a class="botao" routerLink="/">{{ i18n.t('app.home') }}</a></p>
+  </div>
 }

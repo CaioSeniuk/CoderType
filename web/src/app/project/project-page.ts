@@ -1,9 +1,11 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { comparar, TypingError } from './comparar';
-import { canAdvance, nextStep, prevStep } from './navigation';
+import { canAdvance, markFile, nextStep, prevStep } from './navigation';
 import { TypingEditor } from './typing-editor';
 import { panelWidth } from './panel';
+import { FileTree } from '../file-tree/file-tree';
+import { Icon } from '../core/icon';
+import { stepNumber } from '../core/etapas';
 import { SourceFile, Step } from '../core/models';
 import { LessonsService } from '../core/lessons.service';
 import { ProgressService } from '../core/progress.service';
@@ -11,13 +13,13 @@ import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-project-page',
-  imports: [TypingEditor, RouterLink],
+  imports: [TypingEditor, FileTree, Icon, RouterLink],
   templateUrl: './project-page.html',
   host: { '(document:keydown)': 'tecla($event)' }
 })
 export class ProjectPage {
   protected readonly licoes = inject(LessonsService);
-  private readonly progresso = inject(ProgressService);
+  protected readonly progresso = inject(ProgressService);
   protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
@@ -28,7 +30,7 @@ export class ProjectPage {
   protected projeto = computed(() => this.licoes.projetos()?.find(p => p.id === this.id()));
   private t = computed(() => Math.max(0, this.projeto()?.stacks.findIndex(s => s.id === this.stackId()) ?? 0));
   protected stack = computed(() => this.projeto()?.stacks[this.t()]);
-  protected s = computed(() => Math.min(Math.max(0, (+this.numero() || 1) - 1), (this.stack()?.steps.length ?? 1) - 1));
+  protected s = computed(() => stepNumber(this.numero(), this.stack()?.steps.length ?? 1) - 1);
   protected etapa = computed(() => this.stack()?.steps[this.s()]);
   protected f = signal(0);
   protected arquivo = computed(() => this.etapa()?.files[this.f()]);
@@ -36,41 +38,35 @@ export class ProjectPage {
   protected chave = computed(() => { const a = this.arquivo(); return a ? this.chaveDe(a) : ''; });
 
   protected mensagem = signal('');
-  protected pos = signal('1:1');
-  protected aba = signal<'etapa' | 'sintaxe' | 'erros'>('etapa');
+  protected pos = signal({ n: 1, col: 1 });
+  protected aba = signal<'etapa' | 'sintaxe'>('etapa');
   protected aberto = signal(true);
   protected guia = signal(true);
-  protected largura = signal(Math.round(innerWidth * 0.28));
+  protected largura = signal(panelWidth(440, innerWidth));
   private arrasto: { x: number; largura: number } | null = null;
 
   private digitacao = viewChild(TypingEditor);
 
   private feitos = signal<number[]>([]);
-  private verificar = signal(false);
-  private diferencas = computed(() => {
-    const d = this.digitacao(), a = this.arquivo();
-    return d && a ? comparar(d.digitado(), a.code) : [{ linha: 0, dica: 'diff.missingLine' } as TypingError];
-  });
-  protected erros = computed(() => (this.verificar() ? this.diferencas().filter(x => x.linha) : []));
-  protected faltam = computed(() => {
-    if (!this.verificar()) return [];
-    const arquivos = this.etapa()?.files ?? [];
-    return arquivos.filter((_, i) => i !== this.f() && !this.feitos().includes(i)).map(a => this.nome(a.path));
-  });
-  protected mostrarErros = computed(() => this.erros().length > 0 || this.faltam().length > 0);
-  protected abaAtiva = computed(() => (this.aba() === 'erros' && !this.mostrarErros() ? 'etapa' : this.aba()));
+  protected feita = (e: Step) => this.progresso.concluida(this.id(), this.stack()?.id ?? '', e.title);
+  protected concluida = computed(() => { const e = this.etapa(); return !!e && this.feita(e); });
+  // a finished step opens empty again: nothing is missing until the learner types
+  protected resumo = computed(() => { const d = this.digitacao(); return d && (d.digitado() || !this.concluida()) ? d.resumo() : null; });
+  protected faltam = computed(() =>
+    this.concluida() ? [] : (this.etapa()?.files ?? []).filter((_, i) => i !== this.f() && !this.feitos().includes(i)).map(a => this.nome(a.path)));
 
   protected proximo = computed(() => { const p = this.projeto(); return p?.stacks.length ? nextStep(p, this.t(), this.s()) : null; });
   protected anterior = computed(() => { const p = this.projeto(); return p?.stacks.length ? prevStep(p, this.t(), this.s()) : null; });
 
-  protected total = computed(() => this.projeto()?.stacks.reduce((n, st) => n + st.steps.length, 0) ?? 0);
-  protected feitas = computed(() => this.projeto()?.stacks.reduce((n, st) => n + this.progresso.feitasDa(this.id(), st), 0) ?? 0);
-
   constructor() {
     inject(DestroyRef).onDestroy(() => document.body.classList.remove('zoom'));
     effect(() => {
-      const st = this.stack();
-      if (st) untracked(() => this.progresso.lembrar(this.id(), st.id, this.s() + 1));
+      const st = this.stack(), pedida = this.s() + 1;
+      if (st) untracked(() => {
+        const etapa = this.progresso.etapaAberta(this.id(), st, pedida);
+        if (etapa === pedida) this.progresso.lembrar(this.id(), st.id, etapa);
+        else this.router.navigate(['/projeto', this.id(), st.id, etapa], { replaceUrl: true }); // typed or old link to a locked step
+      });
     });
     effect(() => {
       const e = this.etapa();
@@ -80,11 +76,6 @@ export class ProjectPage {
 
   protected nome(caminho: string): string {
     return caminho.split('/').pop()!;
-  }
-
-  protected abrir(aba: 'etapa' | 'sintaxe' | 'erros'): void {
-    this.aba.set(aba);
-    this.aberto.set(true);
   }
 
   protected tecla(e: KeyboardEvent): void {
@@ -115,36 +106,49 @@ export class ProjectPage {
   }
 
   protected proximoArquivo(): void {
-    this.f.update(n => (n + 1) % this.etapa()!.files.length);
-    this.verificar.set(false);
+    this.abrirArquivo((this.f() + 1) % this.etapa()!.files.length);
+  }
+
+  protected abrirArquivo(i: number): void {
+    if (i < 0) return;
+    this.f.set(i);
     this.mensagem.set('');
   }
 
+  // a file of this same step: its link does not change the address
+  protected escolherArquivo(path: string): void {
+    this.abrirArquivo(this.etapa()!.files.findIndex(a => a.path === path));
+  }
+
   protected repetir(): void {
-    this.feitos.update(l => l.filter(i => i !== this.f()));
-    this.verificar.set(false);
+    this.feitos.update(l => markFile(l, this.f(), false));
     this.mensagem.set('');
     this.digitacao()?.reiniciar();
   }
 
+  protected aoMudar(pos: { n: number; col: number }): void {
+    this.pos.set(pos);
+    const r = this.digitacao()?.resumo();
+    if (!(r?.erro || r?.faltam) || !this.feitos().includes(this.f())) return;
+    this.feitos.update(l => markFile(l, this.f(), false));
+    this.mensagem.set('');
+  }
+
   protected aoConcluirArquivo(): void {
-    if (!this.feitos().includes(this.f())) this.feitos.update(l => [...l, this.f()]);
+    this.feitos.update(l => markFile(l, this.f(), true));
     if (this.feitos().length < this.etapa()!.files.length) {
       this.mensagem.set(this.i18n.t('project.fileDone'));
       return;
     }
-    this.progresso.concluir(this.id(), this.stack()!.id, this.etapa()!.title);
-    this.etapa()!.files.forEach(f => this.progresso.guardar(this.chaveDe(f), ''));
+    const salvou = this.progresso.concluir(this.id(), this.stack()!.id, this.etapa()!.title);
+    if (salvou) this.etapa()!.files.forEach(f => this.progresso.guardar(this.chaveDe(f), ''));
     this.mensagem.set(this.i18n.t('project.stepDone'));
   }
 
   protected proxima(link: unknown[]): void {
-    const st = this.stack(), e = this.etapa();
-    const done = !!st && !!e && this.progresso.concluida(this.id(), st.id, e.title);
-    this.verificar.set(!done);
-    if (!canAdvance(done, !done && this.mostrarErros())) {
+    const r = this.digitacao()?.resumo();
+    if (!canAdvance(this.concluida(), !r || !!r.erro || !!r.faltam || this.faltam().length > 0)) {
       this.mensagem.set(this.i18n.t('project.hasErrors'));
-      this.abrir('erros');
       return;
     }
     this.router.navigate(link);
@@ -153,7 +157,6 @@ export class ProjectPage {
   private recomecar(e?: Step): void {
     this.f.set(0);
     this.feitos.set(e?.files.flatMap((a, i) => (this.progresso.rascunho(this.chaveDe(a)).trimEnd() === a.code.trimEnd() ? [i] : [])) ?? []);
-    this.verificar.set(false);
     this.mensagem.set('');
   }
 }
