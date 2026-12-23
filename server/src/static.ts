@@ -25,7 +25,8 @@ export function staticFiles(req: IncomingMessage, res: ServerResponse, next: () 
   const dentro = arquivo === pasta || arquivo.startsWith(pasta + sep);
 
   if (!dentro || !ehArquivo(arquivo)) {
-    if (extname(url)) {
+    // lesson addresses are pages even when a project id has a dot ("node.js")
+    if (extname(url) && !url.startsWith('/projeto/')) {
       res.writeHead(404).end('Not found');
       return;
     }

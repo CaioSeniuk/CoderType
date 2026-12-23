@@ -42,6 +42,9 @@ test('rotas: API em JSON, fonte com tipo certo, caminho fora da pasta bloqueado'
     assert.ok(Array.isArray(await api.json()));
     assert.equal((await fetch(`http://127.0.0.1:${porta}/fonte.woff2`)).headers.get('content-type'), 'font/woff2');
     assert.equal((await fetch(`http://127.0.0.1:${porta}/api/outra`)).status, 404);
+    // a lesson address may end in something like an extension: project "node.js", step "2.5"
+    for (const u of ['/projeto/node.js', '/projeto/loja/dotnet/2.5']) assert.equal((await fetch(`http://127.0.0.1:${porta}${u}`)).status, 200, u);
+    assert.equal((await fetch(`http://127.0.0.1:${porta}/falta.js`)).status, 404);
     const r = await fetch(`http://127.0.0.1:${porta}/%2e%2e/dist/server.js`);
     assert.notEqual(r.headers.get('content-type'), 'text/javascript; charset=utf-8');
   } finally { proc.kill(); }
