@@ -6,7 +6,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "tsc && node --test test/domain.test.js test/projects.test.js test/download.test.js test/server.test.js",
-    "test:dotnet": "tsc && node --test test/dotnet.test.js"
+    "test:dotnet": "tsc && node --test test/dotnet.test.js",
+    "test:finished": "tsc && node --test test/finished-project.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

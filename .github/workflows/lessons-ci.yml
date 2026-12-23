@@ -1,0 +1,35 @@
+name: Lessons CI
+
+# Slow (it compiles the C# project after every step), so it runs only when lessons or the code that reads them change.
+on:
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - server/projects/**
+      - server/src/**
+      - server/test/dotnet.test.js
+      - server/test/finished-project.test.js
+      - .github/workflows/lessons-ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  lessons:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci --ignore-scripts
+      - run: npm run test:dotnet
+      - run: npm run test:finished
