@@ -25,10 +25,10 @@ Runs the compiled app. Code changes do not show up until you rebuild.
 ### From the Docker Hub image (no clone)
 
 ```sh
-docker run -d --name codertype -p 127.0.0.1:3000:3000 -v codertype-projects:/app/projects --restart unless-stopped caiohseniuk/codertype:1.0.0
+docker run -d --name codertype -p 127.0.0.1:3000:3000 -v codertype-projects:/app/imported --restart unless-stopped caiohseniuk/codertype:1.0.2
 ```
 
-The `-v` path above is for image `1.0.0`. Later images keep imports in `/app/imported`: mount the same volume there.
+Coming from image `1.0.0`? It used `/app/projects` in `-v`. Keep the same volume name and use the command above: your imported projects stay.
 
 - The `codertype-projects` volume keeps your imported projects.
 - Update: `docker pull` the newer version, `docker rm -f codertype`, then `docker run` again with the new tag.
