@@ -1,15 +1,28 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="CoderType icon" width="160">
+
 # CoderType
 
-> Practice typing code by building a real project, step by step, with no database and no time limit.
+**Practice typing code by building a real project, step by step.**
 
-![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
-![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+No database and no time limit.
 
+[![GitHub stars](https://img.shields.io/github/stars/CaioSeniuk/CoderType?style=flat-square&logo=github)](https://github.com/CaioSeniuk/CoderType/stargazers)
+[![Docker pulls](https://img.shields.io/docker/pulls/caiohseniuk/codertype?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/r/caiohseniuk/codertype)
+[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-![CoderType: the step on the left; on the right, the editor with the project files, the code to type and the live check](docs/screenshot.png)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?style=flat-square&logo=nestjs&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+<sub>**English** · [Português (Brasil)](docs/readme/README_pt-BR.md)</sub>
+
+<img src="docs/screenshot.png" alt="CoderType: the step on the left; on the right, the editor with the project files, the code to type and the live check" width="1000">
+
+</div>
 
 All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 

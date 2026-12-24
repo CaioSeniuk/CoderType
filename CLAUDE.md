@@ -170,4 +170,4 @@ docker build -t caiohseniuk/codertype:X.Y.Z .
 docker push caiohseniuk/codertype:X.Y.Z
 ```
 
-After pushing, update the tag in `README.md`.
+After pushing, update the tag in `README.md` and `docs/readme/README_pt-BR.md`.
