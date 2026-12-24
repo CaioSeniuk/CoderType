@@ -22,7 +22,9 @@ No database and no time limit.
 
 </div>
 
-https://github.com/user-attachments/assets/e4c29fd9-7fd9-482b-857b-8ffd008e0080
+
+https://github.com/user-attachments/assets/6e84cc53-33a3-44d9-8c06-d6853109bf6c
+
 
 All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 
