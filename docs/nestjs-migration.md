@@ -15,13 +15,13 @@ Only the HTTP layer changed: lesson loading, import rules, ZIP handling and mess
 | `domain/` | The rules. No NestJS, no `node:fs`, no ZIP format. |
 | `domain/project.ts` | Validation and loading, reading through the `ProjectSource` interface; import rules. |
 | `domain/yaml-import.ts` | Single-YAML project to the same entries a ZIP has. |
-| `domain/project-files.ts` | `ZipEntry` and the final files of a project. |
+| `domain/project-files.ts` | `ZipEntry`, the final files of a project, the safe-path rule and the import limits. |
 | `domain/messages.ts` | Error messages in both languages. |
 | `projects.ts` | Disk adapter: `ProjectSource` over a folder, boot loading, template, import. |
-| `download.ts` | ZIP format adapter (read and write, with its limits). |
+| `download.ts` | ZIP format adapter (read and write). |
 
 Dependencies point inwards: `projects-api/` → `projects.ts` / `download.ts` → `domain/`. `domain/` imports nothing outside
-itself (only `yaml` and `node:path`).
+itself (only `yaml`).
 
 ## Adding a feature
 

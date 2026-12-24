@@ -1,7 +1,7 @@
 import { parse, stringify } from 'yaml';
 import { LessonError } from './messages';
-import { exigir, localized, nomeDaPasta, SUFIXO } from './project';
-import type { ZipEntry } from './project-files';
+import { exigir, localized, nomeDaPasta, SUFIXO, titleKey } from './project';
+import { caminhoSeguro, MAX_ENTRADAS, MAX_TOTAL, type ZipEntry } from './project-files';
 
 // Projeto num YAML só: vira as mesmas entradas que o zip teria, e o importar valida igual.
 export function entradasDoYaml(conteudo: string): ZipEntry[] {
@@ -14,18 +14,24 @@ export function entradasDoYaml(conteudo: string): ZipEntry[] {
   exigir(y && typeof y === 'object' && localized(y.name), 'yaml', 'yamlFields');
   exigir(Array.isArray(y.trilhas) && y.trilhas.length, 'yaml', 'yamlTracks');
   const n = (i: number) => String(i + 1).padStart(3, '0'); // as pastas são ordenadas pelo nome
+  let quantas = 0, total = 0;
+  const entrada = (path: string, conteudo: string): ZipEntry => {
+    exigir(++quantas <= MAX_ENTRADAS, 'yaml', 'tooManyFiles', { max: MAX_ENTRADAS });
+    exigir((total += conteudo.length) <= MAX_TOTAL, 'yaml', 'tooBigUnzipped', { mb: MAX_TOTAL / 1_000_000 });
+    return { path, conteudo };
+  };
   const arquivos = (mapa: unknown, pasta: string, onde: string): ZipEntry[] => {
     exigir(mapa === undefined || (mapa && typeof mapa === 'object' && !Array.isArray(mapa)), onde, 'yamlMap');
     return Object.entries(mapa ?? {}).map(([caminho, codigo]) => {
       exigir(typeof codigo === 'string', onde, 'yamlFileText', { path: caminho });
-      exigir(!caminho.startsWith('/') && !caminho.includes('\\') && !caminho.split('/').includes('..'), onde, 'yamlPath', { path: caminho });
-      return { path: pasta + caminho + SUFIXO, conteudo: codigo };
+      exigir(caminhoSeguro(caminho), onde, 'yamlPath', { path: caminho });
+      return entrada(pasta + caminho + SUFIXO, codigo);
     });
   };
   const { trilhas, base, ...desafio } = y;
-  const raiz = nomeDaPasta(typeof y.name === 'string' ? y.name : y.name['pt-BR'] ?? y.name.en) + '/';
+  const raiz = nomeDaPasta(titleKey(y.name)) + '/';
   return [
-    { path: 'desafio.yml', conteudo: stringify(desafio) },
+    entrada('desafio.yml', stringify(desafio)),
     ...arquivos(base, 'base/', 'yaml/base'),
     ...trilhas.flatMap((t: any, i: number) => {
       const onde = 'yaml/trilhas[' + i + ']';
@@ -33,12 +39,12 @@ export function entradasDoYaml(conteudo: string): ZipEntry[] {
       const { etapas, ...trilha } = t;
       const pt = raiz + n(i) + '/';
       return [
-        { path: pt + 'trilha.yml', conteudo: stringify(trilha) },
+        entrada(pt + 'trilha.yml', stringify(trilha)),
         ...etapas.flatMap((e: any, j: number) => {
           const ondeEtapa = onde + '.etapas[' + j + ']';
           const pe = pt + n(j) + '/';
           const files = arquivos(e?.files, pe + 'files/', ondeEtapa);
-          return [{ path: pe + 'etapa.yml', conteudo: stringify({ ...e, files: Object.keys(e?.files ?? {}) }) }, ...files];
+          return [entrada(pe + 'etapa.yml', stringify({ ...e, files: Object.keys(e?.files ?? {}) })), ...files];
         })
       ];
     })

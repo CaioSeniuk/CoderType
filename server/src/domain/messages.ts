@@ -38,7 +38,7 @@ const messages = {
   notZip: ['the file is not a valid .zip', 'o arquivo não é um .zip válido'],
   tooManyFiles: ['too many files (max {max})', 'arquivos demais (máximo {max})'],
   corruptDirectory: ['corrupted directory', 'diretório corrompido'],
-  tooBigUnzipped: ['the content is over {mb} MB unzipped', 'o conteúdo passa de {mb} MB descompactado'],
+  tooBigUnzipped: ['the project is over {mb} MB once opened', 'o projeto passa de {mb} MB depois de aberto'],
   corrupt: ['corrupted or too large file', 'arquivo corrompido ou grande demais'],
   tooBig: ['the file is over {mb} MB', 'o arquivo passa de {mb} MB']
 } satisfies Record<string, [en: string, ptBR: string]>;
