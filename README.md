@@ -113,3 +113,7 @@ cd web && npm run build && npm run test:browser # the lab in Chrome (set CHROME 
 ```
 
 Before a release, `scripts/check-release.sh` runs all of them and also builds and checks the Docker image.
+
+## License
+
+[MIT](LICENSE)
