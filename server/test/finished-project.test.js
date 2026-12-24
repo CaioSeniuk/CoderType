@@ -9,18 +9,18 @@ const { carregar } = require('../dist/projects');
 const { arquivosDoProjeto } = require('../dist/domain/project-files');
 
 test('the finished project builds: API and site', { timeout: 600_000 }, t => {
-  const raiz = mkdtempSync(join(tmpdir(), 'coder-zip-'));
-  t.after(() => rmSync(raiz, { recursive: true, force: true }));
-  const loja = carregar(join(__dirname, '..', 'projects')).find(p => p.id === 'loja');
-  for (const { path, conteudo } of arquivosDoProjeto(loja)) {
-    mkdirSync(dirname(join(raiz, path)), { recursive: true });
-    writeFileSync(join(raiz, path), conteudo);
+  const root = mkdtempSync(join(tmpdir(), 'coder-zip-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const store = carregar(join(__dirname, '..', 'projects')).find(p => p.id === 'loja');
+  for (const { path, conteudo } of arquivosDoProjeto(store)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), conteudo);
   }
-  const rodar = (pasta, comando, ...args) => {
-    const r = spawnSync(comando, args, { cwd: join(raiz, pasta), encoding: 'utf8', env: { ...process.env, NG_CLI_ANALYTICS: 'false' } });
-    assert.equal(r.status, 0, `${comando} ${args.join(' ')}\n${r.error ?? ''}${r.stdout}${r.stderr}`.slice(0, 4000));
+  const run = (folder, command, ...args) => {
+    const r = spawnSync(command, args, { cwd: join(root, folder), encoding: 'utf8', env: { ...process.env, NG_CLI_ANALYTICS: 'false' } });
+    assert.equal(r.status, 0, `${command} ${args.join(' ')}\n${r.error ?? ''}${r.stdout}${r.stderr}`.slice(0, 4000));
   };
-  rodar('api', 'dotnet', 'build', '--nologo', '-v', 'q');
-  rodar('web', 'npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund');
-  rodar('web', 'npm', 'run', 'build');
+  run('api', 'dotnet', 'build', '--nologo', '-v', 'q');
+  run('web', 'npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund');
+  run('web', 'npm', 'run', 'build');
 });
