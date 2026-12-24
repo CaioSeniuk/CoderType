@@ -4,6 +4,15 @@ export interface ZipEntry {
   conteudo: string;
 }
 
+// Limits of an imported project once opened: a small ZIP, or a YAML with aliases, can grow to gigabytes.
+export const MAX_ENTRADAS = 500;
+export const MAX_TOTAL = 10_000_000;
+
+/** A path that stays inside the project folder. */
+export const caminhoSeguro = (c: string): boolean =>
+  c !== '' && !c.startsWith('/') && !/[\\\0]/.test(c) && !c.split('/').includes('..');
+
+// Course order: step N of every track before step N + 1 (the site's "next step" follows the same order).
 export function arquivosDoProjeto(p: any): ZipEntry[] {
   const arquivos = new Map<string, string>();
   for (const f of p.base ?? []) arquivos.set(f.path, f.code);

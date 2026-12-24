@@ -1,14 +1,11 @@
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
-import type { ZipEntry } from './domain/project-files';
+import { caminhoSeguro, MAX_ENTRADAS, MAX_TOTAL, type ZipEntry } from './domain/project-files';
 import { LessonError } from './domain/messages';
-
-const MAX_ENTRADAS = 500;
-const MAX_TOTAL = 10_000_000; // descompactado; limita zip bomb (zip pequeno que vira GB)
 
 // shortcut: só lê zip comum (sem zip64, sem criptografia), método 0 ou 8 (outro cai em "corrompido"); basta para o que o CoderType gera e para zips do Finder/Explorer
 // segurança: caminho que sai da pasta recusa o zip inteiro; devolve true para pular (pasta e lixo do Finder)
 function pularOuRecusar(nome: string): boolean {
-  if (nome.startsWith('/') || nome.includes('\\') || nome.includes('\0') || nome.split('/').includes('..')) throw new LessonError('zip', 'zipPath', { path: nome });
+  if (!caminhoSeguro(nome)) throw new LessonError('zip', 'zipPath', { path: nome });
   return nome.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$)/.test(nome);
 }
 

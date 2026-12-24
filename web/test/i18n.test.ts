@@ -3,8 +3,8 @@ import assert from 'node:assert';
 import { pickIn, titleKey, translate } from '../src/app/core/i18n.ts';
 
 test('translate fills params in both languages', () => {
-  assert.equal(translate('en', 'project.done', { n: 2, total: 5 }), '✓ 2/5 steps');
-  assert.equal(translate('pt-BR', 'project.done', { n: 2, total: 5 }), '✓ 2/5 etapas');
+  assert.equal(translate('en', 'home.steps', { n: 2, total: 5 }), '2 of 5 steps');
+  assert.equal(translate('pt-BR', 'home.steps', { n: 2, total: 5 }), '2 de 5 etapas');
 });
 
 test('pickIn: plain string as is, { en, pt-BR } by language, falls back to the other one', () => {

@@ -35,3 +35,29 @@ export function comparar(digitado: string, alvo: string): TypingError[] {
   }
   return erros;
 }
+
+export interface Summary {
+  certas: number; // equal lines from the top
+  erro?: TypingError;
+  faltam?: [de: number, ate: number];
+}
+
+/** Live check: the last line is still being typed, so a correct beginning is "missing", not wrong. */
+export function resumo(digitado: string, alvo: string): Summary {
+  const total = alvo.trimEnd().split('\n').length, atual = digitado.split('\n').length;
+  const difs = comparar(digitado, alvo);
+  if (!difs.length) return { certas: total };
+  const falta = (d: TypingError) => d.digitou === undefined || (d.linha === atual && !!d.esperado?.startsWith(d.digitou));
+  const certas = difs[0].linha - 1, erro = difs.find(d => !falta(d));
+  return erro ? { certas, erro } : { certas, faltam: [difs[0].linha, total] };
+}
+
+/** [start, end) of the wrong text, from the first different character to the end of its line. */
+export function wrongRange(digitado: string, erro?: TypingError): [number, number] {
+  if (!erro) return [0, 0];
+  const x = erro.digitou ?? '', y = erro.esperado ?? '';
+  let c = 0;
+  while (c < x.length && x[c] === y[c]) c++;
+  const inicio = digitado.split('\n').slice(0, erro.linha - 1).reduce((n, l) => n + l.length + 1, 0);
+  return [inicio + c, inicio + x.length];
+}

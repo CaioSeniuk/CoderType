@@ -1,21 +1,25 @@
-import { Component, ElementRef, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
 import { aoFechar, aoQuebrar, blankLineLength } from './indentar';
+import { resumo, wrongRange } from './comparar';
 import { ProgressService } from '../core/progress.service';
 import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-typing-editor',
-  template: `<div class="editor-codigo" [style.--l]="linha()" (click)="clicar($event)"><div class="linha-atual"></div><div class="gutter" aria-hidden="true">@for (n of numeros(); track n) {<span [class.atual]="n - 1 === linha()">{{ n }}</span>}</div><pre class="codigo">@for (c of caracteres(); track $index) {<span [class]="classe($index)" [attr.data-i]="$index">{{ exibir(c, $index) }}</span>}@if (caret() >= texto().length) {<span class="cur"> </span>}</pre></div>
-    <textarea #entrada [attr.aria-label]="i18n.t('editor.label')" spellcheck="false" autocomplete="off" autocapitalize="off"
-      (input)="atualizar()" (keydown)="tecla($event)" (keyup)="atualizar()" (paste)="$event.preventDefault()"></textarea>`
+  // one block per line, so a long line wraps under its own number
+  template: `<div class="editor-codigo" (click)="clicar($event)">@for (l of linhas(); track $index; let n = $index) {<div class="linha" [class.atual]="n === linha()" [class.erro]="n + 1 === resumo().erro?.linha"><i aria-hidden="true">{{ n + 1 }}</i><code>@for (c of l.letras; track $index) {<span [class]="classe(l.inicio + $index)" [attr.data-i]="l.inicio + $index">{{ exibir(c, l.inicio + $index) }}</span>}@if ($last && caret() >= texto().length) {<span class="cur">{{ ' ' }}</span>}</code></div>}</div>
+    <textarea #entrada wrap="off" [attr.aria-label]="i18n.t('editor.label')" spellcheck="false" autocomplete="off" autocapitalize="off"
+      (input)="atualizar()" (keydown)="tecla($event)" (keyup)="atualizar()" (paste)="$event.preventDefault()" (drop)="$event.preventDefault()"></textarea>`
 })
 export class TypingEditor {
   codigo = input.required<string>();
   chave = input.required<string>();
+  demo = input(''); // starting text of a sample: nothing is saved and the page keeps its focus
   concluido = output<void>();
-  cursor = output<string>();
+  cursor = output<{ n: number; col: number }>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly progresso = inject(ProgressService);
   protected readonly i18n = inject(I18nService);
   private readonly entrada = viewChild<ElementRef<HTMLTextAreaElement>>('entrada');
@@ -30,9 +34,18 @@ export class TypingEditor {
     const resto = semRecuo ? T.trimStart().slice(atual.trimStart().length) : T.slice(atual.length);
     return v + resto + (k < alvo.length - 1 ? '\n' + alvo.slice(k + 1).join('\n') : '');
   });
-  protected caracteres = computed(() => this.texto().split(''));
-  protected numeros = computed(() => Array.from({ length: this.texto().split('\n').length }, (_, i) => i + 1));
+  protected linhas = computed(() => {
+    let inicio = 0;
+    return this.texto().split('\n').map((l, k, todas) => {
+      const linha = { inicio, letras: (k < todas.length - 1 ? l + '\n' : l).split('') };
+      inicio += l.length + 1;
+      return linha;
+    });
+  });
   protected linha = computed(() => this.digitado().slice(0, this.caret()).split('\n').length - 1);
+
+  readonly resumo = computed(() => resumo(this.digitado(), this.codigo()));
+  private errado = computed(() => wrongRange(this.digitado(), this.resumo().erro));
 
   private guias = computed(() => {
     const linhas = this.texto().split('\n');
@@ -51,11 +64,12 @@ export class TypingEditor {
     effect(() => {
       const chave = this.chave();
       this.codigo();
-      untracked(() => this.definir(this.progresso.rascunho(chave)));
+      const demo = this.demo();
+      untracked(() => this.definir(demo || this.progresso.rascunho(chave)));
     });
     effect(() => {
       const linhas = this.digitado().slice(0, this.caret()).split('\n');
-      this.cursor.emit(`${linhas.length}:${linhas.at(-1)!.length + 1}`);
+      this.cursor.emit({ n: linhas.length, col: linhas.at(-1)!.length + 1 });
     });
     afterNextRender(() => this.definir(this.digitado()));
   }
@@ -72,26 +86,26 @@ export class TypingEditor {
     if (campo) {
       campo.value = texto;
       campo.setSelectionRange(texto.length, texto.length);
-      campo.focus();
+      if (!this.demo()) campo.focus();
     }
     if (texto && texto.trimEnd() === this.codigo().trimEnd()) this.concluido.emit();
   }
 
   exibir(c: string, i: number): string {
     if (c !== '\n') return c;
-    return i < this.digitado().length ? ' \n' : '↵\n';
+    return i < this.digitado().length ? ' ' : '↵';
   }
 
   classe(i: number): string {
-    const guia = this.guias().has(i) ? ' g' : '';
-    if (i === this.caret()) return 'cur' + guia;
-    return (i < this.digitado().length ? 't' : '') + guia;
+    const [de, ate] = this.errado();
+    return (i < this.digitado().length ? 't' : '') + (i >= de && i < ate ? ' e' : '') + (this.guias().has(i) ? ' g' : '') + (i === this.caret() ? ' cur' : '');
   }
 
   tecla(e: KeyboardEvent): void {
     const campo = this.entrada()!.nativeElement;
     // only Makefiles keep real tabs (see the server's loader)
     const recuo = this.codigo().includes('\t') ? '\t' : '    ';
+    if (e.key === 'Tab' && this.demo()) return; // the sample must not trap the keyboard on the home screen
     if (e.key === 'Tab') {
       e.preventDefault();
       campo.setRangeText(recuo, campo.selectionStart, campo.selectionEnd, 'end');
@@ -125,9 +139,21 @@ export class TypingEditor {
     const mudou = campo.value !== this.digitado();
     this.digitado.set(campo.value);
     this.caret.set(campo.selectionStart);
+    this.seguirCursor();
     if (!mudou) return;
-    this.progresso.guardar(this.chave(), campo.value);
-    queueMicrotask(() => this.host.nativeElement.querySelector('.cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    if (!this.demo()) this.progresso.guardar(this.chave(), campo.value);
     if (campo.value.trimEnd() === this.codigo().trimEnd()) this.concluido.emit();
+  }
+
+  // After the render: before it, .cur is still at the previous position. The hidden field goes along, because
+  // browsers scroll to it while typing.
+  private seguirCursor(): void {
+    afterNextRender(() => {
+      const cur = this.host.nativeElement.querySelector<HTMLElement>('.cur'), campo = this.entrada()?.nativeElement;
+      if (!cur || !campo) return;
+      const a = cur.getBoundingClientRect(), b = this.host.nativeElement.getBoundingClientRect();
+      campo.style.translate = `${a.left - b.left}px ${a.top - b.top}px`;
+      cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, { injector: this.injector });
   }
 }

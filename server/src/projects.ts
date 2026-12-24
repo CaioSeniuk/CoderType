@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { criarZip, lerZip } from './download';
 import { LessonError } from './domain/messages';
 import { carregar as carregarDe, exigir, exigirIdNovo, nomeDaPasta, ProjectSource, semPastaRaiz } from './domain/project';
@@ -35,8 +35,15 @@ export function carregarTodos(embutidos: string, importados: string) {
   return [...fixos, ...outros.filter(p => !ids.has(p.id))];
 }
 
+function carrega(pasta: string, projeto: string): boolean {
+  let ok = true;
+  carregar(pasta, nome => { if (nome === projeto) ok = false; });
+  return ok;
+}
+
 const PASTA = join(__dirname, '..', 'projects'); // shipped with the image
 const IMPORTADOS = join(__dirname, '..', 'imported'); // the only folder that needs a volume
+const MAX_LISTA = 50_000_000; // one project in the list sent to the site; far above a 10 MB project, below what a JS string holds
 export const projects = carregarTodos(PASTA, IMPORTADOS);
 
 export const templateZip = () =>
@@ -58,8 +65,12 @@ export function importar(arquivo: Buffer, pasta = IMPORTADOS, lista: any[] = pro
     }
     const [p] = carregar(tmp);
     exigir(p, 'zip', 'noProject');
+    exigir(JSON.stringify(p).length <= MAX_LISTA, ehZip ? 'zip' : 'yaml', 'tooBigUnzipped', { mb: MAX_LISTA / 1_000_000 });
     const dir = join(pasta, nomeDaPasta(p.id));
-    exigirIdNovo(p.id, lista.some(x => x.id === p.id) || existsSync(dir));
+    const quebrado = existsSync(dir) && !carrega(pasta, basename(dir));
+    exigirIdNovo(p.id, lista.some(x => x.id === p.id) || (existsSync(dir) && !quebrado));
+    // skipped at boot, so nobody can see or fix it from the site: keep its files aside (dot folders are ignored)
+    if (quebrado) renameSync(dir, join(pasta, `.${basename(dir)}-${Date.now()}`));
     renameSync(join(tmp, 'zip'), dir);
     lista.push(p);
     return p;

@@ -5,7 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "test:browser": "node --test \"e2e/*.test.ts\""
   },
   "private": true,
   "packageManager": "npm@12.2.3",
@@ -16,7 +17,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@fontsource/inter": "^5.3.2",
-    "@fontsource/lilex": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "rxjs": "~7.8.0",
     "three": "^0.187.0",
     "tslib": "^2.3.0"

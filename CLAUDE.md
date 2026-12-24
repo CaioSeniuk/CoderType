@@ -35,6 +35,8 @@ The developer drives; you navigate and help build.
 
 - **Tests:** every new behavior has a unit test. Flows across layers (API, import, build) have automated integration
   tests. Tests run in CI and must pass before a change is called done.
+- **Tests are written in English:** names, messages, variables and sample data. Portuguese stays only for names that come
+  from the app and for checking a pt-BR text.
 - **Every error gets a test:** after fixing any error (bug, failed build, crash, wrong output), add a test that fails
   without the fix and passes with it. Run it both ways. If an automated test is impractical, say why and agree on an
   alternative check with the developer.
@@ -50,7 +52,7 @@ The developer drives; you navigate and help build.
 ## What the product is
 
 CoderType teaches programming by **typing real projects step by step**. A project has tracks (called `stacks` in code),
-each track has steps. A step shows an explanation (Step, Syntax, Errors) and files to type over a grey guide, next to
+each track has steps. A step shows an explanation (Step, Syntax), a live check and files to type over a grey guide, next to
 an IDE-like project tree.
 
 Direction: practice in the style of KodeKloud (short concept, hands-on task, automatic check, next task). Judge new
@@ -59,6 +61,9 @@ features by whether they increase hands-on practice.
 Behavior that must survive any redesign:
 
 - Pasting is blocked, and "next step" requires every file of the step to be typed correctly.
+- Within a track, a step opens only after the previous one is finished (`openStep`): files, menu and typed URLs alike.
+  Finished or started steps stay open.
+- "Next step" follows the course order: step N of every track, then step N + 1. Lessons depend on it.
 - Progress stays on the learner's side. Saved progress and saved links keep working across releases
   (routes are in Portuguese for that reason: `/projeto/:id/:stackId/:numero`).
 - The finished project can be downloaded as a ZIP that builds in an IDE.
@@ -69,8 +74,11 @@ Behavior that must survive any redesign:
 ```sh
 cd server && npm ci && npm test                  # compile and run server tests
 cd server && npm run test:dotnet                 # compile the C# lessons step by step (needs the .NET SDK)
+cd server && npm run test:finished               # build the finished project, API and site (needs the .NET SDK)
 cd web && npm ci && npm test                     # front-end unit tests
 cd web && npm run build                          # production build
+cd web && npm run test:browser                   # the lab in Chrome; needs the build above
+scripts/check-release.sh                         # everything above plus the Docker image; run before a release
 docker compose up -d --build                     # run the app: http://localhost:3000
 docker compose -f docker-compose.dev.yml up      # develop with live reload: http://localhost:4200
 ```
@@ -79,7 +87,7 @@ A single test:
 
 ```sh
 cd server && npm run build && node --test test/projects.test.js
-cd web && node --test test/comparar.test.ts
+cd web && node --test test/compare.test.ts
 node --test --test-name-pattern="<name>" <file>  # one case inside a file
 ```
 
@@ -124,10 +132,13 @@ The full authoring rules are in `server/projects/_template/LEIA-ME-IA.md`; keep 
 ## Git and delivery
 
 - `dev` is the integration branch: branch from it, open PRs to it, then `dev` to `main`. Never force push.
-- CI runs on pull requests to `main` or `dev`, in separate back-end and front-end workflows.
+- CI runs on pull requests to `main` or `dev`, in separate back-end and front-end workflows. A third one compiles the
+  lessons when they, or the server code, change.
 - Known problems are tracked in GitHub Issues. Check there before reporting one as new.
 - The repository is public. Never commit secrets, local agent files or `archive-gfonnd/`.
 - Legacy Portuguese identifiers are translated only when the code around them is touched.
+- Never stack PRs from `dev` to `main`: GitHub rewrites the upper commits and the branches diverge. Release with one
+  `dev` to `main` PR, or with `release/N` branches opened one at a time. Always use a merge commit.
 
 ## Working on issues
 
@@ -151,8 +162,8 @@ Repository: `caiohseniuk/codertype`. Publish only when the developer asks.
 - Never overwrite a published tag. A change means a new version.
 - Images are arm64 only for now.
 
-Before pushing: build, run the container on a spare port, and check that `/`, `/api/projects`,
-`/api/template`, a project download and an import all return 200.
+Before pushing, run `scripts/check-release.sh`. It builds a temporary image and checks the pages, a download, an import
+and that imported projects survive a new container, using the volume path of the README command.
 
 ```sh
 docker build -t caiohseniuk/codertype:X.Y.Z .
