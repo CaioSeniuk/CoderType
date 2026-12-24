@@ -21,27 +21,27 @@ trilhas:
 `;
 
 // entries held in memory under a project folder
-function memoria(entradas) {
-  const arquivos = new Map(entradas.map(e => ['p/' + e.path, e.conteudo]));
-  const dentro = path => [...arquivos.keys()].filter(c => path === '' || c.startsWith(path + '/')).map(c => c.slice(path ? path.length + 1 : 0));
+function memory(entries) {
+  const contents = new Map(entries.map(e => ['p/' + e.path, e.conteudo]));
+  const inside = path => [...contents.keys()].filter(c => path === '' || c.startsWith(path + '/')).map(c => c.slice(path ? path.length + 1 : 0));
   return {
-    dirs: path => [...new Set(dentro(path).filter(c => c.includes('/')).map(c => c.split('/')[0]))],
-    files: dentro,
-    exists: path => arquivos.has(path) || dentro(path).length > 0,
-    read: path => arquivos.get(path)
+    dirs: path => [...new Set(inside(path).filter(c => c.includes('/')).map(c => c.split('/')[0]))],
+    files: inside,
+    exists: path => contents.has(path) || inside(path).length > 0,
+    read: path => contents.get(path)
   };
 }
 
 test('a project loads from memory, with base files outside the listing', () => {
-  const [p] = carregar(memoria(entradasDoYaml(YAML)));
+  const [p] = carregar(memory(entradasDoYaml(YAML)));
   assert.deepEqual(p.stacks[0].steps[0].files, [{ path: 'src/a.txt', code: 'hello' }]);
   assert.deepEqual(p.base, [{ path: 'README.md', code: 'base' }]);
   assert.ok(!Object.keys(p).includes('base'));
 });
 
 test('rules fail without touching the disk', () => {
-  const semArquivo = entradasDoYaml(YAML).filter(e => !e.path.endsWith('a.txt.txt'));
-  assert.throws(() => carregar(memoria(semArquivo)), { key: 'missingFile' });
+  const withoutFile = entradasDoYaml(YAML).filter(e => !e.path.endsWith('a.txt.txt'));
+  assert.throws(() => carregar(memory(withoutFile)), { key: 'missingFile' });
   assert.throws(() => exigirIdNovo('!!', false), { key: 'idChars' });
   assert.throws(() => exigirIdNovo('p', true), { key: 'idExists' });
 });
