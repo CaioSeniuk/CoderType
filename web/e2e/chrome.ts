@@ -19,6 +19,7 @@ export async function startChrome() {
   const devtools = 'http://127.0.0.1:' + readFileSync(portFile, 'utf8').split('\n')[0];
 
   return {
+    profile,
     async tab(url: string) {
       const target = await (await fetch(`${devtools}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })).json();
       const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -50,7 +51,9 @@ export async function startChrome() {
     async stop() {
       chrome.kill();
       await new Promise(r => (chrome.exitCode !== null || chrome.signalCode ? r(0) : chrome.once('exit', r)));
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      try {
+        rmSync(profile, { recursive: true, force: true });
+      } catch { /* a child process of Chrome may still be writing: leave the folder to the system's temp cleanup */ }
     }
   };
 }

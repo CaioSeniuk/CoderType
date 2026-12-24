@@ -48,7 +48,7 @@ before(async () => {
   base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   chrome = await startChrome();
 });
-after(async () => { await chrome?.stop(); server.closeAllConnections(); server.close(); });
+after(async () => { server?.close(); server?.closeAllConnections(); await chrome?.stop(); }); // an open server would keep the run alive
 beforeEach(async () => { page = await newTab(); await page.run(`localStorage.clear(); localStorage.setItem('lang', 'en')`); });
 afterEach(async () => { for (const t of tabs) await t.close(); tabs = []; });
 

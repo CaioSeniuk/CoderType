@@ -35,6 +35,8 @@ The developer drives; you navigate and help build.
 
 - **Tests:** every new behavior has a unit test. Flows across layers (API, import, build) have automated integration
   tests. Tests run in CI and must pass before a change is called done.
+- **Tests are written in English:** names, messages, variables and sample data. Portuguese stays only for names that come
+  from the app and for checking a pt-BR text.
 - **Every error gets a test:** after fixing any error (bug, failed build, crash, wrong output), add a test that fails
   without the fix and passes with it. Run it both ways. If an automated test is impractical, say why and agree on an
   alternative check with the developer.
@@ -76,6 +78,7 @@ cd server && npm run test:finished               # build the finished project, A
 cd web && npm ci && npm test                     # front-end unit tests
 cd web && npm run build                          # production build
 cd web && npm run test:browser                   # the lab in Chrome; needs the build above
+scripts/check-release.sh                         # everything above plus the Docker image; run before a release
 docker compose up -d --build                     # run the app: http://localhost:3000
 docker compose -f docker-compose.dev.yml up      # develop with live reload: http://localhost:4200
 ```
@@ -84,7 +87,7 @@ A single test:
 
 ```sh
 cd server && npm run build && node --test test/projects.test.js
-cd web && node --test test/comparar.test.ts
+cd web && node --test test/compare.test.ts
 node --test --test-name-pattern="<name>" <file>  # one case inside a file
 ```
 
@@ -159,8 +162,8 @@ Repository: `caiohseniuk/codertype`. Publish only when the developer asks.
 - Never overwrite a published tag. A change means a new version.
 - Images are arm64 only for now.
 
-Before pushing: build, run the container on a spare port, and check that `/`, `/api/projects`,
-`/api/template`, a project download and an import all return 200.
+Before pushing, run `scripts/check-release.sh`. It builds a temporary image and checks the pages, a download, an import
+and that imported projects survive a new container, using the volume path of the README command.
 
 ```sh
 docker build -t caiohseniuk/codertype:X.Y.Z .
