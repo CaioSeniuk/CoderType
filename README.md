@@ -20,9 +20,9 @@ No database and no time limit.
 
 <sub>**English** · [Português (Brasil)](docs/readme/README_pt-BR.md)</sub>
 
-<img src="docs/screenshot.png" alt="CoderType: the step on the left; on the right, the editor with the project files, the code to type and the live check" width="1000">
-
 </div>
+
+https://github.com/user-attachments/assets/e4c29fd9-7fd9-482b-857b-8ffd008e0080
 
 All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 

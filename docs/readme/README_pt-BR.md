@@ -20,9 +20,9 @@ Sem banco de dados e sem limite de tempo.
 
 <sub>[English](../../README.md) · **Português (Brasil)**</sub>
 
-<img src="../../docs/screenshot.png" alt="CoderType: a etapa à esquerda; à direita, o editor com os arquivos do projeto, o código a digitar e a verificação ao vivo" width="1000">
-
 </div>
+
+https://github.com/user-attachments/assets/e4c29fd9-7fd9-482b-857b-8ffd008e0080
 
 Você só precisa do [Docker](https://docs.docker.com/get-docker/) (Docker Desktop no Mac e no Windows). Há duas formas de rodar:
 
