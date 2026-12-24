@@ -111,3 +111,5 @@ cd server && npm run test:finished # builds the finished project, API and site (
 cd web && npm test               # line diff, file tree, indentation, navigation, i18n
 cd web && npm run build && npm run test:browser # the lab in Chrome (set CHROME if it is not found)
 ```
+
+Before a release, `scripts/check-release.sh` runs all of them and also builds and checks the Docker image.
