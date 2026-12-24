@@ -9,7 +9,8 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 
-![CoderType: the step on the left; on the right, the editor with the project files, the code to type and the live check](docs/screenshot.png)
+https://github.com/user-attachments/assets/e4c29fd9-7fd9-482b-857b-8ffd008e0080
+
 
 All you need is [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Mac and Windows). There are two ways to run it:
 
